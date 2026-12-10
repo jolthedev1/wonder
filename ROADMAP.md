@@ -51,3 +51,11 @@ Critics untested against owner taste; cheap image models mishandle logic and let
 
 ## Near-term priorities
 1. Owner authorises Stage 3 editorial-world funnel (~$0.60, cap $0.90). 2. Only then full production of one approved world (text-free artwork, composite, stronger image model, deterministic Barrier). 3. Apply security review. 4. Real blank photos + placement presets. 5. Film/sound test design.
+
+
+## Update 2026-12-10 (post Stage 2 feedback; no spend)
+- Owner rejected all six Stage 2 proposals; recorded in taste/lessons. Stage 3 NOT authorised; `stage3/run.py` rebuilt as a two-part funnel (3a text-only ~$0.40, 3b visuals ~$0.45), exits unless authorised.
+- Built (free): crew registry + roles (researcher, world_builder, apparel_director, blind_reader, comprehension_grader), seed deck (`seeds.py`), research grounding (`research.py`), image checks (`checks.py`), apparel diversity check (`collection.py`), process doc (`knowledge/process.md`).
+- Research written: creative-, apparel-, critique-methodology.md (claims tagged V/S/M; verify before quoting).
+- HQ: home page, decisions/refinements/links API, approve/reject/change bars in Review Pack. Storefront static preview + dry Shopify payloads (`storefront.py`).
+- Open: critic golden-set calibration (~$0.3, needs authorisation); inspect rendered PDF pages; HQ refinements not yet consumed by agents; Apliiq/Shopify/Instagram unchanged (owner actions needed).

@@ -2,7 +2,7 @@
 import json, time, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from . import llm
+from . import llm, hq, commerce
 
 ROOT = Path(__file__).resolve().parent.parent
 EDITIONS, VIEWER, TASTE = ROOT / "editions", ROOT / "viewer", ROOT / "taste" / "feedback.jsonl"
@@ -50,6 +50,13 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/editions":
             ids = sorted(p.parent.name for p in EDITIONS.glob("*/edition.json"))
             return self._send(200, ids)
+        if path == "/api/overview":
+            return self._send(200, hq.overview())
+        if path.startswith("/api/state/"):
+            try:
+                return self._send(200, hq.state(path.split("/")[-1]))
+            except ValueError:
+                return self._send(404, {"error": "unknown edition"})
         if path == "/api/costs":
             return self._send(200, cost_summary())
         if path.startswith("/api/edition/"):
@@ -67,6 +74,8 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._local_only():
             return
+        if self.path in ("/api/decision", "/api/link"):
+            return self._owner_action()
         if self.path != "/api/feedback":
             return self._send(404, {"error": "not found"})
         try:
@@ -85,6 +94,19 @@ class H(BaseHTTPRequestHandler):
         with open(TASTE, "a") as f:
             f.write(json.dumps(row) + "\n")
         self._send(200, {"ok": True})
+
+    def _owner_action(self):
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            data = json.loads(self.rfile.read(n) or b"{}") if 0 <= n <= 8192 else None
+            if not isinstance(data, dict):
+                return self._send(400, {"error": "bad request"})
+            if self.path == "/api/decision":
+                return self._send(200, hq.decide(data.get("edition"), data.get("target"), data.get("verdict"), data.get("note", "")))
+            ed = hq._edir(data.get("edition"))
+            return self._send(200, commerce.link(ed, str(data.get("product", ""))[:60], str(data.get("ref", ""))[:300]))
+        except ValueError as e:
+            return self._send(400, {"error": str(e)})
 
     def log_message(self, *a):
         pass

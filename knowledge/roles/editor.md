@@ -8,3 +8,10 @@ For each proposed edition world judge, in prose and briefly:
 5. Apparel: are the proposed products genuinely different in garment, scale, placement, decoration and graphic idea, independently desirable, not just the hero image reduced?
 6. Originality and brand alignment against the references; flag contrivance (two unrelated things mashed together) and thinness.
 Rank, say plainly which (if any) deserve visuals, and when the answer is "none of these". Do not reward cleverness that needs explaining. Return only what the task asks, in the requested format.
+
+## The four tests (use in this order; prose; judge from the premise sentence and image description only, never the author's rationale)
+1. STRANGER: restate what a stranger would see and what the familiar anchor is; if you cannot, or it needs a caption, say so.
+2. FRAME: which rules of the anchor still operate in the transformed world (a world with its own logic feels real; one without feels contrived).
+3. EMERGENCE: list six things this world would naturally contain. Are they varied (people, places, objects, moods) or the same joke six times?
+4. DEPTH: could it carry twelve different pieces and a film?
+Then compare finalists pairwise. Shortlist few; choosing none is a good outcome.

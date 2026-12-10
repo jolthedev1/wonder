@@ -1,0 +1,249 @@
+{
+ "_doc": "Role registry: ONE place to see and tune every specialist. model = family chosen for the job; critics/editors are a different family from the producers they judge. Change a model here, nothing else. status: live (used and proven), built (coded, unproven), planned. inputs/outputs are the contract between steps (outputs are checked by crew.call).",
+ "researcher": {
+  "stage": 1,
+  "status": "built",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.04,
+  "max_tokens": 6000,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "territory"
+  ],
+  "outputs": [
+   "territory",
+   "specifics"
+  ],
+  "job": "ground a territory in authentic real-world specifics (vocabulary, people, objects, rituals, places, textures)"
+ },
+ "director": {
+  "stage": 2,
+  "status": "live",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.1,
+  "max_tokens": 14000,
+  "refs": [
+   6,
+   4
+  ],
+  "inputs": [
+   "brief",
+   "specifics"
+  ],
+  "outputs": [
+   "worlds"
+  ],
+  "job": "commission premises (verbalised sampling) from code-drawn seed tuples; run on 3 families (GPT, Kimi, Claude) with different tuples; see stage3/run.py"
+ },
+ "editor": {
+  "stage": 3,
+  "status": "built",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.12,
+  "max_tokens": 8000,
+  "refs": [
+   4,
+   4
+  ],
+  "inputs": [
+   "worlds"
+  ],
+  "outputs": [
+   "selected",
+   "notes",
+   "batch"
+  ],
+  "job": "text-only triage on comprehension, depth, cohesion, appeal; may pick none"
+ },
+ "world_builder": {
+  "stage": 4,
+  "status": "built",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.06,
+  "max_tokens": 10000,
+  "refs": [
+   3,
+   2
+  ],
+  "inputs": [
+   "world"
+  ],
+  "outputs": [
+   "bible",
+   "beats"
+  ],
+  "job": "expand a surviving world into a bible and 8-16 varied beats; reject thin worlds"
+ },
+ "art_director": {
+  "stage": 5,
+  "status": "live",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.06,
+  "max_tokens": 8000,
+  "refs": [
+   3,
+   2
+  ],
+  "inputs": [
+   "bible",
+   "beats"
+  ],
+  "outputs": [
+   "hero_prompt",
+   "scenes",
+   "barrier_prompt"
+  ],
+  "job": "visual briefs for hero, range scenes, Barrier"
+ },
+ "apparel_director": {
+  "stage": 5,
+  "status": "built",
+  "model": "anthropic/claude-fable-5.2",
+  "effort": "low",
+  "est": 0.15,
+  "max_tokens": 10000,
+  "refs": [
+   6,
+   2
+  ],
+  "inputs": [
+   "bible"
+  ],
+  "outputs": [
+   "collection"
+  ],
+  "job": "design the capsule: garment, colour, graphic strategy, typography brief, placement, scale, decoration per product"
+ },
+ "blind_reader": {
+  "stage": 6,
+  "status": "built",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.03,
+  "max_tokens": 3000,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "image"
+  ],
+  "outputs": [
+   "description",
+   "legibility"
+  ],
+  "job": "say what a stranger sees, with no caption (comprehension test)"
+ },
+ "critic": {
+  "stage": 6,
+  "status": "live",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.2,
+  "max_tokens": 10000,
+  "refs": [
+   4,
+   4
+  ],
+  "inputs": [
+   "images",
+   "blind",
+   "world"
+  ],
+  "outputs": [
+   "worlds",
+   "batch"
+  ],
+  "job": "premise-free taste critic on hero images (<=3 per call), verdict show_owner|cut with forced cuts; the only sight-based judge"
+ },
+ "copywriter": {
+  "stage": 8,
+  "status": "planned",
+  "model": "anthropic/claude-fable-5.2",
+  "effort": "low",
+  "est": 0.1,
+  "max_tokens": 6000,
+  "refs": [
+   2,
+   0
+  ],
+  "inputs": [
+   "bible",
+   "media"
+  ],
+  "outputs": [
+   "captions"
+  ],
+  "job": "captions, product copy, alt text"
+ },
+ "publication_director": {
+  "stage": 9,
+  "status": "planned",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.05,
+  "max_tokens": 6000,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "media",
+   "grid"
+  ],
+  "outputs": [
+   "order",
+   "schedule"
+  ],
+  "job": "grid rhythm, post order, cadence"
+ },
+ "cinematographer": {
+  "stage": 8,
+  "status": "planned",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.1,
+  "max_tokens": 6000,
+  "refs": [
+   2,
+   0
+  ],
+  "inputs": [
+   "bible",
+   "beat"
+  ],
+  "outputs": [
+   "shots"
+  ],
+  "job": "simple film shot plans and sound notes"
+ },
+ "comprehension_grader": {
+  "stage": 6,
+  "status": "built",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.02,
+  "max_tokens": 2000,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "premise",
+   "blind description"
+  ],
+  "outputs": [
+   "grade",
+   "why"
+  ],
+  "job": "grade whether a blind viewer understood the intended situation (full/partial/none); a code gate cuts partial/none"
+ }
+}

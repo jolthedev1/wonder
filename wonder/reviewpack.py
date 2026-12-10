@@ -66,6 +66,7 @@ def blocks(ed):
     # 2 Apparel
     b = []
     for p in ed.get("products", []):
+        b.append(("target", f"product:{safe_name(p.get('key', 'product'))}", p.get("name", "Product"), "product"))
         b.append(("h", f"{p.get('name', p.get('key', 'Product'))} ({p.get('category', '')})"))
         b.append(("p", p.get("rationale", "")))
         for m in p.get("mockups", []):
@@ -189,7 +190,7 @@ def pitch_sections(ed):
                 if q["img"].get(k): b.append(("img", q["img"][k], cap))
         for j, (vd, asx) in enumerate(verdicts.get(lab, []), 1):
             b.append(("h", f"Independent critic {j}: {vd}")); b.append(("p", asx))
-        S.append((f"{i}. {p['title']}", b))
+        S.append((f"{i}. {p['title']}", [("target", f"pitch:{safe_name(p['seed'])}", p["title"], "proposal")] + b))
     cb = []
     for rnd, per in ed.get("critics", {}).items():
         if isinstance(per, dict):
@@ -224,7 +225,7 @@ def world_sections(ed):
                   ("h", "Chapter Barrier direction"), ("p", w["barrier"])]
             cr = (ed.get("critic", {}).get("worlds") or {}).get(wid)
             if cr: b += [("h", f"Independent critic: {cr.get('verdict', '')}"), ("p", cr.get("assessment", ""))]
-            S.append((f"{wid}: {w['name']}", b))
+            S.append((f"{wid}: {w['name']}", [("target", f"world:{safe_name(wid)}", w["name"], "proposal")] + b))
         except (KeyError, TypeError) as e:
             S.append((f"{wid}", [("note", f"incomplete world data ({e})")]))
     eb = [("p", ed.get("editor", {}).get("batch", ""))] + [("p", f"{k}: {v}") for k, v in (ed.get("editor", {}).get("notes") or {}).items()]
@@ -234,10 +235,20 @@ def world_sections(ed):
     return S
 
 
+SLUGS = ["edition", "apparel", "artwork", "barrier", "media", "grid", "schedule", "storefront", "economics", "criticism"]
+
+
 def sections(ed):
     try:
         if ed.get("kind") == "worlds": return world_sections(ed)
-        return pitch_sections(ed) if ed.get("kind") == "pitches" else blocks(ed)
+        if ed.get("kind") == "pitches": return pitch_sections(ed)
+        out = []
+        for title, bl in blocks(ed):
+            m = re.match(r"(\d+)\.", title)
+            if m and 1 <= int(m.group(1)) <= len(SLUGS):
+                bl = [("target", f"section:{SLUGS[int(m.group(1)) - 1]}", title.split(": ")[0], "section")] + bl
+            out.append((title, bl))
+        return out
     except (KeyError, TypeError, AttributeError, ValueError) as e:  # a malformed model-written manifest must not stop the pack
         return [("Manifest problem", [("note", f"Could not render some sections from edition.json ({type(e).__name__}: {e}). Fix the manifest and rebuild.")])]
 
@@ -248,13 +259,24 @@ main{max-width:940px;margin:0 auto;padding:30px 5vw 120px}.wm{height:54px;border
 h2{font:600 13px system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:56px 0 12px;border-top:1px solid var(--line);padding-top:20px}h3{font-size:19px;margin:22px 0 4px}
 img,video{max-width:100%;display:block;margin:12px 0;border:1px solid var(--line)}.cap{font:13px system-ui;color:var(--mute)}table{border-collapse:collapse;font:14px/1.45 system-ui;width:100%;margin:10px 0}
 td,th{padding:6px 10px 6px 0;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.note{background:#fff8ec;border:1px solid var(--line);padding:10px 14px;font:14px system-ui}
-.sw{display:inline-block;width:44px;height:44px;margin:0 6px 6px 0;border:1px solid var(--line);vertical-align:top}"""
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff8ec;border:1px solid var(--line);padding:8px 10px;margin:8px 0;font:13px system-ui}.hb{border:1px solid #cdbf9f;background:#fff;border-radius:4px;padding:4px 10px;cursor:pointer;font:13px system-ui}.hb.ok{background:#1e2c22;color:#fff;border-color:#1e2c22}.st{color:#6f6a5c;margin-left:6px}.st.approve{color:#1e6b3a}.st.reject{color:#b8332c}.lk{flex-basis:100%;display:flex;gap:6px}.lk input{flex:1;padding:5px 8px;border:1px solid #cdbf9f;border-radius:4px;font:13px system-ui}.sw{display:inline-block;width:44px;height:44px;margin:0 6px 6px 0;border:1px solid var(--line);vertical-align:top}"""
 
 
 JS = '''<script>(function(){if(location.hostname!=="127.0.0.1"&&location.hostname!=="localhost")return;var E=%s;
+function post(u,o){return fetch(u,{method:"POST",body:JSON.stringify(o)}).then(function(r){return r.json()})}
+function btn(l,f,c){var b=document.createElement("button");b.textContent=l;b.className="hb "+(c||"");b.onclick=f;return b}
+fetch("/api/state/"+E).then(function(r){return r.json()}).then(function(S){
+document.querySelectorAll(".bar").forEach(function(bar){var t=bar.dataset.t,k=bar.dataset.k;
+function paint(){var d=S.decisions[t];st.textContent=d?(d.verdict+(d.stale?" (stale: edition changed since)":"")+(d.note?": "+d.note:"")):"no decision yet";st.className="st "+(d&&!d.stale?d.verdict:"")}
+var st=document.createElement("span");
+function dec(v,ask){return function(){var n="";if(ask){n=prompt(ask)||"";if(!n)return}post("/api/decision",{edition:E,target:t,verdict:v,note:n}).then(function(r){if(r.target){S.decisions[t]=r;paint()}})}}
+bar.appendChild(btn("Approve",dec("approve"),"ok"));bar.appendChild(btn("Reject",dec("reject","Why not?")));bar.appendChild(btn("Request change",dec("refine","What should change?")));bar.appendChild(st);
+if(k==="product"){var key=t.split(":")[1],i=document.createElement("input");i.placeholder="Paste Shopify product URL or ID once created in Apliiq";i.value=(S.links[key]||{}).handle||(S.links[key]||{}).id||"";
+var l=btn("Link",function(){post("/api/link",{edition:E,product:key,ref:i.value}).then(function(r){alert(r.error?r.error:"Linked")})});var w=document.createElement("div");w.className="lk";w.appendChild(i);w.appendChild(l);bar.appendChild(w)}
+paint()})});
 document.querySelectorAll("main img:not(.wm)").forEach(function(im){var d=document.createElement("div");d.style.cssText="font:13px system-ui;margin:-6px 0 14px";
-["like","dislike","note"].forEach(function(v){var b=document.createElement("button");b.textContent=v;b.style.cssText="margin-right:6px;border:1px solid #e4d9c3;background:#fff8ec;border-radius:4px;padding:2px 8px;cursor:pointer";
-b.onclick=function(){var n=v=="note"?prompt("Your note"):"";if(v=="note"&&!n)return;fetch("/api/feedback",{method:"POST",body:JSON.stringify({edition:E,asset:im.getAttribute("src"),verdict:v,note:n||""})}).then(function(){b.style.background="#d9ead3"})};d.appendChild(b)});im.after(d)})})()</script>'''
+["like","dislike","note"].forEach(function(v){var b=document.createElement("button");b.textContent=v;b.className="hb";
+b.onclick=function(){var n=v=="note"?prompt("Your note"):"";if(v=="note"&&!n)return;post("/api/feedback",{edition:E,asset:im.getAttribute("src"),verdict:v,note:n||""}).then(function(){b.style.background="#d9ead3"})};d.appendChild(b)});im.after(d)})})()</script>'''
 
 
 def to_html(ed, base_prefix=""):
@@ -273,6 +295,7 @@ def to_html(ed, base_prefix=""):
             elif t == "h": out.append(f"<h3>{e(b[1])}</h3>")
             elif t == "note": out.append(f"<div class=note>{e(b[1])}</div>")
             elif t == "img": out.append(f"<img src='{e(b[1])}' loading=lazy alt='{e(b[2])}'><div class=cap>{e(b[2])}</div>")
+            elif t == "target": out.append(f"<div class=bar data-t='{e(b[1])}' data-k='{e(b[3])}' data-n='{e(b[2])}'></div>")
             elif t == "video": out.append(f"<video src='{e(b[1])}' controls playsinline" + (f" poster='{e(b[2])}'" if b[2] else "") + "></video>")
             elif t == "list": out.append("<ul>" + "".join(f"<li>{e(str(x))}</li>" for x in b[1]) + "</ul>")
             elif t == "palette": out.append("".join(f"<span class=sw style='background:{e(c)}' title='{e(c)}'></span>" for c in b[1]))

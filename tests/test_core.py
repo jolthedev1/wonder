@@ -236,3 +236,81 @@ def test_world_pack_renders(tmp_path):
     ed = {"id": "w", "title": "T", "kind": "worlds", "worlds": [w], "selected": ["W01", "W99"], "visuals": {"W01": {"img": {"hero": None}}}, "editor": {"batch": "b"}, "critic": {}, "costs": {}}
     h = reviewpack.to_html(ed)
     assert "Editorial storyboard" in h and "incomplete world data" in h
+
+
+def test_crew_registry_is_consistent():
+    from wonder import crew
+    reg = crew.registry()
+    roles = Path(crew.ROOT / "knowledge" / "roles")
+    for name, c in reg.items():
+        assert {"stage", "status", "model", "est", "inputs", "outputs"} <= set(c), name
+        if c["status"] != "planned":
+            assert (roles / f"{name}.md").exists(), f"missing prompt for {name}"
+    # a critic/editor must not be the family of the roles they judge
+    fam = lambda r: reg[r]["model"].split("/")[0]
+    assert fam("critic") != fam("director") and fam("editor") != fam("director")
+
+
+def test_checks_flag_blur_duplicates_and_flatness(tmp_path):
+    from wonder import checks
+    sharp = Image.effect_noise((900, 900), 80).convert("RGB")
+    blur = sharp.filter(__import__("PIL.ImageFilter", fromlist=["x"]).GaussianBlur(12))
+    flat = Image.new("RGB", (900, 900), (120, 120, 120))
+    for n, im in (("a", sharp), ("b", sharp), ("c", blur), ("d", flat)):
+        im.save(tmp_path / f"{n}.png")
+    r = checks.batch_report([tmp_path / f"{n}.png" for n in "abcd"])
+    assert "soft/blurry" in r["images"][str(tmp_path / "c.png")]
+    assert "flat/low contrast" in r["images"][str(tmp_path / "d.png")]
+    assert any("near-duplicate" in x for x in r["batch"]) and not r["images"][str(tmp_path / "a.png")]
+
+
+def test_seed_draw_constraints_and_variety():
+    from wonder import seeds
+    d = seeds.load()
+    for s in range(20):
+        t = seeds.draw(9, seed=s, used=[], data=d)
+        assert len(t) == 9 and len({x["domain"] for x in t}) == 9
+        assert sum(x["register"] in d["non_comic"] for x in t) >= 2
+        assert sum(x["transform"] == "different inhabitants" for x in t) <= 2
+    assert seeds.draw(9, seed=3, used=[], data=d) == seeds.draw(9, seed=3, used=[], data=d)
+    c = seeds.cells(12, seed=1)
+    assert len(c) == 12 and max(sum(1 for x in c if x["subject"] == s) for s in {x["subject"] for x in c}) <= 3
+
+
+def test_stage3_gates_are_deterministic():
+    import importlib.util
+    s = importlib.util.spec_from_file_location("s3", Path(__file__).resolve().parent.parent / "stage3" / "run.py"); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+    assert [m.cuts_required(n) for n in (0, 1, 2, 3, 4, 7)] == [0, 0, 1, 1, 2, 3]
+    assert m.comprehension_gate("full") and not m.comprehension_gate("partial") and not m.comprehension_gate("none") and not m.comprehension_gate(None)
+
+
+def test_collection_check_flags_sameness_and_passes_variety():
+    from wonder import collection
+    base = {"garment_type": "dad cap", "silhouette": "classic", "fabric_class": "washed twill", "colour_family": "cool", "graphic_lane": "miniature", "scale": "small",
+            "placement": "hat-front", "decoration": "embroidery", "role": "staple"}
+    same = [dict(base, name=f"p{i}") for i in range(6)]
+    r = collection.check(same)
+    assert any("share" in f for f in r["flags"]) and r["unknown"] == []
+    varied = [dict(base, name="hat"), dict(base, name="tee", garment_type="tee", silhouette="boxy", fabric_class="jersey", colour_family="warm", graphic_lane="typographic", scale="large", placement="back", decoration="screen print", role="hero"),
+              dict(base, name="crew", garment_type="crew", silhouette="relaxed", fabric_class="loopback terry", colour_family="neutral light", graphic_lane="crest", scale="micro", placement="chest-left", role="quiet"),
+              dict(base, name="hood", garment_type="hoodie", silhouette="oversized", fabric_class="fleece", colour_family="saturated", graphic_lane="label-detail", scale="medium", placement="sleeve", decoration="woven label", role="risk")]
+    assert collection.check(varied)["flags"] == []
+
+
+def test_storefront_builds_and_payloads_are_safe(tmp_path, monkeypatch):
+    from wonder import storefront
+    import shutil
+    root = tmp_path / "w"; (root / "editions" / "x" / "products").mkdir(parents=True)
+    (root / "brand" / "fonts").mkdir(parents=True); shutil.copy(storefront.ROOT / "brand" / "wordmark_primary.svg", root / "brand" / "wordmark_primary.svg")
+    Image.new("RGB", (50, 50), "red").save(root / "editions" / "x" / "products" / "m.jpg")
+    ed = {"id": "x", "number": 1, "title": "T", "premise": "p", "products": [{"key": "hat", "name": "Hat", "rationale": "r", "mockups": [{"file": "products/m.jpg"}]}, {"key": "tee", "name": "Tee"}]}
+    (root / "editions" / "x" / "edition.json").write_text(json.dumps(ed))
+    monkeypatch.setattr(storefront, "ROOT", root); monkeypatch.setattr(storefront, "FONTS", root / "brand" / "fonts")
+    site = storefront.build_site("x")
+    assert (site / "index.html").exists() and (site / "products" / "hat.html").exists() and "Price to be confirmed" in (site / "products" / "hat.html").read_text()
+    out = storefront.shopify_payloads("x", write=False)
+    assert "skipped" in out["product_hat"]                                  # unlinked products are never pushed
+    (root / "editions" / "x" / "storefront" / "links.json").write_text(json.dumps({"hat": {"id": "8123456789012"}}))
+    out = storefront.shopify_payloads("x", write=False)
+    assert out["product_hat"]["operation"] == "productUpdate" and "variants" not in out["product_hat"]["input"]
+    assert out["product_hat"]["input"]["id"] == "gid://shopify/Product/8123456789012"

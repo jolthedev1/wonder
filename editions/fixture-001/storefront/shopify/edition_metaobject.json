@@ -1,0 +1,25 @@
+{
+ "operation": "metaobjectUpsert",
+ "handle": {
+  "type": "wonder_edition",
+  "handle": "edition-000"
+ },
+ "fields": [
+  {
+   "key": "title",
+   "value": "Fixture Edition"
+  },
+  {
+   "key": "subtitle",
+   "value": "Review Pack format demonstration"
+  },
+  {
+   "key": "number",
+   "value": "0"
+  },
+  {
+   "key": "intro",
+   "value": "Placeholder premise. In a real edition this is the original creative premise written by Wonder's creative director."
+  }
+ ]
+}

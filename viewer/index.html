@@ -1,76 +1,30 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wonder — Edition Review</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wonder HQ</title>
 <style>
-:root{--ivory:#f6f1e6;--ink:#17201b;--green:#1d3b2f;--mute:#7a7567;--line:#e2dccb}
-*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
-header{display:flex;justify-content:space-between;align-items:baseline;padding:22px 5vw;border-bottom:1px solid var(--line)}
-.mark{font-style:italic;font-size:28px}.meta{color:var(--mute);font:13px system-ui}
-main{max-width:1180px;margin:0 auto;padding:0 5vw 120px}section{padding:56px 0 8px}
-h2{font:600 12px system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin:0 0 18px}
-h1{font-weight:400;font-size:clamp(34px,6vw,64px);line-height:1.05;margin:56px 0 12px}
-.lede{font-size:20px;max-width:46em;color:#2b3530}.pal{display:flex;gap:8px;margin-top:14px}.pal i{width:34px;height:34px;border-radius:50%;border:1px solid var(--line)}
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
-figure{margin:0;position:relative}figure img,figure video{width:100%;display:block;background:#e9e3d3}
-figcaption{font-size:14px;color:var(--mute);padding:8px 0 0}
-.pano{width:100%}.barrier{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
-.board{max-width:520px}.fb{position:absolute;top:8px;right:8px;display:flex;gap:6px;opacity:0;transition:.15s}figure:hover .fb{opacity:1}
-.fb button{font:13px system-ui;border:0;border-radius:999px;padding:5px 10px;background:rgba(255,255,255,.92);cursor:pointer}
-.fb button.on{background:var(--green);color:#fff}
-.card{border:1px solid var(--line);padding:18px;background:#fbf8f0}a.dl{color:var(--green);font:14px system-ui}
-.crit{border-left:3px solid var(--green);padding:6px 16px;margin:12px 0;background:#fbf8f0}
-table{border-collapse:collapse;font:14px system-ui}td,th{padding:6px 14px 6px 0;text-align:left;border-bottom:1px solid var(--line)}
-.mock{background:#c4302b;color:#fff;font:12px system-ui;padding:3px 8px;border-radius:3px;margin-left:10px;vertical-align:middle}
-select{font:14px system-ui}
+@font-face{font-family:PF;font-style:italic;src:url("/brand/fonts/playfairdisplay_PlayfairDisplay-Italic%5Bwght%5D.ttf");font-weight:400 900}
+:root{--ivory:#fbefdf;--ink:#1e2c22;--mute:#6f6a5c;--line:#e4d9c3;--red:#b8332c}*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:#1b2420;font:16px/1.5 Georgia,serif}
+header{display:flex;align-items:center;gap:18px;padding:14px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--ivory);z-index:5}
+header img{height:38px}header .sp{margin-left:auto;font:13px system-ui;color:var(--mute)}
+main{max-width:1100px;margin:0 auto;padding:26px 28px 80px}
+h1{font:italic 700 34px PF,Georgia,serif;margin:6px 0 4px}.sub{font:14px system-ui;color:var(--mute);margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.card{background:#fff8ec;border:1px solid var(--line);display:flex;flex-direction:column}
+.card .th{aspect-ratio:4/3;background:#eadfc8 center/cover}.card .b{padding:14px 16px 16px}
+.card h3{margin:0 0 4px;font:italic 700 22px PF,Georgia,serif}.k{font:11px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.next{margin:10px 0;padding:8px 10px;border-left:4px solid var(--red);background:#fff;font:14px/1.4 system-ui}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}a.btn{border:1px solid #cdbf9f;background:#fff;border-radius:4px;padding:6px 12px;font:13px system-ui;color:var(--ink);text-decoration:none}a.btn.p{background:var(--ink);color:#fff;border-color:var(--ink)}
+.empty{font:14px system-ui;color:var(--mute)}.how{font:14px/1.5 system-ui;color:#3a3a32;margin:26px 0 0;border-top:1px solid var(--line);padding-top:16px}
 </style></head><body>
-<header><span class="mark">Wonder</span><span class="meta"><select id="sel"></select> <span id="cost"></span></span></header>
-<main id="m"></main>
+<header><img src="/brand/wordmark_primary.svg" alt="Wonder."><span class="k">HQ (local)</span><span class="sp" id="sp"></span></header>
+<main><h1>What needs you</h1><div class="sub" id="sub">Each card says the one next action. Open a pack to review; decisions and notes are saved with the exact version you looked at.</div>
+<div class="grid" id="g"></div>
+<div class="how"><b>The flow.</b> Wonder produces a Review Pack &rarr; you approve products and download manufacturing artwork &rarr; you create the products in Apliiq &rarr; paste each Shopify product URL beside the product in the pack &rarr; you approve the publication schedule &rarr; Wonder runs it. Old bake-off view: <a href="/legacy.html">legacy</a>.</div></main>
 <script>
-const $=s=>document.querySelector(s);let ED,BASE;
-const u=p=>'/editions/'+BASE+'/'+p;
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function fig(p,cap,vid){return `<figure data-a="${esc(p)}">${vid?`<video src="${u(p)}" controls playsinline></video>`:`<img src="${u(p)}" loading="lazy">`}
-<div class="fb"><button data-v="like">♥ like</button><button data-v="dislike">✕</button><button data-v="note">note</button></div>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`}
-function sec(t,b){return b?`<section><h2>${t}</h2>${b}</section>`:''}
-let REVEAL=false;
-function critHtml(c){return Object.entries(c||{}).map(([m,r])=>{const nm=REVEAL?m:'Critic '+(Object.keys(c).indexOf(m)+1);
- if(r.error)return `<div class="crit"><b>${esc(nm)}</b> failed: ${esc(r.error)}</div>`;
- const per=r.per_candidate?Object.entries(r.per_candidate).map(([k,v])=>`<li><b>${esc(k)}</b> ${esc(v)}</li>`).join(''):'';
- return `<div class="crit"><b>${esc(nm)}</b> — ranking: ${esc((r.ranking||[]).join(' > '))}${r.none_good_enough?' · <b>says none are good enough</b>':''}<br>${esc(r.summary||r.prose||'')}${per?`<details><summary>per candidate</summary><ul>${per}</ul></details>`:''}</div>`}).join('')}
-function renderBake(e){
- const pit=Object.entries(e.pitches||{}).map(([k,v])=>`<div class="card"><b>${esc(k)}${e.winner===k?' ★ chosen':''}</b> ${REVEAL?'· '+esc(v.model):''}<br><b>${esc(v.concept.title)}</b><p>${esc(v.concept.premise)}</p>
- <small>${esc(v.concept.apparel_idea||'')}</small></div>`).join('');
- const cats=(e.categories||[]).map(c=>`<section><h2>${esc(c.name.replace(/_/g,' '))}</h2><p class="meta" style="font-size:14px">${esc(c.definition)}</p>
- <details><summary class="meta">production prompt</summary><p>${esc(c.prompt)}</p></details>
- <div class="grid" style="margin:14px 0;grid-template-columns:repeat(auto-fill,minmax(${c.name==='chapter_barrier'?'420':'240'}px,1fr))">${c.reference?fig(c.reference,'reference artwork (must be preserved)'):''}
- ${(c.candidates||[]).map(x=>x.file?fig(x.file,(x.label||'?')+(REVEAL?' · '+x.model+' · $'+(x.cost||0).toFixed(3)+' · '+x.rights:'')):`<div class="card">${esc(x.label)} ${REVEAL?esc(x.model):''} failed: ${esc(x.error)}</div>`).join('')}</div>${critHtml(c.critics)}</section>`).join('');
- const by=e.costs?.by_discipline||{};
- $('#m').innerHTML=`<h1>${esc(e.title)}</h1><p class="lede">All outputs are <b>experimental</b>, not commercially cleared. Candidates are anonymous (A, B, C…) until you tick Reveal. Hover an image to like, dislike or add a note.</p>
- <label class="meta"><input type="checkbox" id="rv" ${REVEAL?'checked':''}> Reveal model names</label>
- ${sec('Chosen concept',`<p class="lede">${esc(e.premise)}</p><p class="lede" style="font-size:17px">${esc(e.art_direction.text)}</p><div class="pal">${(e.art_direction.palette||[]).map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</div>`)}
- ${sec('All director pitches (blind)',`<div class="grid">${pit}</div>${critHtml(e.pitch_critics)}`)}${cats}
- ${sec('Spend by discipline',`<table>${Object.entries(by).map(([k,v])=>`<tr><th>${esc(k)}</th><td>$${v}</td></tr>`).join('')}<tr><th>Total</th><td>$${(e.costs?.total_usd||0).toFixed(3)} of $5.00 cap</td></tr></table>`)}`;
- $('#rv').onchange=ev=>{REVEAL=ev.target.checked;renderBake(ED)}}
-function render(){const e=ED;if(e.bakeoff)return renderBake(e);
- const prods=(e.products||[]).map(p=>`<div class="card"><b>${esc(p.name)}</b> — ${esc(p.garment?.supplier)} · SKU ${esc(p.garment?.sku)} · ${esc(p.garment?.color)}
- <div class="grid" style="margin:14px 0">${(p.mockups||[]).map(m=>fig(m)).join('')}${(p.artwork||[]).map(m=>fig(m,'manufacturing artwork')).join('')}</div>
- <a class="dl" href="${u(p.download)}" download>Download manufacturing pack</a> · $${esc(p.price)} retail · est. cost $${esc(p.est_cost)}</div>`).join('');
- const ec=e.economics?`<table>${Object.entries(e.economics).map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`:'';
- $('#m').innerHTML=`<h1>${esc(e.title)}${e.mock?'<span class="mock">MOCK DATA</span>':''}</h1><p class="lede">${esc(e.premise)}</p><p class="lede" style="font-size:17px">${esc(e.overview)}</p>
- <div class="pal">${(e.art_direction?.palette||[]).map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</div>`
- +sec('Art direction',`<p class="lede" style="font-size:17px">${esc(e.art_direction?.text)}</p>`)
- +sec('Products',prods)
- +sec('Chapter Barrier',e.barrier?`<img class="pano" src="${u(e.barrier.panorama)}"><div class="barrier">${e.barrier.panels.map(p=>fig(p)).join('')}</div>`:'')
- +sec('Photography',`<div class="grid">${(e.photos||[]).map(p=>fig(p.file,p.caption)).join('')}</div>`)
- +sec('Film and sound',`<div class="grid">${(e.films||[]).map(f=>fig(f.file,f.note,1)).join('')}</div>`)
- +sec('Profile grid',e.grid?`<div class="board">${fig(e.grid.board)}</div>`:'')
- +sec('Schedule',e.schedule?`<table>${e.schedule.map(s=>`<tr><td>Day ${esc(s.day)}</td><td>${esc(s.time)}</td><td>${esc(s.note||s.post)}</td></tr>`).join('')}</table>`:'')
- +sec('Economics',ec)
- +sec('Critics',(e.critiques||[]).map(c=>`<div class="crit"><b>${esc(c.subject)}</b><br>${esc(c.text)}</div>`).join(''))}
-document.addEventListener('click',async ev=>{const b=ev.target.closest('.fb button');if(!b)return;
- const a=b.closest('figure').dataset.a,v=b.dataset.v;let note='';if(v==='note'){note=prompt('Your note on this');if(!note)return}
- await fetch('/api/feedback',{method:'POST',body:JSON.stringify({edition:BASE,asset:a,verdict:v,note})});b.classList.add('on')});
-async function load(id){BASE=id;ED=await (await fetch('/api/edition/'+id)).json();if(ED.schema===2||ED.kind==='pitches'){document.querySelector('main')&&(document.querySelector('main').innerHTML='<iframe src="/editions/'+encodeURIComponent(id)+'/review-pack.html" style="width:100%;height:calc(100vh - 90px);border:0"></iframe>');}else render();
- const c=await (await fetch('/api/costs')).json();$('#cost').textContent='spend $'+((ED.bakeoff?ED.costs.total_usd:(c[id]?.usd))||0).toFixed(2)}
-(async()=>{const ids=await (await fetch('/api/editions')).json();$('#sel').innerHTML=ids.map(i=>`<option>${esc(i)}</option>`).join('');
- $('#sel').onchange=e=>load(e.target.value);if(ids.length){const real=ids.filter(i=>!i.startsWith('mock'));const pick=(real.length?real:ids).slice(-1)[0];$('#sel').value=pick;load(pick)}else $('#m').innerHTML='<h1>No editions yet</h1>'})();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+(async()=>{const [ov,c]=await Promise.all([fetch('/api/overview').then(r=>r.json()),fetch('/api/costs').then(r=>r.json())]);
+const tot=Object.values(c).reduce((a,x)=>a+x.usd,0);document.getElementById('sp').textContent='lifetime spend $'+tot.toFixed(2);
+const label={pitches:'Proposals',worlds:'Editorial worlds',edition:'Edition'};
+document.getElementById('g').innerHTML=ov.filter(e=>e.pack||e.kind==='pitches'||e.kind==='worlds').map(e=>`<div class="card"><div class="th" style="${e.thumb?`background-image:url('${esc(e.thumb)}')`:''}"></div><div class="b">
+<div class="k">${esc(label[e.kind]||e.kind)}${e.spend!=null?' · spent $'+Number(e.spend).toFixed(2):''}</div><h3>${esc(e.title)}</h3>
+<div class="next">${esc(e.next)}</div><div class="row">${e.pack?`<a class="btn p" href="/editions/${encodeURIComponent(e.id)}/review-pack.html">Open Review Pack</a><a class="btn" href="/editions/${encodeURIComponent(e.id)}/review-pack.pdf">PDF</a><a class="btn" href="/editions/${encodeURIComponent(e.id)}/exports/${encodeURIComponent(e.id)}-edition.zip">ZIP</a>`:'<span class="empty">No Review Pack built yet</span>'}</div></div></div>`).join('')||'<div class="empty">No editions yet.</div>'})();
 </script></body></html>
