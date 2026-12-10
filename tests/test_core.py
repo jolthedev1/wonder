@@ -280,8 +280,8 @@ def test_seed_draw_constraints_and_variety():
 def test_stage3_gates_are_deterministic():
     import importlib.util
     s = importlib.util.spec_from_file_location("s3", Path(__file__).resolve().parent.parent / "stage3" / "run.py"); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
-    assert [m.cuts_required(n) for n in (0, 1, 2, 3, 4, 7)] == [0, 0, 1, 1, 2, 3]
-    assert m.comprehension_gate("full") and not m.comprehension_gate("partial") and not m.comprehension_gate("none") and not m.comprehension_gate(None)
+    assert [m.cuts_required(n) for n in (0, 1, 2, 3, 4, 7)] == [0, 0, 0, 0, 0, 0]
+    assert m.comprehension_gate("full") and m.comprehension_gate("partial") and not m.comprehension_gate("none") and not m.comprehension_gate(None)
 
 
 def test_collection_check_flags_sameness_and_passes_variety():

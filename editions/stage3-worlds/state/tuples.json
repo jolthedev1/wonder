@@ -1,0 +1,65 @@
+[
+ {
+  "domain": "food and hospitality",
+  "anchor": "roadside diner",
+  "transform": "heightened glamour",
+  "register": "quiet wonder",
+  "persona": "a retired travel photographer"
+ },
+ {
+  "domain": "ceremony and tradition",
+  "anchor": "school sports day",
+  "transform": "different time",
+  "register": "glamorous",
+  "persona": "a sports journalist who loves the small details"
+ },
+ {
+  "domain": "school and learning",
+  "anchor": "art class",
+  "transform": "different place",
+  "register": "serene",
+  "persona": "an architectural photographer"
+ },
+ {
+  "domain": "sport",
+  "anchor": "golf tournament",
+  "transform": "reunion of opposites",
+  "register": "playful",
+  "persona": "a sports journalist who loves the small details"
+ },
+ {
+  "domain": "work and trade",
+  "anchor": "tailor's shop",
+  "transform": "invisible made visible",
+  "register": "cinematic",
+  "persona": "a poster designer"
+ },
+ {
+  "domain": "craft and making",
+  "anchor": "boat building yard",
+  "transform": "heightened tenderness",
+  "register": "playful",
+  "persona": "an architectural photographer"
+ },
+ {
+  "domain": "travel and holiday",
+  "anchor": "camping trip",
+  "transform": "different era",
+  "register": "comic",
+  "persona": "a documentary filmmaker"
+ },
+ {
+  "domain": "performance and play",
+  "anchor": "magic show",
+  "transform": "different physics",
+  "register": "glamorous",
+  "persona": "a costume designer"
+ },
+ {
+  "domain": "nature and outdoors",
+  "anchor": "desert caravan",
+  "transform": "different place",
+  "register": "playful",
+  "persona": "a local historian"
+ }
+]

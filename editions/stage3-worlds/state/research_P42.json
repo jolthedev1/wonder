@@ -1,0 +1,63 @@
+{
+ "territory": "desert caravan",
+ "specifics": {
+  "terms": [
+   "Caravan \u2014 from Persian k\u00e2rv\u00e2n; a company travelling together, often for trade.",
+   "Camel train \u2014 a line of camels travelling together, commonly carrying loads.",
+   "Caravanserai \u2014 roadside inn and supply stop for travellers and their animals.",
+   "Rohi \u2014 the local Punjabi name for the Cholistan Desert.",
+   "Toba \u2014 a natural pool that collects water seasonally in Cholistan; kund \u2014 a man-made pool.",
+   "Fodder \u2014 feed carried or stocked for the animals."
+  ],
+  "roles": [
+   "Travelling merchant \u2014 has capital tied up in the cargo and may sell goods at stops along the route.",
+   "Caravan leader \u2014 directs the travelling party.",
+   "Camel driver or handler \u2014 leads the animals, settles them for loading and tends them at stops.",
+   "Caravanserai shopkeeper \u2014 sells fresh supplies and may buy goods from passing merchants."
+  ],
+  "objects": [
+   "Pack saddle, saddle pad, lash ropes and paired loads slung on either side.",
+   "Lead rope and water vessels.",
+   "Silk and jewellery \u2014 examples of high-value cargo on long-distance Asian trade routes, not a universal cargo list.",
+   "Seed sacks \u2014 agricultural seed is among the practical loads still carried by some desert caravans.",
+   "Tent canvas, poles and guy ropes; the knitted camel coats and tents pitched on Arctic ice belong to the fictional premise."
+  ],
+  "rituals": [
+   "Bring the camel down to its knees to load or unload it; balance the two sides of the pack before moving off.",
+   "At a caravanserai, water the animals, get fodder and replenish supplies.",
+   "Caravanserai water served several purposes: drinking, washing and ritual ablutions.",
+   "Trade at the stop as well as at the destination: some roadside shops bought directly from passing merchants."
+  ],
+  "places": [
+   "Derawar Fort \u2014 the best-preserved of Cholistan's forts associated with protecting caravan routes; massive rounded brick bastions make a distinctive silhouette.",
+   "Dry bed of the ancient Hakra River \u2014 roughly divides Greater and Lesser Cholistan.",
+   "Greater Cholistan \u2014 sandy south and west, with dunes over 100 metres high in places and highly saline soils.",
+   "Lesser Cholistan \u2014 less sandy country to the north and east, with compacted alluvial clay.",
+   "Caravanserai courtyard \u2014 in many surviving examples, a large gateway opens into a yard enclosed by ranges of rooms and spaces for animals.",
+   "Southern fringes of the Sahara \u2014 a separate regional example of camel trains still carrying goods through difficult terrain."
+  ],
+  "visual_traditions": [
+   "Caravanserai architecture: a single large entrance, inward-facing courtyard and repeating bays; the details vary by region and period.",
+   "Derawar's repeated rounded bastions form an almost continuous rhythm of brick against open desert.",
+   "Pack-train silhouette: repeating humps and low-slung bundles, interrupted by the upright figure of a handler.",
+   "Unsure: any standard Cholistan caravan pennant, merchant insignia, pack-cover motif or tent stripe; the extracts establish none."
+  ],
+  "details": [
+   "The landscape is not all dunes: sandy rises give way to compacted alluvial flats, and much of the soil is saline.",
+   "Seasonal pools matter because groundwater, even at depths of 30\u201340 metres, is generally brackish.",
+   "Cholistan can top 50\u00b0C in severe drought, yet winter temperatures occasionally touch freezing.",
+   "One historical comparison in the extract puts a 500-camel caravan at only about one-third to one-half the carrying capacity of an ordinary Byzantine merchant ship.",
+   "Bactrian camels grow a dense winter coat suited to cold Central Asian deserts; that is not evidence of suitability for Arctic sea ice."
+  ]
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Cholistan_Desert",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Caravan_%28travellers%29",
+   "licence": "CC BY-SA 4.0"
+  }
+ ]
+}

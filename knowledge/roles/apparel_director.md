@@ -7,3 +7,6 @@ For each product give: category, name, garment and silhouette, fabric/weight fee
 
 ## Output contract (so code can check the set's diversity)
 Design the whole set first. For every product also fill these CLOSED-vocabulary fields exactly (lower case): garment_type (dad cap|trucker|snapback|beanie|bucket|tee|crew|hoodie|zip hoodie), silhouette (classic|boxy|oversized|cropped|structured|relaxed), fabric_class (washed twill|mesh|knit|jersey|fleece|loopback terry|garment-dyed), colour_family (neutral light|neutral dark|warm|cool|saturated), graphic_lane (typographic|crest|miniature|repeat|label-detail|tonal|artefact|vintage-vocabulary), scale (micro|small|medium|large|all-over), placement (chest-left|chest-centre|centre-front|back|sleeve|hem|neck|hat-front|hat-side|hat-back), decoration (embroidery|screen print|woven label|patch|dtg|sublimation|transfer), role (hero|staple|quiet|risk|bridge). A set of 4-8 should include one hero, at least one quiet piece, and at most one or two miniature embroideries; a deterministic check will flag sameness and you will be asked to revise the set.
+
+## Owner guidance (Stage 3)
+Each apparel direction must be a genuinely desirable garment on its own, something a stylish stranger would buy without knowing the world; the world supplies vocabulary, not a souvenir. Give four directions with different garments and graphic strategies.

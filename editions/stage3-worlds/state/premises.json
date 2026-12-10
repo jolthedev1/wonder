@@ -1,0 +1,1082 @@
+[
+ {
+  "tuple": "T1",
+  "stranger": "The club\u2019s left- and right-handed golfers reunite for a tournament in which every pair has one of each.",
+  "image": "From the center of the practice tee, two players in matching team sweaters address neighboring balls in mirror image, with the gallery and first-tee scoreboard directly behind them.",
+  "transformation": "The club\u2019s separate left- and right-handed brackets become a single mixed-handed pairs championship.",
+  "emerges": [
+   "A photographer repeatedly setting up on the wrong side",
+   "A shared yardage book with bailout arrows drawn in both directions",
+   "The first loan-club rack stocked equally at both ends",
+   "A pair practicing from opposite walls of the same bunker",
+   "A shared bag that only balances once the drivers face opposite ways",
+   "A final-hole angle the two teams argue about from four different sides"
+  ],
+  "p": 0.048,
+  "_tuple": {
+   "domain": "sport",
+   "anchor": "golf tournament",
+   "transform": "reunion of opposites",
+   "register": "playful",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "openai",
+  "id": "P01"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "Light travels so slowly on this magic-show stage that every costume change appears long after it happens.",
+  "image": "A magician already dressed in black tails takes his bow while a magnificent delayed image of his previous scarlet costume is still sweeping off behind him.",
+  "transformation": "Light takes a measurable time to cross the stage.",
+  "emerges": [
+   "Entrances timed around the arrival of a costume\u2019s colour",
+   "Assistants dressed for two consecutive illusions at once",
+   "Front-row seats prized for seeing the ending slightly earlier",
+   "Capes whose afterimages provide the actual misdirection",
+   "A dressing room receiving applause before anyone sees its work",
+   "A finale that continues glittering after the theatre empties"
+  ],
+  "p": 0.025,
+  "_tuple": {
+   "domain": "performance and play",
+   "anchor": "magic show",
+   "transform": "different physics",
+   "register": "glamorous",
+   "persona": "a costume designer"
+  },
+  "_by": "moonshotai",
+  "id": "P02"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "A family pitches its holiday tents in ancient Rome, and Father has brought the good couch.",
+  "image": "Two canvas ridge tents stand in a pine clearing; a child in a short Roman tunic eats from a travel bowl while her father tries to angle a bronze-footed dining couch through the tent flap.",
+  "transformation": "The family camping holiday takes place in imperial Rome.",
+  "emerges": [
+   "A couch cushion folded under a wobbling tent pole",
+   "A roadside bread stop that turns into a lesson in carrying lunch without pockets",
+   "The family\u2019s best oil lamp hung outside to guide a child back from the latrine",
+   "A boy keeping his sandals inside his bedding so his sister cannot hide them",
+   "An uphill tracking shot at the speed of the relative carrying the good crockery",
+   "A last meal eaten on the ground because the couch is already strapped for home"
+  ],
+  "p": 0.054,
+  "_tuple": {
+   "domain": "travel and holiday",
+   "anchor": "camping trip",
+   "transform": "different era",
+   "register": "comic",
+   "persona": "a documentary filmmaker"
+  },
+  "_by": "openai",
+  "id": "P03"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "A camel caravan plods along the bottom of the sea, its traders in diving helmets and its camels trailing bubbles past the coral.",
+  "image": "A line of camels on a sunlit sandy seabed, each with a glass dome over its head, led by robed traders in brass diving helmets, bundles lashed on tight, a shoal of fish parting around them and a reef beyond.",
+  "transformation": "The desert caravan travels across the sea floor instead of the desert.",
+  "emerges": [
+   "Goods packed in sealed amphorae",
+   "A shipwreck used as the caravanserai",
+   "Camels wearing lead-weighted shoes",
+   "Trade in pearls and sea salt with a village of sponge divers",
+   "Navigation by anchor chains instead of stars",
+   "An air pump wagon at the rear worked by the youngest apprentice"
+  ],
+  "p": 0.05,
+  "_tuple": {
+   "domain": "nature and outdoors",
+   "anchor": "desert caravan",
+   "transform": "different place",
+   "register": "playful",
+   "persona": "a local historian"
+  },
+  "_by": "anthropic",
+  "id": "P04"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "A camel caravan makes its trading journey across an English village in summer, through the cricket green, past the pub and along the hedgerows.",
+  "image": "A line of laden camels and robed traders crossing a green village cricket pitch mid-match, players in whites pausing with hands on hips, thatched cottages and a church tower behind, a scorer changing the board to 'caravan stopped play'.",
+  "transformation": "The desert caravan's route is relocated to the English countryside.",
+  "emerges": [
+   "Camels drinking at the duck pond",
+   "A campsite pitched on the vicarage lawn",
+   "Spices traded for jam at the village fete",
+   "The parish council minutes recording the annual crossing",
+   "A footpath sign reading Public Caravan Route",
+   "Children on the school wall counting camels"
+  ],
+  "p": 0.07,
+  "_tuple": {
+   "domain": "nature and outdoors",
+   "anchor": "desert caravan",
+   "transform": "different place",
+   "register": "playful",
+   "persona": "a local historian"
+  },
+  "_by": "anthropic",
+  "id": "P05"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "This tailor turns people\u2019s voices into visible cloth and makes clothes from the sound.",
+  "image": "A singer holds one note as a broad ribbon of deep burgundy material unfurls from her mouth across the cutting table, where the tailor measures its vibrating edge.",
+  "transformation": "Sound becomes visible textile within the tailor\u2019s shop.",
+  "emerges": [
+   "Vocal swatch books organised by pitch and accent",
+   "Whisper fittings for the most delicate linings",
+   "A bass singer\u2019s heavy overcoat displayed beside a soprano\u2019s weightless scarf",
+   "Silent apprentices learning to cut around a tremolo",
+   "Garments that preserve a final message from a deceased relative",
+   "An awkward commission from a customer who dislikes his own voice"
+  ],
+  "p": 0.035,
+  "_tuple": {
+   "domain": "work and trade",
+   "anchor": "tailor's shop",
+   "transform": "invisible made visible",
+   "register": "cinematic",
+   "persona": "a poster designer"
+  },
+  "_by": "moonshotai",
+  "id": "P06"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "In this magic show, shadows have physical weight and the magician manipulates them instead of bodies.",
+  "image": "A magician in white tie lifts the dark silhouette of his assistant from the stage floor, raising her real, feather-costumed body horizontally above the boards.",
+  "transformation": "Shadows acquire mass and force under the theatre lights.",
+  "emerges": [
+   "Footlights repositioned to control the strength of each illusion",
+   "Feather headdresses designed with enormous, useful silhouettes",
+   "A strongman act performed entirely by lifting a tiny shadow",
+   "Stagehands carrying shaded stretchers for exhausted silhouettes",
+   "Costumes with hidden outlines that look nothing like their wearers",
+   "A blackout finale in which every performer gently drops an inch"
+  ],
+  "p": 0.04,
+  "_tuple": {
+   "domain": "performance and play",
+   "anchor": "magic show",
+   "transform": "different physics",
+   "register": "glamorous",
+   "persona": "a costume designer"
+  },
+  "_by": "moonshotai",
+  "id": "P07"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "This tailor cuts and sews garments from wind made visible.",
+  "image": "A silver-haired tailor draws shears along a rippling blue current of air around a customer while translucent folds stream from the cutting table into a paper pattern.",
+  "transformation": "Invisible moving air becomes visible, workable dress material inside the shop.",
+  "emerges": [
+   "Morning swatches labelled northwesterly, sea breeze and warm updraft",
+   "Fitting rooms with shutters used to control the cloth",
+   "Hem weights chosen according to the customer\u2019s local weather",
+   "A cathedral veil cut from one continuous church draught",
+   "Apprentices chasing escaped offcuts around the lampshades",
+   "Formal capes that billow indoors without moving their wearers"
+  ],
+  "p": 0.045,
+  "_tuple": {
+   "domain": "work and trade",
+   "anchor": "tailor's shop",
+   "transform": "invisible made visible",
+   "register": "cinematic",
+   "persona": "a poster designer"
+  },
+  "_by": "moonshotai",
+  "id": "P08"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "Once a year a camel caravan sets out across the rooftops of an old city, walking from chimney to chimney above the streets.",
+  "image": "From a high window: a line of camels and traders picking their way along terracotta rooftops and plank bridges at golden hour, laundry lines and chimney pots around them, townspeople leaning out of attic windows to watch.",
+  "transformation": "The caravan's route runs across a city's rooftops instead of the desert.",
+  "emerges": [
+   "Plank bridges laid by households along the route",
+   "Trading through skylights with baskets on ropes",
+   "A roof garden that serves as the oasis",
+   "Chimney sweeps acting as guides",
+   "Pigeons scattering ahead like a herald",
+   "A municipal by-law about camel weight on tiles"
+  ],
+  "p": 0.05,
+  "_tuple": {
+   "domain": "nature and outdoors",
+   "anchor": "desert caravan",
+   "transform": "different place",
+   "register": "playful",
+   "persona": "a local historian"
+  },
+  "_by": "anthropic",
+  "id": "P09"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "At this boatyard every new boat is treated like a newborn: wrapped in blankets, weighed, and tucked up at night by the shipwrights.",
+  "image": "A tall timber boat shed in clean morning light, a half-planked wooden hull resting on the slip under a huge knitted blanket, a burly shipwright in overalls gently tucking in the edge, a night lamp glowing by the keel.",
+  "transformation": "The boatbuilders care for the boats with the tenderness given to babies.",
+  "emerges": [
+   "A growth chart on the shed wall marking each hull's length by week",
+   "Lullabies sung at knocking-off time",
+   "A giant knitted launch-day bonnet for the bow",
+   "Shipwrights showing hull photographs from their wallets",
+   "A christening with warm milk instead of champagne",
+   "Tearful waving on the slipway as the boat leaves home"
+  ],
+  "p": 0.06,
+  "_tuple": {
+   "domain": "craft and making",
+   "anchor": "boat building yard",
+   "transform": "heightened tenderness",
+   "register": "playful",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P10"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "The performers\u2019 reflections stage their own independent magic show in the mirrors.",
+  "image": "A magician stands perfectly still with folded arms while his tuxedoed reflection saws a smiling reflected assistant in half inside the enormous mirror behind him.",
+  "transformation": "Reflections move independently of the people casting them.",
+  "emerges": [
+   "Separate wardrobes for performers and their more theatrical reflections",
+   "Contract negotiations over which side gets the final bow",
+   "Mirror assistants exchanging costumes through the frame",
+   "A magician whose reflection keeps improving the act",
+   "Polished black costumes designed to read clearly in reversed light",
+   "An understudy crisis when a reflection refuses to return"
+  ],
+  "p": 0.045,
+  "_tuple": {
+   "domain": "performance and play",
+   "anchor": "magic show",
+   "transform": "different physics",
+   "register": "glamorous",
+   "persona": "a costume designer"
+  },
+  "_by": "moonshotai",
+  "id": "P11"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "At this school\u2019s relay, each runner hands the baton to themselves at a different age.",
+  "image": "Four versions of the same red-haired pupil\u2014child, teenager, middle-aged woman and elegant elderly woman\u2014wear matching green house vests as the baton passes down the track.",
+  "transformation": "Each relay leg takes place decades after the previous one.",
+  "emerges": [
+   "Training schedules that span entire working lives",
+   "House vests repeatedly altered but never replaced",
+   "Children writing letters of tactical advice to their older selves",
+   "A baton cabinet containing the school\u2019s most carefully dated scratches",
+   "Parents discovering which family traits survive into old age",
+   "A veteran anchor runner returning to the same tenth-birthday sports tea"
+  ],
+  "p": 0.02,
+  "_tuple": {
+   "domain": "ceremony and tradition",
+   "anchor": "school sports day",
+   "transform": "different time",
+   "register": "glamorous",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "moonshotai",
+  "id": "P12"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "At this magic show, the costumes are portals that let the magician reach into distant parts of the theatre.",
+  "image": "A sequinned magician pushes one hand into his cuff onstage while the same jewelled hand emerges from an assistant\u2019s sleeve in a royal box high above the audience.",
+  "transformation": "Space folds through openings in the performers\u2019 costumes.",
+  "emerges": [
+   "Cuffs and hems reinforced like tiny proscenium arches",
+   "Quick changes conducted between separate stages",
+   "A rabbit wrangler stationed wherever the hat lining happens to open",
+   "Costume plots drawn as maps rather than garment lists",
+   "An assistant whose train travels through three balconies behind her",
+   "A closing bow performed simultaneously in every aisle"
+  ],
+  "p": 0.05,
+  "_tuple": {
+   "domain": "performance and play",
+   "anchor": "magic show",
+   "transform": "different physics",
+   "register": "glamorous",
+   "persona": "a costume designer"
+  },
+  "_by": "moonshotai",
+  "id": "P13"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "A still-life painting class meets every week on the flat roof of a skyscraper above the clouds, with a bowl of fruit on a table and the whole sky as the studio.",
+  "image": "A calm, geometric rooftop above a sea of white cloud at morning: a ring of easels and stools around a draped table with pears and a jug, students in smocks painting, neighbouring tower tops poking through the cloud like islands.",
+  "transformation": "The art classroom is moved to a rooftop above the cloud line.",
+  "emerges": [
+   "Canvases clipped down with clothes pegs and brick weights against the wind",
+   "A lift attendant who doubles as the class monitor",
+   "Students who keep painting the clouds instead of the pears",
+   "A window cleaner's cradle used as the supply trolley",
+   "Thermos and biscuit break on the parapet",
+   "End-of-term exhibition hung in the stairwell on forty floors"
+  ],
+  "p": 0.05,
+  "_tuple": {
+   "domain": "school and learning",
+   "anchor": "art class",
+   "transform": "different place",
+   "register": "serene",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P14"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "A boatyard builds full-size seaworthy boats for the town's children's toys, with shipwrights taking measurements from a teddy bear as seriously as from any captain.",
+  "image": "A grand slipway shed with a finished clinker sailing boat on the stocks, a worn teddy bear seated on the thwart being fitted for a tiny lifejacket by a kneeling shipwright, a small girl watching from a stool with the order form.",
+  "transformation": "The shipwrights devote their full craft and care to boats commissioned for beloved toys.",
+  "emerges": [
+   "Order book with clients listed as Rabbit, One-Eared",
+   "Miniature oilskins cut by the sailmaker",
+   "A fitting room with a tiny bench and mirror",
+   "Sea trials in the harbour with toys strapped in and children on the quay",
+   "A repairs desk that mends both boat and bear",
+   "Launch party with squash and iced buns"
+  ],
+  "p": 0.07,
+  "_tuple": {
+   "domain": "craft and making",
+   "anchor": "boat building yard",
+   "transform": "heightened tenderness",
+   "register": "playful",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P15"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "A family goes camping in the middle of the nineteenth century and brings a camera that needs a tent of its own.",
+  "image": "Beside a low canvas sleeping tent and picnic fire, a bonneted mother holds two children still on a log while Father disappears beneath the cloth of a wooden plate camera; a little dark tent stands beyond him.",
+  "transformation": "The family camping trip takes place in the age of wet-plate holiday photography.",
+  "emerges": [
+   "A campsite chosen for even portrait light and regretted at breakfast",
+   "A child\u2019s official role as keeper of the lens cap",
+   "A plate box given the driest corner of the sleeping tent",
+   "A lakeside photograph with a perfectly sharp rock and three blurred children",
+   "A scramble to finish the family portrait before everyone\u2019s porridge goes cold",
+   "A closing interview staged around the one successful photograph, in which nobody admits to moving"
+  ],
+  "p": 0.049,
+  "_tuple": {
+   "domain": "travel and holiday",
+   "anchor": "camping trip",
+   "transform": "different era",
+   "register": "comic",
+   "persona": "a documentary filmmaker"
+  },
+  "_by": "openai",
+  "id": "P16"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "A roadside diner plates every blue-plate special like the grand finale of a state dinner.",
+  "image": "A waitress lowers a broad blue plate onto a paper placemat: the meatloaf is lacquered and sliced into a gleaming fan, the mashed potatoes piped into high white folds; the customer already has his ketchup poised.",
+  "transformation": "The familiar short-order menu is presented with extravagant banquet artistry.",
+  "emerges": [
+   "A fry cook with a grease-spotted notebook of garnish sketches",
+   "The daily argument over whether the special will hold its shape through the truck-stop lunch rush",
+   "A squeeze-bottle caddy arranged by the color of the sauces",
+   "A regular who turns his plate around to admire the back before touching it",
+   "An off-duty line cook making a practice rosette from the staff-meal mash",
+   "A final plate at closing made from the heel of the meatloaf and presented as carefully as the first"
+  ],
+  "p": 0.058,
+  "_tuple": {
+   "domain": "food and hospitality",
+   "anchor": "roadside diner",
+   "transform": "heightened glamour",
+   "register": "quiet wonder",
+   "persona": "a retired travel photographer"
+  },
+  "_by": "openai",
+  "id": "P17"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "Off the highway, a diner\u2019s entire breakfast crew dresses like the best table at a film premiere.",
+  "image": "In the pass, a cook in a butter-yellow satin jacket slides eggs onto a plate while a waitress in a floor-length scarlet skirt and white apron reaches for it; pickups sit nose-in beyond the booths.",
+  "transformation": "Every working uniform in the diner is made as red-carpet couture.",
+  "emerges": [
+   "A seamstress fitting a sleeve around the cook\u2019s actual spatula reach",
+   "A cashier\u2019s evening gloves with one bare finger for counting change",
+   "A busser\u2019s pleated trousers with hidden pockets sized to stacked coasters",
+   "A staff portrait taken before the first apron goes on",
+   "A rack of spare cuffs in the walk-in office for the lunch rush",
+   "A retiring waitress taking home the skirt she\u2019s hemmed three times herself"
+  ],
+  "p": 0.052,
+  "_tuple": {
+   "domain": "food and hospitality",
+   "anchor": "roadside diner",
+   "transform": "heightened glamour",
+   "register": "quiet wonder",
+   "persona": "a retired travel photographer"
+  },
+  "_by": "openai",
+  "id": "P18"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "This tailor\u2019s invisible customers become visible only through the clothes fitted around them.",
+  "image": "In a mahogany fitting room, an empty dinner suit stands before a three-way mirror while measuring tapes tighten around its absent waist and a tailor pins the floating shoulder.",
+  "transformation": "The tailor\u2019s fittings make otherwise invisible bodies visible as tailored forms.",
+  "emerges": [
+   "Glove fittings conducted by watching five empty fingers flex",
+   "A chair whose compressed velvet is the only sign of a waiting client",
+   "Voice-only conversations about posture and preferred lapels",
+   "Hats sized by the indentation they leave in a velvet cushion",
+   "A strict house rule against walking through occupied suits",
+   "Formal portraits in which the finished clothes are also the sitter"
+  ],
+  "p": 0.06,
+  "_tuple": {
+   "domain": "work and trade",
+   "anchor": "tailor's shop",
+   "transform": "invisible made visible",
+   "register": "cinematic",
+   "persona": "a poster designer"
+  },
+  "_by": "moonshotai",
+  "id": "P19"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "A watercolour class is taught aboard a slow rowing barge, the easels lined up along the deck as the landscape they are painting glides past.",
+  "image": "A long, low wooden barge on a mirror-still canal at dawn, eight easels in a row along its deck, students in straw hats painting the passing poplars, a tutor at the stern with a pole, the whole scene reflected perfectly.",
+  "transformation": "The art class takes place on a moving boat rather than in a room.",
+  "emerges": [
+   "Paintings that are always slightly behind the view",
+   "Brushes rinsed over the side, leaving coloured ribbons in the water",
+   "A lock keeper who critiques each week's work from the bank",
+   "Ducks following the palette-water trail",
+   "A timetable of bends and bridges instead of lessons",
+   "Wet paintings drying on the cabin roof like washing"
+  ],
+  "p": 0.07,
+  "_tuple": {
+   "domain": "school and learning",
+   "anchor": "art class",
+   "transform": "different place",
+   "register": "serene",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P20"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "At this golf tournament, the oldest and youngest entrants have to play the same ball.",
+  "image": "In front of the first-tee gallery, a girl with a junior bag addresses the ball while her white-haired partner, wearing the same team bib, holds both their headcovers.",
+  "transformation": "The field is paired from opposite ends of the age list to play alternate shot.",
+  "emerges": [
+   "Team towels embroidered with both birth years",
+   "A two-height yardage-book handoff",
+   "A junior explaining the wind to a partner who taught her to grip a club",
+   "A bench placed exactly where one partner wants a rest and the other wants lunch",
+   "A collection of competing lucky sweets in one cart cubby",
+   "The trophy photo in which both partners insist the other should stand in the middle"
+  ],
+  "p": 0.055,
+  "_tuple": {
+   "domain": "sport",
+   "anchor": "golf tournament",
+   "transform": "reunion of opposites",
+   "register": "playful",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "openai",
+  "id": "P21"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "Golf\u2019s fastest players and its slowest have to finish a tournament as partners.",
+  "image": "Under the scorer\u2019s clock, one golfer is already halfway to the flag with the rake while her teammate, immaculate and utterly still, takes one last look at the ball in the bunker.",
+  "transformation": "The quickest and most deliberate players are reunited in two-person teams after competing in separate pace divisions.",
+  "emerges": [
+   "A pair agreeing where the quick player is allowed to stand during a read",
+   "A fast player discovering how much of lunch fits into a partner\u2019s routine",
+   "The first set of matching watches nobody consults at the same time",
+   "Gallery regulars learning whose silence means the shot is actually imminent",
+   "A long hitter unexpectedly grateful for the minute his partner takes over a bad lie",
+   "A finish-line handshake delayed while one player straightens the flag"
+  ],
+  "p": 0.035,
+  "_tuple": {
+   "domain": "sport",
+   "anchor": "golf tournament",
+   "transform": "reunion of opposites",
+   "register": "playful",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "openai",
+  "id": "P22"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "On a 1978 family camping trip, the television gets the only level spot in the field.",
+  "image": "Outside a mustard-orange frame tent, three generations in folding chairs watch a tiny portable set propped on a biscuit tin while Dad in flared cords holds the aerial over his head.",
+  "transformation": "The family camping weekend takes place in the late 1970s.",
+  "emerges": [
+   "A campsite orientation decided by signal rather than slope",
+   "A grandmother silently taking over aerial duty without missing her knitting count",
+   "A campsite-wide audience assembled by lending out every spare folding chair",
+   "A holiday cassette that catches a goal celebration from the next pitch before the picture clears",
+   "A child discovering that dead batteries are a reliable way to get everyone to the lake",
+   "A final shot of the best sunset of the trip reflected in a switched-off screen"
+  ],
+  "p": 0.039,
+  "_tuple": {
+   "domain": "travel and holiday",
+   "anchor": "camping trip",
+   "transform": "different era",
+   "register": "comic",
+   "persona": "a documentary filmmaker"
+  },
+  "_by": "openai",
+  "id": "P23"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "At this golf tournament, the reigning champions can only win alongside the players who finished last.",
+  "image": "On the eighteenth green, the defending champion kneels to read a putt for a nervous teammate; behind them the paired scoreboard shows last year\u2019s first and last places side by side.",
+  "transformation": "The previous leaderboard is folded in half to create teams, pairing top finishers with bottom finishers.",
+  "emerges": [
+   "The wooden spoon brought back as a team headcover",
+   "A practice session in which the champion does most of the listening",
+   "Gallery members following the bottom finishers for the first time",
+   "A pin sheet annotated with the teammate\u2019s least favorite bunker",
+   "A winning putt from the player who once needed three attempts from the same spot",
+   "The annual scramble to work out who might be next year\u2019s partner"
+  ],
+  "p": 0.041,
+  "_tuple": {
+   "domain": "sport",
+   "anchor": "golf tournament",
+   "transform": "reunion of opposites",
+   "register": "playful",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "openai",
+  "id": "P24"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "A camel caravan with its merchants and bundled goods makes its ancient trading journey along the aisles of a vast supermarket.",
+  "image": "A string of six laden camels led by robed traders walking down a long, bright supermarket aisle between shelves of cereal, a shopper with a trolley politely waiting to pass, a caravan bell ringing over the tannoy speakers.",
+  "transformation": "The desert caravan travels through a supermarket instead of the desert.",
+  "emerges": [
+   "An oasis camp pitched by the chilled drinks",
+   "Route maps drawn by aisle number",
+   "Haggling at the self-checkout",
+   "Camels parked in trolley bays with a coin deposit",
+   "A store manager who stamps the caravan's passage papers",
+   "Legend of the lost caravan of the homeware section"
+  ],
+  "p": 0.06,
+  "_tuple": {
+   "domain": "nature and outdoors",
+   "anchor": "desert caravan",
+   "transform": "different place",
+   "register": "playful",
+   "persona": "a local historian"
+  },
+  "_by": "anthropic",
+  "id": "P25"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "At this roadside diner, even the trucker ordering a patty melt gets the full white-glove treatment.",
+  "image": "Through a rain-streaked picture window, a waiter in an ivory dinner jacket lifts a silver dome from a patty melt; the trucker has left his cap on the red stool beside him.",
+  "transformation": "The service follows the ceremonial standards of a grand hotel, right down to a single sandwich at the counter.",
+  "emerges": [
+   "A counter-height trolley narrow enough to pass behind occupied stools",
+   "A coat check with room for hard hats",
+   "A tableside pie service that lets the short-order cook keep the good knife",
+   "A regular who has learned to unfold a linen napkin without taking off his work gloves",
+   "The white-jacket handover when the first freight shifts come off the road",
+   "A silver mustard pot polished smooth where the same thumb always rests"
+  ],
+  "p": 0.043,
+  "_tuple": {
+   "domain": "food and hospitality",
+   "anchor": "roadside diner",
+   "transform": "heightened glamour",
+   "register": "quiet wonder",
+   "persona": "a retired travel photographer"
+  },
+  "_by": "openai",
+  "id": "P26"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "A village art class holds its lessons in an empty outdoor swimming pool in winter, easels set up on the pale blue tiles of the deep end.",
+  "image": "Looking down from the diving board into a drained lido: turquoise tiled floor with lane lines, a dozen easels arranged in the deep end, students in coats painting a model who sits on the pool ladder, long low winter sun.",
+  "transformation": "The art class moves into a drained swimming pool.",
+  "emerges": [
+   "Lane lines used as perspective guides",
+   "The lifeguard chair as the tutor's seat",
+   "Echoing critiques that everyone hears twice",
+   "Paint water emptied down the pool drain in coloured swirls",
+   "Depth markers repurposed as grade marks",
+   "A spring deadline, when the pool is refilled and the class climbs out"
+  ],
+  "p": 0.05,
+  "_tuple": {
+   "domain": "school and learning",
+   "anchor": "art class",
+   "transform": "different place",
+   "register": "serene",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P27"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "Whenever the starter fires the pistol at this school sports day, time stops for everyone except the officials.",
+  "image": "Runners hang motionless inches above a cinder track amid frozen pistol smoke while two imperturbable timekeepers stroll between the lanes adjusting a fallen shoulder ribbon.",
+  "transformation": "The starter\u2019s pistol suspends time around each race.",
+  "emerges": [
+   "Officials polishing medals and correcting lane numbers between frozen strides",
+   "An increasingly casual head timekeeper who drinks tea at every start",
+   "Competitors trained to arrange their faces before the pistol sounds",
+   "A starter whose white gloves and pocket watch are coveted school insignia",
+   "Finish-line photographs assembled from several different suspended instants",
+   "A scandal involving a rosette that moved while nobody else could"
+  ],
+  "p": 0.025,
+  "_tuple": {
+   "domain": "ceremony and tradition",
+   "anchor": "school sports day",
+   "transform": "different time",
+   "register": "glamorous",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "moonshotai",
+  "id": "P28"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "A boatyard runs a retirement home for old boats, where elderly dinghies are bathed, read to and taken out for a gentle float on Sundays.",
+  "image": "A neat row of weathered wooden boats in a sunlit shed, each on its own cradle with a name card and a pot of flowers, a yard worker in an apron sponging one hull with warm soapy water while another reads a newspaper aloud.",
+  "transformation": "The yard cares for old boats as tenderly as beloved elderly residents.",
+  "emerges": [
+   "Visiting hours for former owners",
+   "A Sunday outing where boats are towed slowly round the harbour",
+   "Hot water bottles under the tarpaulins in winter",
+   "A matron with a clipboard of each boat's aches",
+   "Birthday bunting on launch anniversaries",
+   "Old boats placed side by side because they get on"
+  ],
+  "p": 0.05,
+  "_tuple": {
+   "domain": "craft and making",
+   "anchor": "boat building yard",
+   "transform": "heightened tenderness",
+   "register": "playful",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P29"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "Every event at this school sports day is choreographed to the few minutes of a total solar eclipse.",
+  "image": "The final relay approaches the tape as the sun becomes a black disc with a white corona, turning the pavilion, silk bunting and white running singlets violet in the sudden dusk.",
+  "transformation": "The sports day is fixed to the exact timetable of a total solar eclipse.",
+  "emerges": [
+   "A black-tie eclipse luncheon beside the long-jump pit",
+   "Smoked-glass viewing cards printed with the afternoon\u2019s heat sheet",
+   "A silent hundred yards run during totality",
+   "House captains wearing mirrored silver laurel pins",
+   "The groundsman using the returning sunlight as the official starting signal",
+   "An elaborate dispute over whether a record set in darkness should count"
+  ],
+  "p": 0.03,
+  "_tuple": {
+   "domain": "ceremony and tradition",
+   "anchor": "school sports day",
+   "transform": "different time",
+   "register": "glamorous",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "moonshotai",
+  "id": "P30"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "A Tudor family goes camping and discovers that a starched ruff is no help at a smoky breakfast fire.",
+  "image": "In a damp clearing of low sleeping tents, a woman in a linen coif fries eggs over the fire while her ruffed husband stretches toward a stool just beyond the smoke.",
+  "transformation": "The ordinary family camping weekend takes place in Elizabethan England.",
+  "emerges": [
+   "A ruff drying on a guyline at exactly the right height to trip a child",
+   "A pair of expensive shoes stuffed with meadow grass after a stream crossing",
+   "A tent-door interview with a teenager refusing to be seen in muddy stockings",
+   "A picnic knife borrowed for toast and solemnly wiped on a sleeve",
+   "A trip back to the stream because the youngest has walked off with the only little jug",
+   "A family breakfast portrait held up by one parent plucking ash out of the eggs"
+  ],
+  "p": 0.044,
+  "_tuple": {
+   "domain": "travel and holiday",
+   "anchor": "camping trip",
+   "transform": "different era",
+   "register": "comic",
+   "persona": "a documentary filmmaker"
+  },
+  "_by": "openai",
+  "id": "P31"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "In this boatyard nobody uses a hammer; the builders coax every plank into place by stroking it, whispering encouragement and waiting.",
+  "image": "Inside a cathedral-like shed, six builders stand along the ribs of a wooden hull with hands laid flat on a curved plank, eyes closed, one whispering to it, mallets hanging unused and dusty on the wall.",
+  "transformation": "The builders shape the boat through gentleness and persuasion instead of force.",
+  "emerges": [
+   "A plank that sulks and must be apologised to",
+   "Steam kettles used to give the timber a warm bath",
+   "Thank-you notes pinned to finished ribs",
+   "An apprentice scolded for raising his voice near the keel",
+   "Boats that take eleven years and nobody minds",
+   "A yard motto about asking nicely"
+  ],
+  "p": 0.05,
+  "_tuple": {
+   "domain": "craft and making",
+   "anchor": "boat building yard",
+   "transform": "heightened tenderness",
+   "register": "playful",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P32"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "An evening life-drawing class sets up its easels on the seabed, sketching a diver who holds a pose while fish drift through the room.",
+  "image": "A wide, symmetrical view of twelve wooden easels in a horseshoe on pale sand under shafts of blue-green light, students in brass-helmeted diving suits drawing a model diver posed on a plinth, bubbles rising in neat columns.",
+  "transformation": "The art class is held on the sea floor instead of in a studio.",
+  "emerges": [
+   "Wax crayons on slate because paper floats away",
+   "A tutor correcting work by hand signal and a tap on the helmet",
+   "Bubble columns that show who is concentrating and who is sighing",
+   "A curious grouper that keeps becoming the subject",
+   "Finished drawings pegged to a line to drip dry on the harbour wall",
+   "A class insignia of crossed pencil and diving helmet"
+  ],
+  "p": 0.06,
+  "_tuple": {
+   "domain": "school and learning",
+   "anchor": "art class",
+   "transform": "different place",
+   "register": "serene",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P33"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "This tailor can see every future stain, tear and repair a new suit will need.",
+  "image": "A bridegroom studies his pristine suit in the mirror while ghostly grass stains, a wine mark and a danced-loose hem appear across it in white chalk.",
+  "transformation": "The invisible future wear of every garment becomes visible during its fitting.",
+  "emerges": [
+   "Secret reinforcement sewn beneath a future dance-floor split",
+   "Provenance labels dated years before the damage occurs",
+   "Customers requesting alterations to avoid particular accidents",
+   "A discreet premium for suits with unusually interesting futures",
+   "One immaculate sleeve the tailor refuses to explain",
+   "A final brush-down that includes events which have not happened yet"
+  ],
+  "p": 0.025,
+  "_tuple": {
+   "domain": "work and trade",
+   "anchor": "tailor's shop",
+   "transform": "invisible made visible",
+   "register": "cinematic",
+   "persona": "a poster designer"
+  },
+  "_by": "moonshotai",
+  "id": "P34"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "At this golf tournament, the club\u2019s immaculate fairways and the sheep-chewed village links are finally played as one course.",
+  "image": "A packed gallery straddles a low stone wall as a finalist chips from the closely striped fairway onto a flagged green tucked into rough sheep pasture.",
+  "transformation": "Two neighboring courses at opposite ends of the grooming scale are stitched together into one tournament route.",
+  "emerges": [
+   "A scorecard with a single dotted line where the old boundary ran",
+   "A marshal posted at a stile instead of a rope gate",
+   "A club superintendent and a village greenkeeper sharing the morning pin walk",
+   "A spectator shortcut that turns out to be considerably muddier than advertised",
+   "A caddie\u2019s notebook full of contradictory advice for either side of the wall",
+   "A closing ceremony with deckchairs brought over from both clubhouses"
+  ],
+  "p": 0.064,
+  "_tuple": {
+   "domain": "sport",
+   "anchor": "golf tournament",
+   "transform": "reunion of opposites",
+   "register": "playful",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "openai",
+  "id": "P35"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "A family goes car camping in 1908, when the car is the one piece of equipment nobody knows how to pack.",
+  "image": "A brass-radiator touring car sits axle-deep in a meadow rut; beside the half-pitched ridge tent, two children eat their sandwiches on the picnic rug while the adults push.",
+  "transformation": "The family car-camping trip takes place in the first years of motoring.",
+  "emerges": [
+   "A packing portrait in which the children get less space than the spare tires",
+   "A tea stop dictated by the radiator rather than the view",
+   "A campsite selected principally because the car cannot go any farther",
+   "A clean tablecloth ceremoniously shaken out beside a thoroughly muddy wheel",
+   "A family argument filmed from the back seat because no one can get the door open",
+   "A departure shot in which the children leave on foot and arrive first"
+  ],
+  "p": 0.061,
+  "_tuple": {
+   "domain": "travel and holiday",
+   "anchor": "camping trip",
+   "transform": "different era",
+   "register": "comic",
+   "persona": "a documentary filmmaker"
+  },
+  "_by": "openai",
+  "id": "P36"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "At a roadside diner with an ordinary Formica counter, breakfast comes on enough fine china to set a royal table.",
+  "image": "A mechanic in blue coveralls pours syrup from a gilded porcelain swan onto a stack of pancakes; a matching coffee cup sits beside the bolted-down napkin dispenser.",
+  "transformation": "All the diner\u2019s everyday crockery is replaced by extravagant state-banquet porcelain.",
+  "emerges": [
+   "A breakfast set with a tiny covered dish that keeps one pat of butter soft",
+   "A bus tub with padded slots for sauce boats",
+   "A dishwasher who can tell the breakfast patterns apart by their sound in the rack",
+   "A child who asks for the swan before she asks for pancakes",
+   "A retired plate painter quietly matching a replacement saucer to a sun-faded cup",
+   "The last surviving egg cup from a discontinued set, reserved for the man who orders one egg"
+  ],
+  "p": 0.046,
+  "_tuple": {
+   "domain": "food and hospitality",
+   "anchor": "roadside diner",
+   "transform": "heightened glamour",
+   "register": "quiet wonder",
+   "persona": "a retired travel photographer"
+  },
+  "_by": "openai",
+  "id": "P37"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "An Arctic school holds its sports day in the middle of the night because the summer sun never sets.",
+  "image": "At 2:07 a.m., girls in white plimsolls sprint past the headmistress\u2019s scoreboard while parents in sunglasses picnic on a golden, floodlit-looking field beneath a low sun and snowy peaks.",
+  "transformation": "The familiar sports day takes place entirely through the sunlit polar night.",
+  "emerges": [
+   "A midnight opening parade in dressing gowns and house blazers",
+   "Enamel race numbers designed around the school\u2019s sunrise crest",
+   "Parents timing heats against a chiming dormitory clock",
+   "A thermos-and-strawberries version of the headmaster\u2019s drinks reception",
+   "The high jump moved because its landing shadow falls across the track",
+   "A 4 a.m. trophy photograph in which nobody can stay awake except the groundsman"
+  ],
+  "p": 0.08,
+  "_tuple": {
+   "domain": "ceremony and tradition",
+   "anchor": "school sports day",
+   "transform": "different time",
+   "register": "glamorous",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "moonshotai",
+  "id": "P38"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "At this magic show, applause creates gravity, so the performers float whenever the audience stops clapping.",
+  "image": "During a hushed pause, a magician, his assistant, two doves and yards of violet chiffon drift above the stage while the audience sits with hands poised to applaud.",
+  "transformation": "Gravity onstage is generated by audience applause.",
+  "emerges": [
+   "Clapometers built into the footlights",
+   "Weighted shoes used during polite but unenthusiastic matinees",
+   "Floating trains gathered by ushers with velvet poles",
+   "An encore choreographed as a gradual return to earth",
+   "A master of ceremonies desperately protecting the audience\u2019s hands",
+   "Costumes with quick-release jewels before an unexpectedly loud ovation"
+  ],
+  "p": 0.035,
+  "_tuple": {
+   "domain": "performance and play",
+   "anchor": "magic show",
+   "transform": "different physics",
+   "register": "glamorous",
+   "persona": "a costume designer"
+  },
+  "_by": "moonshotai",
+  "id": "P39"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "A roadside diner serves coffee beneath a chandelier long enough to light every seat at the counter.",
+  "image": "From the verge at blue hour, a narrow steel diner glows end to end under one low river of cut crystal; inside, a waitress in a paper cap tips a brown coffee pot over the only occupied stool.",
+  "transformation": "The entire diner is lit as lavishly as a ballroom.",
+  "emerges": [
+   "A window seat where the cut glass puts a little rainbow on the butter",
+   "Breakfast regulars who turn up early for the moment the chandelier goes dark against the sunrise",
+   "A closing-shift cleaner who counts the pendants the way the cook counts the till",
+   "A back booth favored by night drivers because it sits just beyond the sparkle",
+   "A row of pie domes that catches the passing headlights before the cashier can see the cars",
+   "A waitress who can read the weather from the reflection in the counter"
+  ],
+  "p": 0.037,
+  "_tuple": {
+   "domain": "food and hospitality",
+   "anchor": "roadside diner",
+   "transform": "heightened glamour",
+   "register": "quiet wonder",
+   "persona": "a retired travel photographer"
+  },
+  "_by": "openai",
+  "id": "P40"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "A pottery and painting class is held inside a giant glasshouse among palms and lily ponds, where the students work at easels standing ankle-deep in ferns.",
+  "image": "A vast Victorian iron-and-glass palm house in soft diffused light, easels and stools scattered along the tiled paths between towering palms, students quietly painting, a tutor crossing a small iron bridge over a lily pond.",
+  "transformation": "The art class is relocated into a tropical botanical glasshouse.",
+  "emerges": [
+   "Paper that curls in the humidity and must be ironed",
+   "A gardener who waters around the students without a word",
+   "Giant lily pads used as tables for paint pots",
+   "A parrot that has opinions on colour",
+   "Green pigment made from the pruning pile",
+   "Students filed in the plant catalogue under their favourite palm"
+  ],
+  "p": 0.06,
+  "_tuple": {
+   "domain": "school and learning",
+   "anchor": "art class",
+   "transform": "different place",
+   "register": "serene",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P41"
+ },
+ {
+  "tuple": "T2",
+  "stranger": "A camel caravan crosses the frozen Arctic, its camels in knitted coats and its traders pitching their tents on the ice.",
+  "image": "A long line of camels in bright woollen coats and ear warmers crossing a white ice field under a pale blue sky, robed traders in fur-lined cloaks leading them, a striped tent and smoking samovar set up beside an ice hole.",
+  "transformation": "The desert caravan makes its journey across polar ice instead of sand.",
+  "emerges": [
+   "Hand-knitted camel jumpers in each family's pattern",
+   "Sledges carrying carpets and spice chests",
+   "Seals watching the procession like villagers at a roadside",
+   "Mint tea poured steaming at minus thirty",
+   "A frozen oasis marked by one flag and a fishing hole",
+   "Trading dates for dried fish with an ice-fishing camp"
+  ],
+  "p": 0.07,
+  "_tuple": {
+   "domain": "nature and outdoors",
+   "anchor": "desert caravan",
+   "transform": "different place",
+   "register": "playful",
+   "persona": "a local historian"
+  },
+  "_by": "anthropic",
+  "id": "P42"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "This tailor can display all the hidden construction inside a suit while the customer is wearing it.",
+  "image": "Under a single fitting lamp, a tuxedo\u2019s outer cloth turns transparent to reveal glowing canvas, pad stitches, tapes and red alteration marks around its wearer\u2019s frame.",
+  "transformation": "Every invisible internal layer and stitch of a garment becomes visible on demand.",
+  "emerges": [
+   "Posture consultations based on the glowing line of a shoulder canvas",
+   "A ceremonial unveiling of the hand stitching before final payment",
+   "Apprentices whose tiny signatures appear inside the lapels",
+   "A repair archive made from luminous cross-sections of old garments",
+   "Customers discovering decades of alterations layered beneath new cloth",
+   "An evening coat whose interior structure is more beautiful than its exterior"
+  ],
+  "p": 0.055,
+  "_tuple": {
+   "domain": "work and trade",
+   "anchor": "tailor's shop",
+   "transform": "invisible made visible",
+   "register": "cinematic",
+   "persona": "a poster designer"
+  },
+  "_by": "moonshotai",
+  "id": "P43"
+ },
+ {
+  "tuple": "T0",
+  "stranger": "Pupils from 1926, 1976 and 2026 are competing together at the same school sports day.",
+  "image": "At one relay changeover, a flannel-clad 1926 runner passes the baton to a nylon-tracksuited 1976 pupil while a modern competitor waits beyond them, with three generations of identical house pennants overhead.",
+  "transformation": "Three different years of the school\u2019s sports day occupy the same afternoon.",
+  "emerges": [
+   "A three-column programme reconciling yards, metres and disputed records",
+   "Rival head prefects wearing the same badge fifty years apart",
+   "A handicapping committee for bamboo, cinder and synthetic running shoes",
+   "Grandparents cheering against younger versions of their own schoolmates",
+   "A silver relay baton carrying initials scratched into it across three eras",
+   "A joint chapel service for three very different ideas of proper sportswear"
+  ],
+  "p": 0.04,
+  "_tuple": {
+   "domain": "ceremony and tradition",
+   "anchor": "school sports day",
+   "transform": "different time",
+   "register": "glamorous",
+   "persona": "a sports journalist who loves the small details"
+  },
+  "_by": "moonshotai",
+  "id": "P44"
+ },
+ {
+  "tuple": "T1",
+  "stranger": "When a boat is launched at this yard the whole workforce swims alongside it for its first mile, like parents on the first day of school.",
+  "image": "Seen from the quay: a freshly painted wooden boat sliding into a calm harbour, a dozen shipwrights in overalls and swimming caps bobbing around it with hands on the gunwale, the empty shed and slipway standing behind them.",
+  "transformation": "The builders cannot bear to let their boats go and accompany them with parental devotion.",
+  "emerges": [
+   "Overalls drying on the yard fence after every launch",
+   "A packed lunch stowed in the new boat's locker",
+   "Postcards from boats pinned up in the tea room",
+   "A foreman who pretends he has something in his eye",
+   "Swimming lessons as part of the apprenticeship",
+   "A harbour buoy marking where the yard must turn back"
+  ],
+  "p": 0.05,
+  "_tuple": {
+   "domain": "craft and making",
+   "anchor": "boat building yard",
+   "transform": "heightened tenderness",
+   "register": "playful",
+   "persona": "an architectural photographer"
+  },
+  "_by": "anthropic",
+  "id": "P45"
+ }
+]

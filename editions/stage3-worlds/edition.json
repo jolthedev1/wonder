@@ -1,0 +1,381 @@
+{
+ "schema": 2,
+ "kind": "worlds",
+ "id": "stage3-worlds",
+ "title": "Stage 3: editorial worlds",
+ "worlds": [
+  {
+   "id": "P14",
+   "name": "Top Floor",
+   "premise": "Every Saturday, a still-life class takes the lift to a skyscraper roof above the clouds to paint a bowl of pears.",
+   "familiar": "A weekend painting class: folding stools, a tutor who asks everyone to squint, and six different answers to the same bowl of fruit.",
+   "extraordinary": "Only the classroom moves: the pupils work on a flat skyscraper roof above a sea of cloud, with neighbouring tower tops at eye level. They paint the pears, not the view.",
+   "inhabitants": "Mara, the tutor, wears a scarlet cardigan under her apron and turns the jug by its handle until the gap between it and the bowl is just right., Len, a retired sign painter, arrives first and uses one battered flat brush for almost everything. He gives away his best mixes., Inez, a teenage beginner, keeps taking the lowest stool. From there she can't see into the bowl, and her paintings are all the better for it., Jo, a nurse coming off the night shift, paints boldly for the first twenty minutes and then has to be talked out of tidying it all up.",
+   "environments": [
+    "The roof proper: a broad, pale rectangle with a full-height parapet, a cobalt service door and six inward-facing stations around the table.",
+    "The lee of the lift overrun: a sunny strip where boards go up for the end-of-class critique.",
+    "The top-floor landing: terrazzo, brushed steel and just enough bench for two people and a wet-panel carrier.",
+    "The utility alcove inside the roof door: a deep sink, a porcelain soap dish and a cupboard for the bowl and jug."
+   ],
+   "rituals": [
+    "Claim last week's station or try a new one; make three thumbnail crops before putting paint on the board.",
+    "Squint, compare angles with a brush held at arm's length, then block in the fruit and its cast shadow before touching the stems.",
+    "Pause when the sun clears the lift housing: the jug's shadow has moved, and everyone has to decide whether to keep the old one.",
+    "Line up the boards for the crit, share the fruit after the final session, and take the lift down with the paintings still wet."
+   ],
+   "objects": [
+    "Yellow-green pears, a low oxblood-glazed bowl, a white jug and a blue-striped cloth clipped under the table edge.",
+    "Tripod easels with weighted feet, low folding stools and boards with warm pink grounds showing around their edges.",
+    "Card viewfinders softened at the corners, wooden palettes with scraped crescents and paint tubes crusted at the cap.",
+    "A slotted wet-panel carrier, a roll of masking tape for marking the set-up and a biscuit tin full of clean rags."
+   ],
+   "beats": [
+    "Quiet wide photograph: from a higher neighbouring tower, frame the small, sunlit bowl and jug at the centre of the easels, with the near fa\u00e7ade dropping into cloud and two distant tower tops beyond.",
+    "Glamorous environmental photograph: at table height the oxblood bowl catches a thin seam of sun, the striped cloth falls in one clean fold, and the roof and blue horizon recede behind the pears like a fashion set.",
+    "Tense medium film moment: the lift housing's shadow slips off the table and the jug throws a new diagonal across the cloth; Mara calls to keep the old shadow just as three brushes stop in midair.",
+    "Tender close photograph: on the cramped landing bench, a square of folded apron has been tucked under the corner where Inez's knees knock the steel.",
+    "Quiet detail portrait: Len's thumb rests in the polished notch of his palette while he folds a streak of yellow into the grey he has mixed for Jo.",
+    "Glamorous wide architectural photograph: before the first lift arrives, a stripe of sun hits the roof's cobalt door while the fa\u00e7ade disappears into cloud and a neighbouring glass crown flashes copper.",
+    "Quiet environmental document: an overhead frame catches one battered card viewfinder left on an open sketchbook, its aperture isolating the best of three pencilled crops amid tape, pencil shavings and a cold coffee.",
+    "Grand medium architectural photograph: shot from low on the roof, the lift overrun fills the frame like a monumental concrete gateway as Mara shoulders through its open cobalt door carrying the white jug.",
+    "Funny close photograph: in the utility alcove, one buckled scrap of cardboard wedged behind the cold tap wears a dozen careful paint tests, each just a slightly different shade of grey.",
+    "Festive detail portrait: at the last class of term, Jo's vermilion-streaked fingers raise a tiny paper cup in a toast, with a curl of pear peel still hooked around her little finger.",
+    "Glamorous wide film shot: for the final crit, the class crosses the sunlit roof carrying wet boards face out, flashes of yellow and pink passing through long blue shadows against the cloud horizon.",
+    "Tender environmental photograph: at the end of term, Inez's old low stool stands inside the storage cupboard with its worn seat freshly re-caned by Len, his offcuts still on the shelf beside it."
+   ],
+   "thin": "Rich enough for an edition, but not yet a guaranteed cover. The failure mode is twelve handsome variations on 'nice view, nice pears': the two wide roof photographs and the final procession will collapse into one beat if shot from the same axis. Give the opener the fa\u00e7ade drop, the empty roof the hard colour and geometry, and the crit the moving figures and painted boards. Before commissioning the rest, show the opener without type to strangers: they should say 'painting class above the clouds,' not 'rooftop caf\u00e9' or 'people painting the skyline.' If needed, deepen the viewing angle enough to hold the fruit, the painters' inward sightlines and two visibly worked boards against the cloud bank. If that still doesn't read, drop the edition rather than captioning it into existence. Reject the cap, too, if it looks like building staff uniform rather than something worth buying off the rack.",
+   "apparel": [
+    {
+     "category": "",
+     "idea": "Washed ink-blue six-panel cap: broad buttercream TOP FLOOR lettering in a compact, lightly slanted serif, with a rust-red rear bar tack."
+    },
+    {
+     "category": "",
+     "idea": "Tobacco corduroy cap: a single off-centre embroidered white jug with an emphatic cobalt shadow, no front lettering; shape and stitch direction do the work."
+    },
+    {
+     "category": "",
+     "idea": "Boxy ecru heavyweight tee: a large two-ink back print of three overlapping crop frames in oxblood and ochre, with one frame cropping a flat pear-green shape; blank front."
+    },
+    {
+     "category": "",
+     "idea": "Bottle-green fleece crewneck: large cream felt W appliqu\u00e9 with visible border stitching, no edition title, proportioned like an old college sweatshirt."
+    },
+    {
+     "category": "",
+     "idea": "Faded cobalt zip hoodie: an ochre-and-cream woven stripe tab caught at the edge of one pocket and a generous tonal back print of interlocking easel-leg diagonals."
+    }
+   ],
+   "barrier": "A three-panel continuous vintage lithographic panorama viewed from just above the parapet: at left a student emerges through the cobalt door with a folded stool; in the centre the low bowl and white jug catch the sun among the easels; at right the roof corner cuts sharply away into white cloud with two ochre tower crowns beyond. Run the parapet and its cast shadow through all three panels so the image reads as a single place. Use hard slabs of cobalt and pear yellow, oxblood accents and grainy warm-white paper for the cloud field. Reserve clean sky for the canonical Wonder. wordmark, exact edition number and Top Floor title, all applied deterministically after illustration."
+  },
+  {
+   "id": "P15",
+   "name": "The Small Captains",
+   "premise": "A town boatyard builds full-size sailing boats for children\u2019s toys, right down to fitting a teddy bear for its own lifejacket.",
+   "familiar": "A working wooden boatyard that takes a commission from the first pencil lines on the lofting floor to launch day and sea trials.",
+   "extraordinary": "The children commission the boats; their toys are the captains the yard fits them out for. The boats remain full-size and seaworthy, and adults sail them. The toys never come to life.",
+   "inhabitants": "Nell, the lead shipwright, comes down to a client\u2019s eye level even when that means kneeling on the sole. She asks before moving a toy\u2019s paw., Mara, eight, brings the order form in a school folder. Her one non-negotiable: Bear must be able to see over the side without sitting on a coat., Bear, bald at one elbow and repaired in blue thread, has the slightly listing posture of a captain who\u2019s spent years under one arm., Ivo, the apprentice, will sweep around a child\u2019s chalk drawing rather than through it. He\u2019s been trusted with the launch pennants and has strung them in order of size., Ruth, the independent surveyor and trial skipper, inspects with the shed radio off. Once the boat is cleared, she lets Mara choose where they sit for the first photograph.",
+   "environments": [
+    "The high slipway shed: black timber posts, a gantry and a sloping track that runs straight through the doors into the harbour.",
+    "The loft above the joinery shop: north light, a scrubbed plank floor and full-size hull curves that disappear under the door when it swings open.",
+    "The old dispatch hatch, now the brief-taking room: a tall counter for forms and a low bench at exactly the wrong height for any adult.",
+    "The fitting-out berth beyond the slip, screened from the crowd by the shed\u2019s boarded flank.",
+    "The outer harbour, where the white sail can be seen whole and the boat has room to heel."
+   ],
+   "rituals": [
+    "Take the brief with child and toy both present; ask where the boat will sail before asking what it will be called.",
+    "Lay out the hull full-size and sight along a fairing batten at floor level.",
+    "Mock up the seat to check the toy\u2019s view, then fit its little jacket as carefully as any other piece of yard work.",
+    "Reveal the transom name before lowering the cradle; at first float, check how the boat sits and look for leaks.",
+    "Run the trial before handover. Let the child be the first to say the boat\u2019s name back to the yard."
+   ],
+   "objects": [
+    "A cream clinker hull with overlapping planks, a vermilion boot stripe and a varnished transom.",
+    "A folding rule rubbed blank at the hinge, a spokeshave and translucent curls of timber under the bench.",
+    "A carbon-copy order pad with thumb-polished corners and a ruled space for seated eye height.",
+    "A marigold toy lifejacket in matte canvas, small enough to dry over one peg.",
+    "A brass builder\u2019s plate, oval and black-filled, bearing the same yard mark used on the dispatch hatch."
+   ],
+   "beats": [
+    "Wide landscape photograph: At low tide the finished cream clinker boat sits on its launch cradle halfway down the slip, its bright sheer spanning the gap between the black shed and the harbour.",
+    "Environmental hero photograph: Under the full height of the gantry, Nell kneels inside the boat on the stocks to close a marigold lifejacket around a worn bear on the thwart; Mara waits on a stool with the order form across her knees.",
+    "Medium scene: At opening time the dispatch hatch\u2019s freshly scrubbed low bench is already full\u2014a rabbit, a rag doll and a wooden dog sit on separate numbered cushions while their owners\u2019 shoes shuffle just outside the frame.",
+    "Close film insert: Nell takes her hand away after the seated-height measurement; Bear immediately slumps below the rule, and Mara\u2019s thumb enters to prop him back up.",
+    "Detail photograph: At the end of the fitting, Mara sets Bear on the workshop sill, where generations of small heels have worn a smooth crescent into the blue paint; one thin plush paw lies across the bare wood.",
+    "Wide landscape portrait: Before launch, Mara stands halfway along the sea wall with Bear tucked under her chin, dwarfed by the curve of the harbour and the crowd beginning to gather far behind her.",
+    "Environmental colour photograph: As Ivo pulls away the cloth covering the transom name, children on the quay lift a whole line of hand-painted pennants at once, with one flag still tangled around its stick.",
+    "Medium portrait: At first float Ruth leans into the open boat with her flashlight, one boot on the berth ladder, her face intent as she checks beneath the newly fitted sole.",
+    "Close photograph: As the painter is handed over, the last fold of the reveal cloth slides off the transom and a blade of sun runs through the freshly gilded first letter.",
+    "Detail film insert: The instant the hull takes its own weight, a wet cradle pad springs back and a thin black gap opens between rubber and painted wood.",
+    "Wide landscape film shot: On sea trial beyond the harbour mouth, Ruth brings the boat through a gust; the sail draws hard and the slim vermilion stripe vanishes beneath the green water before rising clean again.",
+    "Environmental architectural photograph: After handover the empty slipway shed stands open at dusk, a rectangle of gold water reflected across its ceiling and the two wet rails shining all the way to the threshold."
+   ],
+   "thin": "Rich enough for twelve, but only if the launch is staged as a sequence rather than covered as an event: cradle release, inspection and trial each have a different action and different stakes. The bigger risk is that the hero reads as a fatherly favour for one child, not a boatyard that builds for toys. Test it without copy at thumbnail size: the cradle and whole hull must read as a new build, while the lifejacket must visibly be going onto the bear. Cheat the sightline before adding signage. The dispatch bench establishes repeat business, but the seated-height gag is the first cut if it feels like a second version of the fitting. Keep the empty shed, the surveyor and the sea trial; without them this is one charming photograph with outtakes.",
+   "apparel": [
+    {
+     "category": "",
+     "idea": "Lead hat: washed petrol-blue six-panel twill with a substantial arched SMALL CAPTAINS in butter embroidery over a short vermilion rule; plain matching brim and antique brass closure."
+    },
+    {
+     "category": "",
+     "idea": "Second hat: unstructured ecru canvas with a bottle-green brim and a wide woven oval patch showing a black slipway gantry in two-colour silhouette, like a builder\u2019s plate rather than a scene."
+    },
+    {
+     "category": "",
+     "idea": "Tee: heavyweight chalk jersey with a broad cobalt print low on the back, three sweeping hull lines crossing one orange station mark; no diagram labels and an unprinted front."
+    },
+    {
+     "category": "",
+     "idea": "Crewneck: washed brick fleece with cream collegiate lettering across the chest and a small dark-green pennant stitched near the cuff; no hull, no edition number."
+    }
+   ],
+   "barrier": "A three-panel continuous lithographic panorama in ultramarine, cream and vermilion: the shed\u2019s interior and its tall posts at left, a single clinker hull descending the slip at centre, then open green harbour under a sky full of pennants at right. Run the rails and quay wall across the panel joins; let ink grain and pale paper show through the broad colour fields. In the central panel, Nell stands thigh-high against the cradle, handing the orange-jacketed bear up to Mara at the gunwale. Apply the canonical Wonder. wordmark, exact title and assigned edition number deterministically in reserved paper space below the panorama."
+  },
+  {
+   "id": "P42",
+   "name": "The Ice Road Caravan",
+   "premise": "A camel caravan crosses the frozen Arctic in bright knitted coats, pitching striped tents on the sea ice to trade along the way.",
+   "familiar": "A travelling market carried by a camel train: paired loads, a leader who sets the pace, and roadside stops where merchants sell from the same bundles they arrived with.",
+   "extraordinary": "The entire trade route runs over Arctic sea ice instead of desert. The wool coats, fur-lined robes and canvas stopover are consequences of that one change, not separate fantasies. This is a fictional crossing, not a claim about what camels can tolerate.",
+   "inhabitants": "The caravan leader: wears a magnificent saffron-lined cloak and gives the smallest hand signals in the company., The seed merchant: carries plain brown sacks and turns out to be the sharpest dresser and toughest negotiator on the route., The lead handler: can spot an uneven pack from the back of the train; saves the best pieces of wool for repairs no customer will ever see., The stopkeeper: buys from passing traders before opening the stalls, and pours tea for people still insisting they have no time., The local historian: keeps the stop's daybook and remembers every merchant by the goods they used to carry. Their eye guides the captions: who traded what, who came back, and whose cup is still on the shelf.",
+   "environments": [
+    "The crossing: pale sky over a broad white lane, edged by a blue pressure ridge that makes the sea ice unmistakable even without snow falling.",
+    "The first halt: one striped tent, a steaming samovar and a dark ice hole off to one side; the tent looks tiny until the camels kneel beside it.",
+    "The canvas caravanserai: a temporary market built around one tall entrance and a yard of repeating stall bays, borrowing the courtyard logic of caravan inns rather than copying a particular historic building.",
+    "The back bay: a low felt-lined shelter where the animals feed, the daybook lives and wet mittens hang over the bench."
+   ],
+   "rituals": [
+    "Settle the camels to their knees; check that the paired loads hang evenly before the first animal rises.",
+    "Give the animals water and fodder before opening the first goods bale.",
+    "Let the stopkeeper buy first; then swing the stall flaps up and open the yard to everyone else.",
+    "Record the day's last sale, turn the cups upside down and mend whatever has to go back on the road in the morning."
+   ],
+   "objects": [
+    "Low-slung seed sacks, polished pack saddles, worn saddle pads and rope darkened where hands grip it.",
+    "Rib-knit camel coats in bright solid blocks with contrasting repairs; snug ear warmers that leave the animals' profiles legible.",
+    "Broad-striped canvas, glazed brass eyelets, felt door rolls and a wooden gate beam rubbed smooth at shoulder height.",
+    "A dented samovar, shallow tea glasses, a stub pencil and a daybook with a spare mitten tucked in as a marker."
+   ],
+   "beats": [
+    "Wide landscape / object / funny \u2014 In a deadpan panoramic photograph, a freestanding brass counter bell on a red packing crate is the only thing for acres on the white ice; the shopkeeper has put it out before the shop.",
+    "Environment / still life / quiet \u2014 Photograph the back bay just after breakfast: inverted glasses, a dark ring where the samovar stood and a single shaft of daylight reaching the empty bench.",
+    "Medium scene / moment / festive \u2014 Catch the seed merchant laughing as the stopkeeper tips the first purchase into a brass pan and the kernels bounce high enough to catch the sun.",
+    "Close / architecture / tense \u2014 A tight film insert holds on the entrance beam as a gust bows the canvas inward and the wooden latch chatters in its slot.",
+    "Detail / architecture / beautiful \u2014 Macro photograph the instant the sun reaches a brass eyelet, turning its rim gold and the frosted threads of the striped canvas translucent.",
+    "Wide landscape / activity / festive \u2014 The lead camel rounds a cobalt pressure ridge into full sun, revealing the whole line of bright knits and paired packs as traders at the stop swing up their striped stall flaps in greeting.",
+    "Environment / architecture / grand \u2014 A large-format photograph from beneath the tall canvas gateway looks down the full length of the courtyard at noon, with repeating bays casting long blue shadows toward the far wall.",
+    "Medium scene / still life / quiet \u2014 At the merchant's closed stall, a straight-on colour plate shows two opened seed sacks, a scoop laid flat and the neat impressions left in the grain by the morning's measures.",
+    "Close / still life / tender \u2014 On the lid of a trunk, photograph a child's mended mitten drying around a warm tea glass, its newly darned thumb still attached to a length of red yarn.",
+    "Detail / person / tender \u2014 Crop a portrait to the handler's bare knuckles as they cover the apprentice's fingers for a moment before handing back the needle.",
+    "Wide landscape / moment / funny \u2014 From well outside the halt, catch the entire train standing ready to leave while the last camel stays firmly on its knees, looking back at the fodder bay.",
+    "Environment / activity / tender \u2014 In a fixed dusk film shot from the far corner of the back bay, the apprentice reads the day's final entry aloud while the historian holds the lamp closer and the handler folds the repaired coat."
+   ],
+   "thin": "Rich enough for twelve, but only if the stop is a working market rather than scenery for the camels. The crossing is the caption-free test: show loaded saddles, handlers and unmistakable blue sea ice in the same frame; white ground alone reads as a snowy desert. The two comic wides must stay different: a shop bell alone in a landscape is about scale, the holdout camel is about timing. The three still lifes are the weakest cluster: shoot them as a room, a formal stock plate and a personal close-up, not three warm vignettes with tea. If the crossing reads muted or ambiguous, fix the geography and silhouette before commissioning the rest.",
+   "apparel": [
+    {
+     "category": "",
+     "idea": "Tobacco brushed-twill low-profile cap with a deep cobalt brim and broad cream CARAVAN lettering in slanted sign-painter capitals; no pictorial embroidery."
+    },
+    {
+     "category": "",
+     "idea": "Ecru five-panel cap with a rust brim and a single offset embroidered brass balance in bottle green and ochre, drawn as a bold trade emblem rather than a miniature scene."
+    },
+    {
+     "category": "",
+     "idea": "Washed ultramarine heavyweight tee with a large, two-ink woodcut of a folded striped awning on the back, cropped hard so the stripe pattern carries the print; blank front."
+    },
+    {
+     "category": "",
+     "idea": "Oatmeal fleece crewneck with a wide brick-red felt W appliqu\u00e9 and matching red bar tack at one cuff; an old outfitter's sweatshirt, not a souvenir."
+    },
+    {
+     "category": "",
+     "idea": "Blackened-green hoodie with a long, narrow cream type print on one sleeve and a cobalt woven trade label at the pocket, leaving the chest plain."
+    }
+   ],
+   "barrier": "One contiguous three-panel vintage lithograph: the camel train enters from the left beneath a sweep of powder-blue sky, rounded blue ice ridges lead the eye through the middle, and the striped courtyard opens at right in paprika and brass yellow. Let one uninterrupted trail connect all three panels. Use opaque colour, visible paper tooth and sharply drawn pack silhouettes, distinct from the photography. Reserve a clean band of sky for the canonical Wonder. wordmark, edition number and exact title; apply those and the warm-white border deterministically after illustration."
+  }
+ ],
+ "selected": [
+  "P14",
+  "P15",
+  "P42"
+ ],
+ "editor": {
+  "selected": [
+   "P42",
+   "P14",
+   "P15"
+  ],
+  "restated": {
+   "P03": "A family in ancient Roman tunics pitching canvas camping tents in a pine clearing while the father struggles to fit a bronze-footed dining couch through the tent flap; anchor is a family camping holiday.",
+   "P04": "A line of laden camels wearing glass diving domes led by robed traders in brass helmets across a sunlit sandy seabed past coral and fish; anchor is a desert trade caravan.",
+   "P05": "A laden camel caravan and robed traders walking across an English village cricket pitch mid-match while players pause and a scoreboard reads 'caravan stopped play'; anchor is a village cricket match and desert caravan.",
+   "P09": "A caravan of camels and traders picking their way across terracotta city rooftops and plank bridges at golden hour while locals watch from attic windows; anchor is a desert trade caravan.",
+   "P14": "An art class painting still-life fruit at easels arranged on the flat roof of a skyscraper poking above a sea of white clouds; anchor is a weekly painting class.",
+   "P15": "A serious shipwright in a grand boat shed fitting a tiny lifejacket onto a teddy bear seated inside a full-size wooden sailing boat while a small girl watches with an order form; anchor is a traditional boatyard.",
+   "P19": "An empty dinner suit standing upright before a three-way mirror while a tailor pins its floating shoulder and measuring tapes cinch its absent waist; anchor is a bespoke tailoring fitting.",
+   "P25": "Six laden camels and robed traders walking down a bright supermarket cereal aisle while a shopper with a trolley waits politely to pass; anchor is a supermarket shop and desert caravan.",
+   "P29": "Weathered wooden dinghies resting on cradles with name cards and flowers in a sunlit shed while aproned workers bathe one with a sponge and read a newspaper aloud; anchor is a retirement home and boatyard.",
+   "P33": "Twelve students in brass-helmeted diving suits sketching at wooden easels arranged in a horseshoe on the seabed around a posed diver; anchor is an evening life-drawing class.",
+   "P42": "A line of camels in bright knitted woollen coats and ear-warmers crossing a polar ice field with fur-cloaked traders, a striped tent, and a smoking samovar; anchor is a desert trade caravan.",
+   "P45": "A dozen shipwrights in overalls and swimming caps bobbing in a calm harbour with hands on the gunwale of a newly launched wooden boat as it glides from the slipway; anchor is a boat launch."
+  },
+  "notes": {
+   "P03": "Clear, deadpan anachronism with warm family-holiday humour, though the visual world risks feeling like a costume-drama gag rather than a full editorial universe. It has decent emergence (maps, sandals, camp cooking) but less visual spectacle than the strongest worlds.",
+   "P04": "Instantly legible and visually breathtaking, preserving the full logic of caravan trade (ropes, bundles, navigation) underwater. Narrowly edged out of the top three only because P42 offers warmer tactility and more natural apparel translation.",
+   "P05": "Charming, immediately funny, and rich in British village detail (pub, hedgerows, tea, scoreboards) with strong editorial variety. Slightly more comedic-juxtaposition than pure wonder, and heavily reliant on a single regional idiom.",
+   "P09": "Cinematic and poetic with immediate comprehension and strong architectural photography potential. However, rooftop logistics can quickly become repetitive across twelve pieces compared to a full expedition environment.",
+   "P14": "Effortlessly sophisticated and extraordinarily beautiful, hitting the exact balance of everyday routine and impossible scale without needing a word of explanation. Carries deep editorial variety\u2014easels, smocks, still lifes, cloudscapes, coffee breaks, and crisp architectural apparel.",
+   "P15": "Deeply charming and original, marrying serious maritime craftsmanship with deadpan childhood devotion that reads in a single glance. Offers rich editorial depth (blueprints, tiny brass fittings, sea trials, shipwright portraits) and strong nautical apparel potential.",
+   "P19": "Clever and immediately legible in a single frame, with handsome mahogany-and-tweed tailoring aesthetics. Too close to a familiar Invisible Man trope and risks repeating the same floating-garment trick across an entire edition.",
+   "P25": "Immediately funny and clear, with great deadpan contrast between ancient trade and fluorescent retail. Ultimately feels thin\u2014more like a single viral stunt than a sustainable twelve-piece world with desirable apparel.",
+   "P29": "Warm, tender, and visually clear, with lovely details like name cards, sponges, and Sunday floats. Slightly quieter and more sentimental than P15, with less dynamic scale for a film.",
+   "P33": "Striking and instantly comprehensible, turning an ordinary studio ritual into a surreal underwater spectacle. Slightly less versatile in mood and palette than P14, as diving suits limit character expression and fashion variety.",
+   "P42": "An instant Wonder classic: immediately readable, tactile, humorous, and epic, with the full logic of a desert caravan adapted to polar ice. Unlocks huge editorial and apparel range\u2014knitted camel coats, expedition crests, samovar camps, and vivid wool against ice.",
+   "P45": "Hilarious, endearing, and crystal clear in one frame, capturing parental devotion with deadpan seriousness. Better suited as a single unforgettable beat inside a boatyard edition than a twelve-piece world of its own."
+  },
+  "batch": "The pool is uneven and heavily clustered into nine repeating five-premise templates (golf pairings, magic tricks, historical camping, relocated caravans, conceptual tailors, tender boatyards, sports days, relocated art classes, and fancy diners). Too many premises are either grounded human-interest ideas lacking extraordinary imagination (golf, period camping, diners) or caption-dependent surrealism (tailors, magic, time-bending sports days), but the relocated-world and tender-craft clusters yield three genuinely strong, varied finalists."
+ },
+ "visuals": {
+  "P14": {
+   "hero_prompt": "Landscape 4:3 editorial photograph, looking obliquely down from a higher neighbouring tower onto a Saturday still-life class. Fill the lower two-thirds with a pale concrete skyscraper roof and show its near fa\u00e7ade dropping straight into a brilliant white cloud deck. At the centre of the roof, low chartreuse pears in a glossy oxblood bowl and a tall white jug sit on a blue-striped cloth. Six pupils in canvas aprons sit on folding stools at inward-facing tripod easels, looking between the fruit and their boards. Turn the two nearest boards enough toward camera to show unmistakable painted versions of the same pears on warm pink grounds; hide the pupils\u2019 hands behind the boards. The scarlet-cardigan tutor stands beside the table, looking toward a pupil\u2019s painting. Keep the bowl, jug and nearest painted pears in separate, clear silhouettes. A full-height parapet encloses the roof; beyond it two glass tower crowns break the cloud deck under a hard cobalt sky. Low morning sun throws long crisp shadows, with soft white cloud bounce preserving detail in the shade. Render chalky concrete, ribbed scarlet knit and ceramic glaze with the precision of architectural photography, but frame close enough that the class is the subject, not a speck in the skyline. Leave a clean strip of cobalt sky for finishing. No lettering, logos, floating platforms or figures at the roof edge.",
+   "scenes": [
+    {
+     "beat": "The utility-alcove grey tests",
+     "prompt": "Vertical 4:5 close editorial photograph in the narrow utility alcove just inside the rooftop service door. Len, a silver-haired retired sign painter in a paint-worn canvas apron, leans sideways into frame to inspect a buckled cardboard scrap wedged upright behind the cold tap. The scrap fills the lower half of the frame: twelve broad, painstakingly separated swatches range from lavender-grey to green-grey, each visibly brushed onto the humble cardboard. Put Len\u2019s face in profile at upper left, his gaze fixed on the samples; crop out his hands and keep the tap beside rather than in front of the swatch grid. His battered flat brush rests on the deep enamel sink beside a porcelain soap dish. At the far edge, the cobalt doorjamb and a narrow glimpse of a neighbouring tower crown above white cloud locate the alcove without competing with Len. Cool light inside, a hard sunlit edge on the wet paint ridges, honest chrome and chipped enamel. Keep painter and samples sharp. No labels, lettering, running water or posed gesture."
+    },
+    {
+     "beat": "The walk to the final critique",
+     "prompt": "Wide 2.39:1 cinematic editorial photograph, camera low and parallel to the rooftop parapet. Four apron-clad pupils walk left to right through long blue shadows toward their scarlet-cardigan tutor at the concrete lift housing, each transporting a freshly painted pear still life upright in a rigid wet-panel carrier. The carrier\u2019s broad side rails conceal their grips; its open face exposes each painting squarely to camera. Stagger the walkers so every board reads separately: Jo\u2019s bold vermilion shadow, Inez\u2019s low view of the oxblood bowl, and two quieter variations, all on warm pink grounds. At the destination, two more pear studies already lean against the wall at floor level, making the purpose of the procession clear. Behind the walkers, the full-height parapet runs beneath a white cloud horizon punctuated by a copper-lit tower crown. Late morning sun catches raised paint and the edges of work aprons; give the moving legs a trace of blur but keep the paintings crisp. Frame as an unselfconscious walk to class critique, not a march or fashion lineup. No lettering or logos."
+    }
+   ],
+   "barrier_prompt": "Wide 3:1 vintage-poster illustration designed as three equal contiguous panels of a single panorama, with no visible dividers. From a raised three-quarter viewpoint, show a Saturday still-life class on a skyscraper roof: at left, the cobalt service door and two seated pupils studying their boards; in the centre, the scarlet-cardigan tutor looks from a pupil\u2019s painted pears to the real chartreuse pears in an oxblood bowl beside a white jug on a striped tablecloth; at right, the remaining pupils face inward at their easels, two near boards angled toward the viewer to show distinct versions of the same fruit. Easel boards obscure hands; build the action from seated postures, sightlines and the rhyme between fruit and paintings. Run the roof slab, parapet and billowing cloud deck continuously across all three panels; show the fa\u00e7ade vanishing into cloud and two distant tower crowns above it. Keep faces, bowl and easel boards clear of the panel cuts. Use hand-painted gouache shapes with lithographic stipple, warm paper grain and clean colour separations: cobalt sky, cream-white cloud, pink grounds, scarlet knit, oxblood glaze and sharp yellow-green fruit, with long indigo shadows. Reserve the upper fifth as uninterrupted cobalt for the finishing system to place the masthead, edition number and title. No rendered lettering, logos, border or panel rules.",
+   "img": {
+    "hero": "assets/P14_hero.webp",
+    "scene1": "assets/P14_scene1.webp",
+    "scene2": "assets/P14_scene2.webp",
+    "barrier": "assets/P14_barrier.webp"
+   },
+   "checks": {
+    "images": {
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P14_hero.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P14_scene1.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P14_scene2.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P14_barrier.webp": []
+    },
+    "batch": []
+   }
+  },
+  "P15": {
+   "hero_prompt": "Vertical 4:5 environmental editorial photograph inside a tall, black-timber boatyard shed. A shipwright in blue workwear kneels inside a full-size cream clinker sailboat on timber stocks, leaning in at eye level to check the fit of a newly fastened marigold canvas lifejacket on a worn teddy bear. The bear sits in a raised varnished seat built into the thwart, its round ears and bald elbow unmistakable, its body slumped like an ordinary stuffed toy. Show the complete jacket front, with two broad closed tabs; the shipwright's hands are below the near gunwale. Eight-year-old Mara watches from a yard stool beside the hull, a school folder lying across her knees. Frame from just above the near gunwale on the open quarter so the shipwright's profile, bear and girl read separately, with the bright overlapping hull planks below them and the full height of the gantry above. Cool roof light picks out rubbed plush, matte canvas and honeyed varnish against deep charcoal posts; a vermilion waterline stripe anchors the frame. Straight architectural verticals, crisp colour, candid expressions. No readable lettering, visible rigging or animated toy gestures.",
+   "scenes": [
+    {
+     "beat": "Medium scene: Opening-time queue at the dispatch hatch",
+     "prompt": "Horizontal 4:3 colour editorial photograph, taken square to a blue-enamel service hatch in the timber wall of a working wooden boatyard. A yard clerk leans forward behind the high counter and looks down toward the first customer: a floppy stuffed rabbit sitting on the end cushion of a freshly scrubbed low bench. A rag doll and a varnished wooden dog occupy the next two cushions, one toy per seat, each slumped or propped according to its material. Three pairs of children's boots are visible below raincoat hems at the near edge, angled toward the bench: the children have put their toys in the queue. Keep the clerk's hands behind the counter and a blank carbon-copy pad on the ledge. Compose the three toy silhouettes as a clear row, with the clerk above the rabbit and the boots below, none overlapping the toys. Low morning sun rakes the yellow pine bench and lights scarlet, sage and navy cushion fabric; the hatch interior stays cool. Keep the hatch surround unlettered and the cushions unnumbered. No human expressions on the toys."
+    },
+    {
+     "beat": "Wide landscape film shot: Outer-harbour sea trial",
+     "prompt": "A 2.39:1 cinematic sailing photograph from a low chase-boat viewpoint off the open quarter. Ruth, an adult trial skipper in a navy sailing jacket and flotation vest, braces on the high side of a full-size cream clinker sailboat as a gust fills its white mainsail and heels the boat. Her steering hand is hidden behind the stern coaming. The sail is visible whole against clear cobalt sky, its taut curve echoed by the diagonal cream hull; a shoulder of deep green water covers the middle of the vermilion boot stripe while the stripe remains visible at bow and stern. Inside the open cockpit, beside but clearly separate from Ruth, a worn teddy bear in a marigold lifejacket sits inert in its raised varnished seat, round ears above the rail. The boat fills the middle two-thirds of the frame with open water ahead; a low harbour wall recedes far behind. Hard sun, sharp white spray at the bow, wet plank edges, level horizon. Use an unstayed mast and keep sheets out of view inside the cockpit so no line cuts across either figure. No lettering or storm effects."
+    }
+   ],
+   "barrier_prompt": "Wide 3:1 vintage-poster illustration, one continuous harbour panorama designed to divide into three equal contiguous panels without gutters. At left, a dark timber slipway shed frames a shipwright kneeling beside a static teddy bear in a bright marigold lifejacket, checking its fit inside a full-size cream clinker boat on stocks; show the jacket already closed and hide the shipwright's hands behind the gunwale. At centre, an apprentice in blue overalls stands aside as a second cream clinker boat rolls stern-first down the broad slipway on its timber cradle, with children watching from the quay above. At right, an adult skipper sails a third cream boat out past the sea wall, a full ivory sail drawn against the blue and a tiny jacketed bear seated above the cockpit rail. Keep each principal action clear of the panel joins; carry the same quay, tide line and sweep of harbour water through all three panels. Build the scene in broad lithographic blocks of ink-black timber, sea green, ultramarine, cream and vermilion, with marigold as the recurring accent. Use dry stipple on weathered boards, warm paper grain in the sky and crisp cut shapes for clinker laps and sailcloth. Reserve a broad uninterrupted warm-cream sky area across the upper left and centre for the masthead, edition number and title to be applied later. No lettering, logos, panel frames or fine rigging crossing figures.",
+   "img": {
+    "hero": "assets/P15_hero.webp",
+    "scene1": "assets/P15_scene1.webp",
+    "scene2": "assets/P15_scene2.webp",
+    "barrier": "assets/P15_barrier.webp"
+   },
+   "checks": {
+    "images": {
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P15_hero.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P15_scene1.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P15_scene2.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P15_barrier.webp": []
+    },
+    "batch": []
+   }
+  },
+  "P42": {
+   "hero_prompt": "Wide 3:2 editorial photograph of a travelling camel market arriving on frozen Arctic sea ice. From just above ice level, see a full-length lead camel in three-quarter profile striding toward an open red-and-cream striped market tent at frame right. Its paprika rib-knit coat, snug ear warmers and low paired seed sacks are immediately legible. A trader in a saffron-lined cloak walks beside its shoulder, arms tucked inside the cloak. Behind them, five camels in marigold, bottle-green and red knits round a jagged cobalt pressure ridge in single file, with clear gaps between their heads and bodies. The tent's raised flap frames a counter stocked with open grain sacks and a brass samovar; keep the aisle between the lead camel and the tent clear so the destination reads. Low clear sun rakes the knit ribs and rough canvas, glances off slick blue ice and throws long shadows over the milk-white surface. Leave the upper left as clean powder-blue sky for finishing. No generated lettering, logos, reins crossing silhouettes, blizzard haze or mountain backdrop.",
+   "scenes": [
+    {
+     "beat": "The last camel refuses to leave the fodder bay",
+     "prompt": "Wide 2:1 editorial photograph, squared side view from outside a market halt on Arctic sea ice. Across the left two-thirds of frame, four loaded camels in block-colour rib-knit coats stand in a tidy line facing left, with a saffron-lined caravan leader at the front looking back. After a conspicuous gap, the last camel stays folded on its knees, its nose buried in a low wooden fodder trough at the mouth of a felt-lined striped tent. Keep the kneeling camel's entire silhouette and the trough visible against clean snow: everyone else is ready to go; this one is still eating. Crisp late-afternoon side light, long cobalt shadows, bottle-green wool on the kneeling camel, a few wisps of hay against dark felt. A low pressure ridge identifies the ground as sea ice. No tugging, visible reins, caricatured expressions or lettering."
+    },
+    {
+     "beat": "A mended mitten dries around a tea glass",
+     "prompt": "Vertical 4:5 close editorial still life inside the felt-lined shelter. On a scuffed tobacco-brown trunk lid, a single small marigold wool mitten hugs the lower half of an upright tea glass like a sleeve, its rounded thumb sticking out in profile. The exposed glass rim and a finger's depth of amber tea make the glass instantly identifiable; the slightly darkened damp cuff and chunky paprika darn on the thumb show why the mitten is there. One narrow window of daylight grazes the wool and throws an amber patch onto the trunk. Use chalky blue felt in soft focus behind the silhouette and retain crisp detail on the glass rim, repair stitches and rubbed wood. Frame tightly but leave clear space around the thumb and rim. No hands, pouring, loose yarn crossing the glass or generated text."
+    }
+   ],
+   "barrier_prompt": "Wide 3:1 vintage-poster illustration designed as one continuous panorama across three equal square panels. At left, a single-file camel caravan in bright rib-knit coats emerges beside a serrated cobalt sea-ice ridge. At centre, a saffron-cloaked leader walks beside the lead camel toward a tall cream-and-paprika striped canvas gateway, with the camel's low paired packs clearly visible. At right, the gateway opens onto a busy market on the ice: kneeling pack camels beside stacked bales, bundled shoppers facing open seed sacks, and a brass samovar on a broad counter. Carry the ice lane, horizon and long blue shadows continuously across the joins, but keep camel heads, the gateway and the samovar clear of the panel cuts. Use opaque gouache shapes with lithographic grain and dry-brush texture on warm-white stock: milk-white ice, powder-blue sky, cobalt fractures, paprika canvas, marigold and bottle-green knitwear. Low sun gives the forms strong silhouettes and pale gold edges. Keep the upper quarter open and evenly toned for deterministic placement of the wordmark, edition number and title. No rendered lettering, logos, panel borders, fine rigging or photographic effects.",
+   "img": {
+    "hero": "assets/P42_hero.webp",
+    "scene1": "assets/P42_scene1.webp",
+    "scene2": "assets/P42_scene2.webp",
+    "barrier": "assets/P42_barrier.webp"
+   },
+   "checks": {
+    "images": {
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P42_hero.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P42_scene1.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P42_scene2.webp": [],
+     "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P42_barrier.webp": []
+    },
+    "batch": []
+   }
+  }
+ },
+ "blind": {
+  "P14": {
+   "description": "People in aprons sit at easels around a bowl of pears and a white pitcher, and two of the canvases show the pears. It looks like a feature about a still-life painting class held on a skyscraper rooftop above the clouds.",
+   "first_notice": "The sheer drop beside the painters\u2019 folding chairs caught my eye first. I\u2019d keep looking because everyone seems so absorbed in painting pears despite the view.",
+   "unclear": "I can\u2019t tell whether the person standing in the red cardigan is the instructor or just watching.",
+   "want_more": true,
+   "legibility": 5,
+   "grade": "full",
+   "why": "The viewer identified both the still-life painting class and its skyscraper rooftop setting above the clouds. Uncertainty about one bystander's role does not affect the core premise."
+  },
+  "P15": {
+   "description": "A man kneels beside a teddy bear in a life jacket, while a girl holding what looks like a folder sits on its other side. They're all inside a wooden boat in a workshop, and it feels like a story about getting a boat ready with a teddy bear as one of the passengers. I'd want to see whether the bear goes out on the water with them.",
+   "first_notice": "The bright yellow life jacket on the teddy bear, sitting upright in the middle of the boat.",
+   "unclear": "I can't tell what the man and girl are doing in the boat, or whether the bear is there for play or has some more specific role.",
+   "want_more": true,
+   "legibility": 3,
+   "grade": "partial",
+   "why": "The viewer recognized the boat workshop and the teddy bear as a prospective passenger, but missed that the shipwright was fitting its life jacket and that the boat was built specifically for a toy."
+  },
+  "P42": {
+   "description": "A caravan of camels in brightly coloured knitwear carries sacks across a wide stretch of ice. In the foreground, a bundled-up person walks beside a camel near a striped tent displaying open sacks of what looks like grain. It reads like a feature about a camel caravan trading on the ice, and I\u2019d keep looking to see what else is for sale at a market like that.",
+   "first_notice": "The front camel\u2019s rust-orange sweater and matching ear warmers against the blue ice.",
+   "unclear": "I can\u2019t tell whether the camels are delivering goods to the tent or just passing it, or whether this is one stall in a larger market.",
+   "want_more": true,
+   "legibility": 4,
+   "grade": "full",
+   "why": "The viewer recognized the core situation: a trading caravan of knitwear-clad camels crossing an ice field. Their uncertainty about whether the caravan was stopping at the tent or passing it did not obscure that premise."
+  }
+ },
+ "critic": {
+  "batch": "",
+  "worlds": {}
+ },
+ "premise_count": 45,
+ "costs": {
+  "total_usd": 0.805,
+  "by_discipline": {
+   "premises": 0.357,
+   "editor": 0.0971,
+   "researcher": 0.0466,
+   "world_builder": 0.0858,
+   "art_director": 0.0608,
+   "image_hero": 0.03,
+   "image_scene1": 0.03,
+   "image_scene2": 0.03,
+   "image_barrier": 0.03,
+   "blind_reader": 0.0291,
+   "comprehension_grader": 0.0087
+  },
+  "cap_usd": 0.9
+ },
+ "status": "Independent taste critic NOT run: its worst-case cost estimate exceeded the $0.09 left under the $0.90 cap, so judgment here is the editor's (text) and the blind readers' only. Cheap exploration images, not produced assets."
+}

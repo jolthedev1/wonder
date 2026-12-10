@@ -1,0 +1,29 @@
+{
+ "hero_prompt": "Wide 3:2 editorial photograph of a travelling camel market arriving on frozen Arctic sea ice. From just above ice level, see a full-length lead camel in three-quarter profile striding toward an open red-and-cream striped market tent at frame right. Its paprika rib-knit coat, snug ear warmers and low paired seed sacks are immediately legible. A trader in a saffron-lined cloak walks beside its shoulder, arms tucked inside the cloak. Behind them, five camels in marigold, bottle-green and red knits round a jagged cobalt pressure ridge in single file, with clear gaps between their heads and bodies. The tent's raised flap frames a counter stocked with open grain sacks and a brass samovar; keep the aisle between the lead camel and the tent clear so the destination reads. Low clear sun rakes the knit ribs and rough canvas, glances off slick blue ice and throws long shadows over the milk-white surface. Leave the upper left as clean powder-blue sky for finishing. No generated lettering, logos, reins crossing silhouettes, blizzard haze or mountain backdrop.",
+ "scenes": [
+  {
+   "beat": "The last camel refuses to leave the fodder bay",
+   "prompt": "Wide 2:1 editorial photograph, squared side view from outside a market halt on Arctic sea ice. Across the left two-thirds of frame, four loaded camels in block-colour rib-knit coats stand in a tidy line facing left, with a saffron-lined caravan leader at the front looking back. After a conspicuous gap, the last camel stays folded on its knees, its nose buried in a low wooden fodder trough at the mouth of a felt-lined striped tent. Keep the kneeling camel's entire silhouette and the trough visible against clean snow: everyone else is ready to go; this one is still eating. Crisp late-afternoon side light, long cobalt shadows, bottle-green wool on the kneeling camel, a few wisps of hay against dark felt. A low pressure ridge identifies the ground as sea ice. No tugging, visible reins, caricatured expressions or lettering."
+  },
+  {
+   "beat": "A mended mitten dries around a tea glass",
+   "prompt": "Vertical 4:5 close editorial still life inside the felt-lined shelter. On a scuffed tobacco-brown trunk lid, a single small marigold wool mitten hugs the lower half of an upright tea glass like a sleeve, its rounded thumb sticking out in profile. The exposed glass rim and a finger's depth of amber tea make the glass instantly identifiable; the slightly darkened damp cuff and chunky paprika darn on the thumb show why the mitten is there. One narrow window of daylight grazes the wool and throws an amber patch onto the trunk. Use chalky blue felt in soft focus behind the silhouette and retain crisp detail on the glass rim, repair stitches and rubbed wood. Frame tightly but leave clear space around the thumb and rim. No hands, pouring, loose yarn crossing the glass or generated text."
+  }
+ ],
+ "barrier_prompt": "Wide 3:1 vintage-poster illustration designed as one continuous panorama across three equal square panels. At left, a single-file camel caravan in bright rib-knit coats emerges beside a serrated cobalt sea-ice ridge. At centre, a saffron-cloaked leader walks beside the lead camel toward a tall cream-and-paprika striped canvas gateway, with the camel's low paired packs clearly visible. At right, the gateway opens onto a busy market on the ice: kneeling pack camels beside stacked bales, bundled shoppers facing open seed sacks, and a brass samovar on a broad counter. Carry the ice lane, horizon and long blue shadows continuously across the joins, but keep camel heads, the gateway and the samovar clear of the panel cuts. Use opaque gouache shapes with lithographic grain and dry-brush texture on warm-white stock: milk-white ice, powder-blue sky, cobalt fractures, paprika canvas, marigold and bottle-green knitwear. Low sun gives the forms strong silhouettes and pale gold edges. Keep the upper quarter open and evenly toned for deterministic placement of the wordmark, edition number and title. No rendered lettering, logos, panel borders, fine rigging or photographic effects.",
+ "img": {
+  "hero": "assets/P42_hero.webp",
+  "scene1": "assets/P42_scene1.webp",
+  "scene2": "assets/P42_scene2.webp",
+  "barrier": "assets/P42_barrier.webp"
+ },
+ "checks": {
+  "images": {
+   "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P42_hero.webp": [],
+   "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P42_scene1.webp": [],
+   "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P42_scene2.webp": [],
+   "/Users/james/Desktop/ClaudeStuff/Wonder/editions/stage3-worlds/assets/P42_barrier.webp": []
+  },
+  "batch": []
+ }
+}

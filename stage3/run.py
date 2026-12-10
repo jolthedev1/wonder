@@ -38,12 +38,12 @@ def jsave(n, o):
 
 
 def cuts_required(n):
-    """Quota that forces discrimination: with 2+ candidates at least ceil(n/3) must be cut (code decides, not prose)."""
-    return math.ceil(n / 3) if n >= 2 else 0
+    """Owner asked for genuine judgment, not reflexive negativity: no forced quota. The critic may cut any or all."""
+    return 0
 
 
 def comprehension_gate(grade):
-    return grade in ("full",)  # partial or none = the premise is not legible from the image: cut, the critic cannot overrule
+    return grade in ("full", "partial")  # only "none" is cut; partial may be deliberate mystery and is shown to the owner with the flag
 
 
 def premises():
@@ -170,7 +170,7 @@ def critic(ps, vis, bl):
         imgs = [ED / vis[p["id"]]["img"]["hero"] for p in order]
         k = cuts_required(len(order))
         t = crew.call("critic", f"You see {len(order)} anonymous hero images, in order A.. (A = first). You have NOT been told what any is meant to be: judge only what you see. For each: what is going on, is it beautiful/charming/compelling, "
-                      f"would a broad audience want to see more of this world, is it Wonder (extraordinary imagination, completely serious), is anything confusing. You must CUT at least {k} (verdict cut) and may cut all; the rest are show_owner. "
+                      f"would a broad audience want to see more of this world, is it Wonder (extraordinary imagination, completely serious), is anything confusing. Cut (verdict cut) only what is genuinely not good enough; keep what is genuinely good, and say plainly when you are unsure. You may cut all or none. "
                       'Return JSON {"worlds":{"A":{"assessment":..., "verdict":"show_owner|cut"}}, "batch":"is this whole direction right for Wonder? say plainly if not", "reject_direction": true|false}', images=imgs, edition=EDID, extra="")
         letters = {chr(65 + i): p["id"] for i, p in enumerate(order)}
         out["taste"] = {"letters": letters, **t}
@@ -193,7 +193,7 @@ def build(ps, ed_notes, rps, bibles, vis, bl, crit, selected):
             worlds.append({"id": p["id"], "name": b["bible"].get("name", p["id"]), "premise": b["bible"].get("premise", p["stranger"]), "familiar": b["bible"].get("familiar", ""),
                            "extraordinary": b["bible"].get("extraordinary", ""), "inhabitants": ", ".join(map(str, b["bible"].get("cast", []))), "environments": b["bible"].get("places", []),
                            "rituals": b["bible"].get("rituals", []), "objects": b["bible"].get("objects", []), "beats": b["beats"], "thin": b.get("thin", ""),
-                           "apparel": [{"category": "", "idea": str(a)} for a in b.get("apparel_hints", [])], "barrier": b.get("barrier", "")})
+                           "apparel": [a if isinstance(a, dict) else {"category": "", "idea": str(a)} for a in b.get("apparel_hints", [])], "barrier": b.get("barrier", "")})
     ed = {"schema": 2, "kind": "worlds", "id": EDID, "title": "Stage 3: editorial worlds", "worlds": worlds, "selected": selected, "editor": ed_notes, "visuals": vis,
           "blind": bl, "critic": {"batch": ((crit or {}).get("taste") or {}).get("batch", ""), "worlds": {}}, "premise_count": len(ps),
           "costs": {"total_usd": round(sum(by.values()), 4), "by_discipline": {k: round(v, 4) for k, v in by.items()}, "cap_usd": llm.authorized_caps().get(os.environ["WONDER_STAGE"], 0)}}

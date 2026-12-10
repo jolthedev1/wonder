@@ -59,3 +59,6 @@ Critics untested against owner taste; cheap image models mishandle logic and let
 - Research written: creative-, apparel-, critique-methodology.md (claims tagged V/S/M; verify before quoting).
 - HQ: home page, decisions/refinements/links API, approve/reject/change bars in Review Pack. Storefront static preview + dry Shopify payloads (`storefront.py`).
 - Open: critic golden-set calibration (~$0.3, needs authorisation); inspect rendered PDF pages; HQ refinements not yet consumed by agents; Apliiq/Shopify/Instagram unchanged (owner actions needed).
+
+## Stage 3 (authorised $0.90 by owner; spent $0.805)
+Ran 3a+3b in one go: 45 premises from 3 families, editor picked 3 (Top Floor, The Small Captains, The Ice Road Caravan), research packs, 12-beat storyboards, 4-5 apparel directions each, hero + 2 scenes + Barrier thumbnails. Independent taste critic NOT run (worst-case estimate $0.20 > $0.095 left; guard refused, not bypassed). Gates softened per owner: only comprehension "none" is cut; no forced critic quota. Pack: editions/stage3-worlds/review-pack.html/.pdf. Notes: premise pool clustered into ~9 templates (seed tuples are reused 5x each: fix by one premise per tuple per family); no apparel mockups yet; no stage budget left.

@@ -1,0 +1,68 @@
+{
+ "territory": "Boat building yard",
+ "specifics": {
+  "terms": [
+   "Lofting \u2014 drawing a boat\u2019s lines full-size so shapes can be taken off the drawing.",
+   "Sheer \u2014 the sweep of the deck edge as seen from the side; freeboard \u2014 the height of the boat\u2019s side above the waterline.",
+   "Stem \u2014 the structural member at the bow; transom \u2014 the flat or nearly flat surface across the stern.",
+   "Thwart \u2014 a seat spanning a small boat; sole \u2014 the floor you stand on; coaming \u2014 a raised rim that helps keep water out of a cockpit or hatch.",
+   "Fairing \u2014 smoothing a hull\u2019s shape so its curves flow without bumps or hollows.",
+   "Fit-out \u2014 installing the fittings, systems and furnishings after the hull is formed."
+  ],
+  "roles": [
+   "Naval architect or boat designer \u2014 develops the hull lines, layout and stability calculations.",
+   "Shipwright \u2014 builds and fits the hull and its structural parts.",
+   "Loftsman \u2014 traditionally turns the designer\u2019s lines into full-size layout work; in a small yard this may be the shipwright\u2019s job.",
+   "Laminator \u2014 lays glass reinforcement and resin into a mould in a fibreglass shop.",
+   "Marine surveyor \u2014 independently inspects a vessel when commissioned or required.",
+   "Coxswain \u2014 the person in charge of a small boat underway."
+  ],
+  "objects": [
+   "Lines plan, offsets table and full-size patterns in a traditional lofting shop.",
+   "A flexible fairing batten: a long, thin strip that bends into a smooth curve across marked points.",
+   "Spokeshave, block plane, bevel gauge, folding rule and a row of deep-throated clamps.",
+   "A build jig or strongback under a hull taking shape upside down.",
+   "Polished female mould, glass cloth, resin rollers and gelcoat in a fibreglass shop.",
+   "Cleats, rowlocks, painter, fenders and a launching cradle."
+  ],
+  "rituals": [
+   "Take the owner\u2019s brief before drawing the boat: where it will run, what it will carry and how it will be used.",
+   "Mock up a seat and controls to check sightlines, reach and clearance before fixing the layout.",
+   "Sight along a batten at eye level to catch a bump the hand might miss.",
+   "Turn the hull upright when the build method calls for it: a familiar shape suddenly becomes a space the crew can stand inside.",
+   "At first launch, check how the boat sits in the water and look for leaks; follow with sea trials before handover.",
+   "Boat naming or christening can mark launching day, but breaking a bottle is not a universal small-yard custom."
+  ],
+  "places": [
+   "Lofting floor \u2014 a clear, flat surface large enough to draw the boat full-size.",
+   "Build shed \u2014 hulls on stands or cradles, with room to walk around them and lift them.",
+   "Joinery shop and timber rack in a wooden-boat yard; mould shop and trimming area in a composite yard.",
+   "Slipway \u2014 the sloping route into the water; fitting-out berth \u2014 where a launched hull can still be worked on.",
+   "Welisara, Sri Lanka \u2014 the location of the Naval Boat Building Yard, which produces civilian as well as government craft."
+  ],
+  "visual_traditions": [
+   "A narrow boot stripe at or near the waterline, separating topside colour from bottom paint.",
+   "A boat name lettered across the transom, where the stern shape allows it; registration marks are a separate matter and vary by jurisdiction.",
+   "Lofting marks: labelled stations, intersecting pencil lines and broad curves running across the floor.",
+   "A builder\u2019s plate or maker\u2019s badge, distinct from the boat\u2019s name.",
+   "YP is the U.S. Navy hull classification for Yard Patrol craft; the initials gave rise to the nickname \u201cYippy boats.\u201d"
+  ],
+  "details": [
+   "Welisara\u2019s product list puts fibreglass dinghies and Enterprise-class sailing boats alongside whale-watching craft and a catamaran-type floating cafeteria.",
+   "A female mould produces the hull\u2019s visible outer surface. On a typical gelcoated build, the glossy colour goes into the mould before the reinforcing glass.",
+   "A sharp plane can leave long translucent curls under a timber bench; trimming cured fibreglass leaves pale dust instead.",
+   "In a timber build, temporary moulds give the hull its shape but are removed later; permanent frames stay with the boat.",
+   "For the fictional teddy-bear fitting, seated eye height and reach to the wheel give the shipwright credible measurements to take. The bear\u2019s fit is a layout question, separate from the full-size boat\u2019s stability and loading requirements."
+  ]
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Naval_Boat_Building_Yard_%28Sri_Lanka%29",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Yard_patrol_boat",
+   "licence": "CC BY-SA 4.0"
+  }
+ ]
+}
