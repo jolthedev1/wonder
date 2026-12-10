@@ -1,0 +1,32 @@
+{
+ "title": "The Autumn Crew",
+ "tagline": "The valley is due a second coat.",
+ "premise": "Every October, a municipal paint crew turns the valley tree by tree. This year the ridge is already vermilion, but one stubborn green oak needs a second coat before the forewoman can sign off.",
+ "overview": "Follow the crew through the last day of the seasonal repaint, from matching swatches at the depot to checking the valley from the opposite ridge. The landscape gets the grand treatment; the crew gets all the small irritations of an ordinary paint job.",
+ "art_direction": "Shoot the valley like a lavish location spread, with the scaffold and crew given the unceremonious presence of road maintenance. Low, clear October sun should rake across the canopies, picking out individual leaves even at the crisp edge of a roller pass. Vermilion and golden ochre carry the spectacle; leaf green marks unfinished work, sky blue cools the frame, and ink navy and warm ivory anchor uniforms and editorial furniture. Set the typography in a sturdy condensed civic sans, like depot signage, against the fixed Wonder masthead; apply all lettering in finishing.",
+ "palette": [
+  "#E8432D",
+  "#E8A327",
+  "#42784D",
+  "#82BADE",
+  "#233344",
+  "#F5E8CE"
+ ],
+ "hero_prompt": "Create a single 4:5 vertical location fashion-editorial photograph from an elevated position on the opposite bank of a broad valley. In the near middle ground, a municipal painter in ink-navy coveralls stands on a galvanized scaffold beside a large oak, pushing an oversized ivory roller across its crown. Make the contact unmistakable: a broad vermilion stripe with a squared-off end trails directly behind the roller, while the rest of the crown remains summer green; individual leaves and gaps stay visible through both colours. Place this oak and the painter together at lower left, large enough to read the gesture at thumbnail size. The valley sweeps away to the right in brilliant red and golden canopies, with one last straight green strip running down the far slope like a missed pass. Use clear late-afternoon sidelight, cool blue shadows, crisp leaf detail and brushed metal catching small highlights. Keep the upper fifth a clean stretch of pale blue sky for later layout. The painter is intent on the work, not posing. Avoid airborne paint effects, plastic-looking foliage, lettering, numerals and logos.",
+ "apparel": {
+  "product": "hat",
+  "name": "Second Coat Cap",
+  "rationale": "Washed ochre canvas and an ink-navy visor give it the look of a depot-issued cap worth keeping. The two-tone oak is a handsome insignia even if you never notice the paint joke.",
+  "decoration": "embroidery",
+  "graphic_description": "A 48 mm wide oak emblem: one broad scalloped crown split into leaf green and vermilion by a straight vertical paint edge, with a short ink-navy trunk below. Use three matte thread colours, solid tatami fills for the crown and satin stitch for the trunk; keep the trunk at least 2 mm wide and omit leaf veins, outlines and lettering.",
+  "product_prompt": "Photograph one finished low-profile five-panel painter cap in washed golden-ochre cotton canvas, with a short gently curved ink-navy visor. Center a real 48 mm embroidered oak emblem on the seamless front panel: one broad scalloped canopy, leaf green on the left and vermilion on the right, meeting at a clean vertical edge, with one short ink-navy satin-stitched trunk. Use matte thread and visible directional fill stitches; no leaf veins or outline. Shoot the whole cap in a square, nearly front-on three-quarter view at crown height on a warm ivory sweep, with broad window light from the left grazing the canvas weave and raised embroidery. Keep the brim and crown fully in frame; no props, lettering, numerals or logos."
+ },
+ "scenes": [
+  "At the depot, the forewoman holds two nearly identical vermilion swatches against a single oak leaf while the crew waits beside a loaded flatbed.",
+  "From above, three scaffold towers work along a hillside where broad red roller lanes alternate with unpainted green, like a wall halfway through its first coat.",
+  "At knock-off, a painter closes the lane beneath the last oak with two cones while a single wet red leaf spins down onto the bonnet of the crew truck."
+ ],
+ "motion": "Open on what looks like a tight shot of a roller coating a textured wall, then pull back past the painter and scaffold until the texture resolves into an oak crown and the whole valley comes into view. End on the forewoman sighting down the ridge, spotting one green leaf and silently handing over a smaller brush.",
+ "barrier": "Across three contiguous panels, a scaffold crew rolls a green ridge into a vermilion valley as a single ochre road winds through all three; render it as a saturated vintage lithographic travel poster with grainy ink, bold canopy shapes and clear central sky for the finishing masthead.",
+ "seed": "S16"
+}

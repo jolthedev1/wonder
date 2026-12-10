@@ -1,0 +1,334 @@
+"""Review Pack: ONE canonical edition manifest (editions/<id>/edition.json) -> three synchronized outputs:
+  review-pack.html (local Wonder HQ page / shareable), review-pack.pdf, exports/<id>-edition.zip (+ per-product ZIPs, file manifest).
+Sections are turned into neutral blocks first, then rendered to HTML and PDF from the same blocks, so they cannot drift apart.
+Missing data renders as an honest 'not yet produced' / 'needs confirmation' note; nothing is invented.
+Manifest v2 (all keys optional except id/title): see knowledge/review_pack_schema.md.   CLI: python -m wonder.reviewpack <edition-id>"""
+import hashlib, html, io, json, sys, zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EDITIONS = ROOT / "editions"
+NYP = "Not yet produced."
+CONFIRM = "needs confirmation"
+
+
+def _g(d, *keys, default=None):
+    for k in keys:
+        if not isinstance(d, dict) or k not in d or d[k] in (None, "", []):
+            return default
+        d = d[k]
+    return d
+
+
+def money(v):
+    return f"${v:,.2f}" if isinstance(v, (int, float)) else CONFIRM
+
+
+def blocks(ed):
+    """Return [(section_title, [block...])]. Block = ('p',text) ('img',relpath,caption) ('table',[[..]]) ('note',text) ('list',[..]) ('h',text)"""
+    S = []
+    status = ed.get("status") or ("PITCH (preliminary concept, not a produced edition)" if ed.get("kind") == "pitches" else "")
+    # 1 The edition
+    b = [("note", f"{ed.get('label', '')} {status}".strip())] if (ed.get("label") or status) else []
+    for k, t in [("premise", "Premise"), ("overview", "Overview"), ("rationale", "Creative rationale"), ("consumer_experience", "Intended consumer experience"),
+                 ("art_direction", "Art direction")]:
+        if ed.get(k):
+            b.append(("h", t)); b.append(("p", ed[k]))
+    for h in ed.get("hero", []):
+        b.append(("img", h["file"], h.get("caption", "")))
+    if ed.get("palette"):
+        b.append(("palette", ed["palette"]))
+    if ed.get("typography"):
+        b.append(("table", [["Typography", "Use"]] + [[k, v] for k, v in ed["typography"].items()]))
+    S.append((f"1. The edition: {ed.get('title', '')}" + (f" (Edition No. {ed['number']:03d})" if isinstance(ed.get("number"), int) else ""), b or [("note", NYP)]))
+    # 2 Apparel
+    b = []
+    for p in ed.get("products", []):
+        b.append(("h", f"{p.get('name', p.get('key', 'Product'))} ({p.get('category', '')})"))
+        b.append(("p", p.get("rationale", "")))
+        for m in p.get("mockups", []):
+            b.append(("img", m["file"], m.get("caption", "")))
+        sup = p.get("supplier", {}); dec = p.get("decoration", {}); pr = p.get("pricing", {})
+        rows = [["Supplier", sup.get("name") or CONFIRM], ["Manufacturer / garment model", sup.get("garment") or CONFIRM], ["Supplier SKU", sup.get("sku") or CONFIRM],
+                ["Supplier URL", sup.get("url") or CONFIRM], ["Fabric / weight / construction", sup.get("fabric") or CONFIRM],
+                ["Sizes", sup.get("sizes") or CONFIRM], ["Selected colourway", p.get("colorway") or CONFIRM], ["Alternative colourways", ", ".join(p.get("alt_colorways", [])) or CONFIRM],
+                ["Decoration", dec.get("method") or CONFIRM], ["Placement", dec.get("placement") or CONFIRM], ["Artwork size", dec.get("size") or CONFIRM],
+                ["Retail price (proposed)", money(pr.get("retail"))], ["Manufacturing cost", money(pr.get("cost")) + (" (estimate)" if pr.get("cost_is_estimate", True) and pr.get("cost") else "")],
+                ["Contribution margin", money(pr.get("margin"))]]
+        b.append(("table", rows))
+        if p.get("verdict"):
+            b.append(("note", "Critic/director verdict on this product: " + p["verdict"]))
+    S.append(("2. The apparel collection", b or [("note", NYP)]))
+    # 3 Manufacturing artwork
+    b = []
+    for p in ed.get("products", []):
+        a = p.get("artwork", {})
+        if a:
+            b.append(("h", p.get("name", p.get("key", ""))))
+            b.append(("table", [["File", "Path"]] + [[k, v] for k, v in a.items() if isinstance(v, str)]))
+            if a.get("status"):
+                b.append(("note", "Artwork status: " + a["status"]))
+    S.append(("3. Manufacturing artwork", b or [("note", NYP + " Conceptual graphics only at pitch stage; supplier-compatible files are produced for chosen concepts.")]))
+    # 4 Chapter Barrier
+    bar = ed.get("barrier", {})
+    b = []
+    if bar.get("idea"):
+        b.append(("p", bar["idea"]))
+    for k, cap in [("finished", "Finished panorama (wordmark, number and title applied by code)"), ("panorama", "Continuous panoramic illustration")]:
+        if bar.get(k):
+            b.append(("img", bar[k], cap))
+    for i, t in enumerate(bar.get("tiles", []), 1):
+        b.append(("img", t, f"Panel {i}"))
+    if bar.get("order"):
+        b.append(("p", "Publication order: " + " then ".join(bar["order"])))
+    S.append(("4. Chapter Barrier", b or [("note", NYP)]))
+    # 5 Media
+    b = []
+    for m in ed.get("media", []):
+        b.append(("h", f"{m.get('id', '')}: {m.get('purpose', '')}"))
+        if m.get("type") == "video":
+            b.append(("video", m["file"], m.get("cover")))
+        else:
+            b.append(("img", m["file"], m.get("format", "")))
+        b.append(("p", "Caption: " + (m.get("caption") or CONFIRM) + "  |  Alt: " + (m.get("alt") or CONFIRM)))
+    for s in ed.get("scenes", []):
+        b.append(("p", "Storyboard idea: " + s))
+    if ed.get("motion"):
+        b.append(("p", "Motion / film idea: " + ed["motion"]))
+    S.append(("5. Individual media", b or [("note", NYP)]))
+    # 6 Publication design / 7 schedule
+    g = ed.get("grid", {})
+    S.append(("6. Publication design (profile grid)", ([("img", g["file"], "Profile grid, 3:4 tiles, multiples of three")] if g.get("file") else [("note", NYP)])))
+    sched = ed.get("schedule", [])
+    rows = [["#", "Date", "Time", "TZ", "Platform", "Asset", "Format", "Caption"]] + [
+        [str(i), x.get("date", ""), x.get("time", ""), x.get("tz", ""), x.get("platform", ""), x.get("asset", ""), x.get("format", ""), x.get("caption", "")]
+        for i, x in enumerate(sched, 1)]
+    S.append(("7. Publishing schedule", [("table", rows)] if sched else [("note", NYP)]))
+    # 8 Shopify
+    sf = ed.get("storefront", {})
+    S.append(("8. Shopify presentation", [("img", f["file"], f.get("caption", "")) for f in sf.get("previews", [])] or [("note", NYP)]))
+    # 9 Economics
+    eco = ed.get("economics") or {}
+    c = ed.get("costs", {})
+    b = []
+    if c:
+        b.append(("table", [["Creative production cost (verified from ledger)", "USD"]] + [[k, f"{v:.3f}"] for k, v in c.get("by_discipline", {}).items()] +
+                  [["TOTAL", f"{c.get('total_usd', 0):.3f}" + (f" of authorised cap ${c['cap_usd']:.2f}" if c.get("cap_usd") else "")]]))
+    if eco.get("products"):
+        b.append(("table", [["Product", "Retail", "Cost", "Fees/shipping", "Margin", "Basis"]] + [
+            [x["name"], money(x.get("retail")), money(x.get("cost")), x.get("fees", CONFIRM), money(x.get("margin")), x.get("basis", "estimate")] for x in eco["products"]]))
+    S.append(("9. Economics", b or [("note", NYP)]))
+    # 10 Criticism and owner actions
+    b = []
+    for rnd, per in (ed.get("critics") or {}).items():
+        if not isinstance(per, dict):
+            continue
+        for m, r in per.items():
+            if isinstance(r, dict) and r.get("batch"):
+                b.append(("h", f"Independent critic ({rnd}, {'Critic ' + str(list(per).index(m) + 1)})"))
+                b.append(("p", r["batch"]))
+    for k, t in [("strengths", "Strongest elements"), ("weaknesses", "Material weaknesses"), ("open_issues", "Outstanding manufacturing / commercial issues"),
+                 ("assumptions", "Unverified assumptions")]:
+        if ed.get(k):
+            b.append(("h", t)); b.append(("list", ed[k]))
+    b.append(("h", "Owner checklist"))
+    b.append(("list", ["Review the edition", "Approve the individual products", "Download the manufacturing artwork", "Create the products in Apliiq",
+                       "Order samples if appropriate", "Link the resulting products in Wonder HQ", "Approve the commercial release and publication schedule"]))
+    S.append(("10. Independent criticism and owner actions", b))
+    return S
+
+
+def pitch_sections(ed):
+    """Pitch boards (kind='pitches'): same block vocabulary, one section per miniature pitch, plus batch judgments and costs."""
+    S = []
+    c = ed.get("costs", {})
+    S.append(("Overview", [("note", "Preliminary creative pitches, not produced editions. Images are cheap exploration renders; lettering is deliberately absent (applied by code later). "
+                                    f"Spend ${c.get('total_usd', 0):.2f} of ${c.get('cap_usd', 0):.2f} authorised.")]))
+    v2 = {p["seed"]: p for p in ed.get("pitches_v2", [])}
+    verdicts = {}
+    for rnd in ("round1",):
+        for m, r in (ed.get("critics", {}).get(rnd) or {}).items():
+            for lab, v in r.get("pitches", {}).items():
+                verdicts.setdefault(lab, []).append((v.get("verdict", ""), v.get("assessment", "")))
+    for i, p in enumerate(ed["pitches"], 1):
+        a = p["apparel"]; lab = f"P{i}"
+        b = [("note", p.get("tagline", "")), ("h", "Premise"), ("p", p["premise"]), ("h", "Overview"), ("p", p["overview"]),
+             ("img", p["img"]["hero"], "Hero image (round 1)")] if p["img"].get("hero") else [("p", p["premise"])]
+        if p["img"].get("product"):
+            b.append(("img", p["img"]["product"], f"Apparel concept: {a['name']} ({a['product']}, {a['decoration']}): {a['graphic_description']}"))
+        b += [("h", "Art direction"), ("p", p["art_direction"]), ("palette", p["palette"]), ("h", "Potential editorial scenes"), ("list", p["scenes"]),
+              ("h", "Motion / film potential"), ("p", p["motion"]), ("h", "Chapter Barrier idea"), ("p", p["barrier"])]
+        if p["seed"] in v2:
+            q = v2[p["seed"]]
+            b.append(("h", "Refined after criticism"))
+            b.append(("p", q.get("changes", "")))
+            for k, cap in (("hero", "Hero (refined)"), ("product", f"Apparel (refined): {q['apparel']['name']} ({q['apparel']['product']})")):
+                if q["img"].get(k): b.append(("img", q["img"][k], cap))
+        for j, (vd, asx) in enumerate(verdicts.get(lab, []), 1):
+            b.append(("h", f"Independent critic {j}: {vd}")); b.append(("p", asx))
+        S.append((f"{i}. {p['title']}", b))
+    cb = []
+    for rnd, per in ed.get("critics", {}).items():
+        if isinstance(per, dict):
+            for j, (m, r) in enumerate(per.items(), 1):
+                if isinstance(r, dict) and r.get("batch"):
+                    cb.append(("h", f"{rnd}, critic {j}")); cb.append(("p", r["batch"]))
+    if cb: S.append(("Batch judgments", cb))
+    if c:
+        S.append(("Spend", [("table", [["Discipline", "USD (verified from ledger)"]] + [[k, f"{v:.3f}"] for k, v in c["by_discipline"].items()] + [["TOTAL", f"{c['total_usd']:.3f}"]])]))
+    return S
+
+
+def sections(ed):
+    return pitch_sections(ed) if ed.get("kind") == "pitches" else blocks(ed)
+
+
+# ---------------- HTML ----------------
+CSS = """:root{--ivory:#fbefdf;--ink:#1e2c22;--mute:#6f6a5c;--line:#e4d9c3}*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:#1b2420;font:17px/1.6 Georgia,serif}
+main{max-width:940px;margin:0 auto;padding:30px 5vw 120px}.wm{height:54px;border:0}h1{font-weight:400;font-size:clamp(32px,6vw,54px);line-height:1.05;margin:20px 0 4px}
+h2{font:600 13px system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin:56px 0 12px;border-top:1px solid var(--line);padding-top:20px}h3{font-size:19px;margin:22px 0 4px}
+img,video{max-width:100%;display:block;margin:12px 0;border:1px solid var(--line)}.cap{font:13px system-ui;color:var(--mute)}table{border-collapse:collapse;font:14px/1.45 system-ui;width:100%;margin:10px 0}
+td,th{padding:6px 10px 6px 0;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}.note{background:#fff8ec;border:1px solid var(--line);padding:10px 14px;font:14px system-ui}
+.sw{display:inline-block;width:44px;height:44px;margin:0 6px 6px 0;border:1px solid var(--line);vertical-align:top}"""
+
+
+JS = '''<script>(function(){if(location.hostname!=="127.0.0.1"&&location.hostname!=="localhost")return;var E=%s;
+document.querySelectorAll("main img:not(.wm)").forEach(function(im){var d=document.createElement("div");d.style.cssText="font:13px system-ui;margin:-6px 0 14px";
+["like","dislike","note"].forEach(function(v){var b=document.createElement("button");b.textContent=v;b.style.cssText="margin-right:6px;border:1px solid #e4d9c3;background:#fff8ec;border-radius:4px;padding:2px 8px;cursor:pointer";
+b.onclick=function(){var n=v=="note"?prompt("Your note"):"";if(v=="note"&&!n)return;fetch("/api/feedback",{method:"POST",body:JSON.stringify({edition:E,asset:im.getAttribute("src"),verdict:v,note:n||""})}).then(function(){b.style.background="#d9ead3"})};d.appendChild(b)});im.after(d)})})()</script>'''
+
+
+def to_html(ed, base_prefix=""):
+    e = html.escape
+    out = [f"<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{e(ed['title'])}: Review Pack</title>"
+           f"<meta name='claude:search' content='Review pack for a Wonder editorial edition: premise, art direction, apparel, artwork, publication plan, economics and critic judgments.'><style>{CSS}</style></head><body><main>"]
+    wm = ROOT / "brand" / "wordmark_primary.svg"
+    if wm.exists():
+        out.append(f"<img class=wm src='{base_prefix}brand/wordmark_primary.svg' alt='Wonder.'>")
+    out.append(f"<h1>{e(ed['title'])}</h1><div class=cap>{e(ed.get('tagline', ''))}</div>")
+    for title, bl in sections(ed):
+        out.append(f"<h2>{e(title)}</h2>")
+        for b in bl:
+            t = b[0]
+            if t == "p": out.append(f"<p>{e(b[1])}</p>")
+            elif t == "h": out.append(f"<h3>{e(b[1])}</h3>")
+            elif t == "note": out.append(f"<div class=note>{e(b[1])}</div>")
+            elif t == "img": out.append(f"<img src='{e(b[1])}' loading=lazy alt='{e(b[2])}'><div class=cap>{e(b[2])}</div>")
+            elif t == "video": out.append(f"<video src='{e(b[1])}' controls playsinline" + (f" poster='{e(b[2])}'" if b[2] else "") + "></video>")
+            elif t == "list": out.append("<ul>" + "".join(f"<li>{e(str(x))}</li>" for x in b[1]) + "</ul>")
+            elif t == "palette": out.append("".join(f"<span class=sw style='background:{e(c)}' title='{e(c)}'></span>" for c in b[1]))
+            elif t == "table":
+                rows = b[1]
+                out.append("<table><tr>" + "".join(f"<th>{e(str(c))}</th>" for c in rows[0]) + "</tr>" +
+                           "".join("<tr>" + "".join(f"<td>{e(str(c))}</td>" for c in r) + "</tr>" for r in rows[1:]) + "</table>")
+    out.append("</main>" + (JS % json.dumps(ed["id"])) + "</body></html>")
+    return "".join(out)
+
+
+# ---------------- PDF ----------------
+def to_pdf(ed, edir, out):
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image as RImage, Table, TableStyle, PageBreak, KeepTogether
+    from reportlab.lib import colors
+    from PIL import Image
+    ss = getSampleStyleSheet()
+    H1 = ParagraphStyle("h1", parent=ss["Title"], fontName="Times-Roman", fontSize=30, leading=34, alignment=0)
+    H2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9, textColor=colors.HexColor("#6f6a5c"), spaceBefore=18)
+    H3 = ParagraphStyle("h3", parent=ss["Heading3"], fontName="Times-Bold", fontSize=13)
+    P = ParagraphStyle("p", parent=ss["BodyText"], fontName="Times-Roman", fontSize=10.5, leading=14.5)
+    C = ParagraphStyle("c", parent=P, fontName="Helvetica", fontSize=8, textColor=colors.HexColor("#6f6a5c"))
+    T = ParagraphStyle("t", parent=P, fontName="Helvetica", fontSize=8, leading=10)
+    esc = lambda s: html.escape(str(s))
+    W = A4[0] - 30 * mm
+    st = []
+    wm = ROOT / "brand" / "wordmark_primary.png"
+    if wm.exists():
+        st.append(RImage(str(wm), width=60 * mm, height=60 * mm * 514 / 1876, hAlign="LEFT"))
+    st += [Spacer(1, 6), Paragraph(esc(ed["title"]), H1), Paragraph(esc(ed.get("tagline", "")), C)]
+
+    def img(rel):
+        p = edir / rel
+        if not p.exists():
+            return None
+        try:
+            im = Image.open(p); w, h = im.size
+            sc = min(W / w, 120 * mm / h)
+            cache = edir / "state" / "pdfcache"; cache.mkdir(parents=True, exist_ok=True)  # downsized copy keeps the PDF shareable
+            q = cache / (p.stem + ".png" if im.mode in ("RGBA", "LA", "P") else p.stem + ".jpg")
+            im.thumbnail((1400, 1400))
+            im.save(q, **({} if q.suffix == ".png" else {"quality": 82}))
+            return RImage(str(q), width=w * sc, height=h * sc, hAlign="LEFT")
+        except Exception:
+            return None
+    for title, bl in sections(ed):
+        st.append(Paragraph(esc(title).upper(), H2))
+        for b in bl:
+            t = b[0]
+            if t == "p": st.append(Paragraph(esc(b[1]), P))
+            elif t == "h": st.append(Paragraph(esc(b[1]), H3))
+            elif t == "note": st.append(Paragraph("<i>" + esc(b[1]) + "</i>", P))
+            elif t == "list": st += [Paragraph("• " + esc(x), P) for x in b[1]]
+            elif t == "img":
+                i = img(b[1])
+                if i: st.append(KeepTogether([i, Paragraph(esc(b[2]), C)]))
+            elif t == "video":
+                st.append(Paragraph(f"[film: {esc(b[1])} (playable in the HTML pack / ZIP)]", C))
+            elif t == "palette":
+                tb = Table([[""] * len(b[1])], colWidths=[12 * mm] * len(b[1]), rowHeights=[12 * mm])
+                tb.setStyle(TableStyle([("BACKGROUND", (i, 0), (i, 0), colors.HexColor(c if c.startswith("#") else "#cccccc")) for i, c in enumerate(b[1])]))
+                st.append(tb)
+            elif t == "table":
+                data = [[Paragraph(esc(c), T) for c in r] for r in b[1]]
+                tb = Table(data, colWidths=None, repeatRows=1)
+                tb.setStyle(TableStyle([("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.HexColor("#e4d9c3")), ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+                st.append(tb)
+    SimpleDocTemplate(str(out), pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=15 * mm, bottomMargin=15 * mm, title=ed["title"]).build(st)
+
+
+# ---------------- ZIP + file manifest ----------------
+def _referenced(ed):
+    files = set()
+
+    def walk(o):
+        if isinstance(o, dict):
+            for v in o.values(): walk(v)
+        elif isinstance(o, list):
+            for v in o: walk(v)
+        elif isinstance(o, str) and len(o) < 200 and "." in o.rsplit("/", 1)[-1] and not o.startswith(("http", "#")):
+            files.add(o)
+    walk(ed)
+    return files
+
+
+def to_zips(ed, edir):
+    exp = edir / "exports"; exp.mkdir(exist_ok=True)
+    present = sorted(f for f in _referenced(ed) if (edir / f).is_file())
+    man = [{"file": f, "bytes": (edir / f).stat().st_size, "sha256": hashlib.sha256((edir / f).read_bytes()).hexdigest()} for f in present]
+    (exp / "file_manifest.json").write_text(json.dumps(man, indent=1))
+    with zipfile.ZipFile(exp / f"{ed['id']}-edition.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for f in ["edition.json", "review-pack.html", "review-pack.pdf"] + present + ["exports/file_manifest.json"]:
+            if (edir / f).is_file(): z.write(edir / f, f)
+        z.write(ROOT / "brand" / "wordmark_primary.svg", "brand/wordmark_primary.svg") if (ROOT / "brand" / "wordmark_primary.svg").exists() else None
+    for p in ed.get("products", []):
+        fs = [f for f in {*(v for v in p.get("artwork", {}).values() if isinstance(v, str)), *(m["file"] for m in p.get("mockups", []))} if (edir / f).is_file()]
+        if fs:
+            with zipfile.ZipFile(exp / f"{p.get('key', 'product')}-manufacturing.zip", "w", zipfile.ZIP_DEFLATED) as z:
+                for f in fs: z.write(edir / f, f)
+                z.writestr("README.txt", f"{p.get('name', '')}\nSupplier/SKU/colour: {_g(p, 'supplier', 'sku', default=CONFIRM)} / {p.get('colorway') or CONFIRM}\n"
+                           f"Status: conceptual unless stated in edition.json; not supplier-approved production artwork.\n")
+    return man
+
+
+def build(edid):
+    edir = EDITIONS / edid
+    ed = json.loads((edir / "edition.json").read_text())
+    (edir / "review-pack.html").write_text(to_html(ed, "../../"))
+    to_pdf(ed, edir, edir / "review-pack.pdf")
+    man = to_zips(ed, edir)
+    return {"html": "review-pack.html", "pdf": "review-pack.pdf", "files": len(man)}
+
+
+if __name__ == "__main__":
+    print(build(sys.argv[1]))

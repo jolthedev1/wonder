@@ -37,6 +37,8 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, cost_summary())
         if path.startswith("/api/edition/"):
             return self._file(EDITIONS, path[len("/api/edition/"):] + "/edition.json")
+        if path.startswith("/brand/"):
+            return self._file(ROOT / "brand", path[len("/brand/"):])
         if path.startswith("/editions/"):
             return self._file(EDITIONS, path[len("/editions/"):])
         if path.startswith("/api/feedback/"):

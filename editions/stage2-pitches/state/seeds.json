@@ -1,0 +1,170 @@
+[
+ {
+  "title": "The Puddle Pool",
+  "premise": "After a spring downpour, a puddle in the supermarket car park opens straight into a full-depth public swimming pool. A lifeguard in yellow sits beside the shopping trolleys as a swimmer touches the wall just below a painted parking line.",
+  "hook": "One low shot puts a trolley wheel and a turquoise swimming lane inches apart; a cobalt nylon cap with a chunky yellow embroidered pool badge has the snap of vintage swim-team kit.",
+  "_by": "openai/gpt-6.2-sol",
+  "id": "S01"
+ },
+ {
+  "title": "The Caldera Velodrome",
+  "premise": "A gleaming banked wooden cycling track encircles the rim of a steaming, snow-dusted volcanic crater at dawn. Cyclists in classic wool jerseys lean hard into the steep turns, racing above a sea of clouds as if it were a routine Sunday time trial.",
+  "hook": "Breathtaking alpine scale paired with classic European cycling grit creates an unforgettable cinematic frame, suggesting a washed charcoal cap with bold heritage racing stripes and a crimson-and-cream club emblem.",
+  "_by": "google/gemini-4-neon",
+  "id": "S02"
+ },
+ {
+  "title": "The 60th-Floor Anglers",
+  "premise": "On their lunch break, suited office workers step onto the Art Deco terraces of Manhattan skyscrapers to cast fly-fishing lines into the afternoon fog. Shimmering koi drift lazily between the limestone spires, turning the midtown skyline into a quiet mountain stream.",
+  "hook": "Crisp metropolitan architecture transformed into a deadpan lunchtime fishing hole rewards a double-take, suggesting a heritage slate-grey angling cap with an embroidered skyline-and-fly-hook crest.",
+  "_by": "google/gemini-4-neon",
+  "id": "S03"
+ },
+ {
+  "title": "The Volcano Lido",
+  "premise": "An impeccably run mid-century bathing resort surrounds a live volcanic crater, where guests swim lengths in turquoise water as lava glows beyond the lane ropes. Waiters deliver iced drinks in flameproof jackets and the evening aquarobics class proceeds exactly on schedule.",
+  "hook": "Resort serenity against molten-orange danger creates a vivid, cinematic contradiction; apparel suggests a glamorous volcanic resort crest, sun-bleached caps and bold orange-and-turquoise leisurewear.",
+  "_by": "moonshotai/kimi-k3.1-pro",
+  "id": "S04"
+ },
+ {
+  "title": "Left Luggage",
+  "premise": "At a desert railway station, the sandstone mesas behind the platform are enormous old suitcases, complete with handles and sun-bleached destination labels. The station porter steps out at first light to tie a fresh tag onto one with a ladder taller than the water tower.",
+  "hook": "The first read is a rose-and-ochre desert vista; then the suitcase handles click into focus, suggesting a sand canvas cap with a burgundy brim and a bold woven rail-parcel patch.",
+  "_by": "openai/gpt-6.2-sol",
+  "id": "S05"
+ },
+ {
+  "title": "The Umbrella Migration",
+  "premise": "Each autumn, thousands of umbrellas gather above the coast and fly south in great wheeling flocks while birdwatchers record their markings from the cliffs. Scarlet canopies flash against a pewter sea, with one battered yellow umbrella struggling to keep up.",
+  "hook": "The image reads first as breathtaking natural spectacle, then as a charming impossibility; apparel suggests a refined field-society cap, elegant migratory-line embroidery and a small yellow-umbrella lucky charm.",
+  "_by": "moonshotai/kimi-k3.1-pro",
+  "id": "S06"
+ },
+ {
+  "title": "The Paper Regatta",
+  "premise": "In the sunlit Venetian lagoon, a full-scale maritime regatta unfolds where every racing yacht is a towering, impeccably creased white paper boat. Serious sailors in yellow oilskins hike out over the folded hulls, slicing through cobalt water with crisp, geometric grace.",
+  "hook": "Giant origami yachts racing at full speed across a real Mediterranean sea is graphic, joyful, and instantly legible, suggesting a crisp navy-and-white yacht club cap with a sharp geometric crest and bold Italian typography.",
+  "_by": "google/gemini-4-neon",
+  "id": "S07"
+ },
+ {
+  "title": "The Botanical Express",
+  "premise": "A luxury alpine sleeper train winds through a snowy mountain pass at twilight, its carriages built entirely as glass-domed Victorian conservatories overflowing with giant ferns, orchids, and misting palms. Passengers sip evening aperitifs among glowing tropical foliage while blizzards sweep past the glass.",
+  "hook": "Lush emerald warmth glowing inside a frozen mountain landscape is simply, extraordinarily beautiful, suggesting a deep forest-green cap with gold-thread Art Nouveau railway embroidery.",
+  "_by": "google/gemini-4-neon",
+  "id": "S08"
+ },
+ {
+  "title": "Grandmother's Radio",
+  "premise": "Every time a grandmother tunes her kitchen radio, a different full-size band appears between the fridge and the sink. By breakfast she's found a brass section she likes, though the trombonist has to open the back door to finish a phrase.",
+  "hook": "The trombone slide poking into a pink dawn garden makes the whole gag legible from outside; a black cap with a wide cream-and-copper stitched radio dial gives it a sharp graphic identity.",
+  "_by": "openai/gpt-6.2-sol",
+  "id": "S09"
+ },
+ {
+  "title": "Last Stop Before Saturn",
+  "premise": "A gleaming 1950s chrome roadside diner sits bolted to a small rocky asteroid, serving bottomless filter coffee and warm cherry pie to passing deep-space truckers. Through the wraparound windows, the glowing rings of Saturn fill the midnight sky like a neon highway sign.",
+  "hook": "Warm Americana nostalgia set against the vast beauty of deep space hits both heart and eye in a second, suggesting a cream-and-midnight souvenir cap with a retro diner badge and a heavyweight crewneck.",
+  "_by": "google/gemini-4-neon",
+  "id": "S10"
+ },
+ {
+  "title": "The Great Indoors",
+  "premise": "A vast national park has been fitted inside an ordinary apartment building, with a waterfall in the stairwell, deer outside the lift and hikers pitching tents along the landing. Residents step over trails in dressing gowns as though the view were barely worth mentioning.",
+  "hook": "Epic wilderness glimpsed through familiar domestic architecture creates a rich world people want to explore; apparel suggests a handsome trail club, topographic cap patches and ranger-inspired colours without needing a literal building graphic.",
+  "_by": "moonshotai/kimi-k3.1-pro",
+  "id": "S11"
+ },
+ {
+  "title": "The Sahara Yacht Club",
+  "premise": "A pristine 1960s Mediterranean yacht club\u2014complete with whitewashed terraces, striped parasols, and mahogany sailboats\u2014operates in the middle of the Sahara Desert. Members gather at golden hour to race across the wind-swept dunes with the same Riviera formality as if they were sailing off Cannes.",
+  "hook": "Sun-drenched glamour colliding with an impossible desert regatta stops the scroll instantly, suggesting a sun-faded cobalt cap with a vintage nautical club crest in terracotta and cream.",
+  "_by": "google/gemini-4-neon",
+  "id": "S12"
+ },
+ {
+  "title": "The Lighthouse Regatta",
+  "premise": "Once a year, the world\u2019s great lighthouses raise sail and race across open water while their keepers calmly serve tea on the tilting galleries. The edition follows the favourite, a striped old lighthouse with a torn spinnaker and an extremely serious crew.",
+  "hook": "The instantly absurd sight of monumental architecture heeling like a racing yacht stops the scroll; apparel suggests a heritage sailing-club cap with burgees, signal flags and a handsome lighthouse crest.",
+  "_by": "moonshotai/kimi-k3.1-pro",
+  "id": "S13"
+ },
+ {
+  "title": "The Evening Crossing",
+  "premise": "At dusk, a little passenger ferry carries the entire sun across a strait. From the quay, you can see deckhands in white shirts leaning against the rail, their shadows reaching all the way back to town.",
+  "hook": "A blazing sun riding low on a bottle-green ferry makes an arresting silhouette; a dark teal twill cap takes a bold brass-and-cream ferry pennant instead of the scene.",
+  "_by": "openai/gpt-6.2-sol",
+  "id": "S14"
+ },
+ {
+  "title": "The Last Bus to the Milky Way",
+  "premise": "An ordinary municipal night bus leaves a rain-slick terminus and climbs into deep space, its passengers commuting home with shopping bags, umbrellas and no visible surprise. Warm carriage windows and route displays glow against an immense field of stars.",
+  "hook": "The intimate, familiar bus interior makes the cosmic scale outside feel wonderfully plausible; apparel suggests vintage transit-authority lettering, route-number patches and a midnight-blue driver\u2019s cap.",
+  "_by": "moonshotai/kimi-k3.1-pro",
+  "id": "S15"
+ },
+ {
+  "title": "The Autumn Crew",
+  "premise": "Every October, a municipal painting crew arrives with scaffolding, rollers and thousands of colour swatches to turn an entire valley autumnal. One painter finishes a hillside in vermilion while another carefully touches up the last green oak.",
+  "hook": "The reveal that the season\u2019s spectacular colour is a manual job gives a beautiful landscape a perfect deadpan twist; apparel suggests desirable workwear in leaf-stained ochre, painter caps and an understated municipal colour-department emblem.",
+  "_by": "moonshotai/kimi-k3.1-pro",
+  "id": "S16"
+ },
+ {
+  "title": "The Book That Wouldn't Close",
+  "premise": "A city library houses a book the size of a ballroom, with a real forest growing out of its open pages. On Saturday mornings, children take the path down the spine to return books at a desk among the ferns.",
+  "hook": "Sunlight catching the gilt page edges beneath a living forest gives the wide shot its magic; a plum cap with an old-gold embroidered bookplate crest stands on its own.",
+  "_by": "openai/gpt-6.2-sol",
+  "id": "S17"
+ },
+ {
+  "title": "The Savile Row Octopus",
+  "premise": "Inside a wood-panelled London atelier, a master bespoke tailor who happens to be an octopus measures, chalks, pins, and shears a three-piece tweed suit simultaneously with all eight arms. Every fitting is photographed with the hushed, serious reverence of a heritage menswear profile.",
+  "hook": "The deadpan sight of an impeccably professional octopus working a tape measure and shears is immediately charming, suggesting a hunter-green corduroy cap with a finely embroidered Savile Row insignia.",
+  "_by": "google/gemini-4-neon",
+  "id": "S18"
+ },
+ {
+  "title": "The Underpass Mile",
+  "premise": "An indoor running track loops up the walls and across the ceiling of a tiled pedestrian underpass. At the bell, the leaders thunder directly over the spectators, red singlets bright against the glazed white tiles.",
+  "hook": "An upside-down pack of runners makes a sports photograph you look at twice; a washed scarlet cap gets a broad ivory lane-stripe monogram and a black underbrim.",
+  "_by": "openai/gpt-6.2-sol",
+  "id": "S19"
+ },
+ {
+  "title": "The Good Chairs",
+  "premise": "A furniture showroom lets elephants come in on Sundays to try the armchairs. One has settled deep into a rust-orange recliner while her calf stands on a footstool to see what all the fuss is about.",
+  "hook": "The elephant's expression sells the joke before you notice the calf; a tobacco cord cap carries a generous cream chainstitched showroom script and a moss-green brim.",
+  "_by": "openai/gpt-6.2-sol",
+  "id": "S20"
+ },
+ {
+  "title": "The Cloud Laundromat",
+  "premise": "At a sunlit 24-hour coin-op laundromat, cumulus clouds are tumbled dry, fluffed, and folded neatly into wicker baskets by unhurried morning attendants. Once crisp and bright white, they are carried out the front door and released back into the clear blue sky.",
+  "hook": "The tactile, joyful absurdity of fluffing a real cloud in a washing machine is pure visual delight, suggesting a butter-yellow or sky-blue cap with a clean vintage laundromat patch.",
+  "_by": "google/gemini-4-neon",
+  "id": "S21"
+ },
+ {
+  "title": "The Puddle Diving Championships",
+  "premise": "On a wet city pavement, elite athletes in formal swimwear attempt increasingly ambitious dives into puddles no wider than dinner plates. Stone-faced judges hold up scores as a champion emerges ankle-deep to thunderous applause.",
+  "hook": "The collision of Olympic grandeur and an embarrassingly small puddle delivers instant physical comedy; apparel suggests an old-school bathing-club cap, crisp varsity graphics and a self-important Puddle Diving Federation crest.",
+  "_by": "moonshotai/kimi-k3.1-pro",
+  "id": "S22"
+ },
+ {
+  "title": "The Long Table",
+  "premise": "For one summer supper, two hill towns set a single, impossibly long table across the ravine between them. Waiters in white jackets carry bowls of peaches across the gap while guests at both ends pull up their chairs.",
+  "hook": "A vermilion tablecloth running uninterrupted across a limestone gorge turns dinner into a spectacle; a cream cap with an olive brim and a sweeping embroidered supper-club script feels like a holiday find.",
+  "_by": "openai/gpt-6.2-sol",
+  "id": "S23"
+ },
+ {
+  "title": "The Cloud Herding Championships",
+  "premise": "On a blazing desert plain, mounted competitors in immaculate western kit coax enormous cumulus clouds into pens while judges score their technique. Dust, turquoise sky and brilliant white cloud turn the spectacle into a strangely majestic rodeo.",
+  "hook": "A cowboy swinging a lasso around a cloud is immediate, funny and visually huge; apparel suggests sun-faded western caps, championship belt-buckle graphics and a proud Cloud Herding League insignia.",
+  "_by": "moonshotai/kimi-k3.1-pro",
+  "id": "S24"
+ }
+]

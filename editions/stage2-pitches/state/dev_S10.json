@@ -1,0 +1,32 @@
+{
+ "title": "Last Stop Before Saturn",
+ "tagline": "Top off your coffee. The rings can wait.",
+ "premise": "A chrome roadside diner is bolted to an asteroid just outside Saturn\u2019s rings, with a single docking bay for passing freight rigs. Inside, the pie is still warm, the coffee keeps coming, and the best booth is whichever one Saturn is passing right now.",
+ "overview": "Spend one graveyard shift at a truck stop where the only thing more familiar than the menu is the ritual of pulling over for a break. The edition moves from big windshield views to the small comforts of the counter: a thick ceramic mug, a warm slice of pie, and a server who remembers what you take in your coffee.",
+ "art_direction": "Shoot it like a sumptuous midcentury roadside advertisement made with practical sets and miniature spacecraft: crisp chrome, deep booths, real pastry and freight rigs with the boxy proportions of working trucks. Warm amber fixtures light faces and food, while a cool wash from Saturn catches the window trim and the shoulders of work jackets. Midnight blue gives Saturn\u2019s butter-gold rings room to shine; cherry red is reserved for the upholstery and the pie, with cream and icy blue mediating between cabin and cosmos. For finishing, pair a forward-leaning sign-painter\u2019s italic with small, widely spaced sans-serif utility type; reserve clean sky for the masthead and edition information.",
+ "palette": [
+  "#101832",
+  "#FFF1D2",
+  "#C52B3C",
+  "#FFC56F",
+  "#91C9EA",
+  "#AEBAC4"
+ ],
+ "hero_prompt": "Create one vertical 4:5 editorial photograph from just outside a 1950s chrome diner bolted to a small asteroid. Frame the diner in three-quarter view from slightly below its wraparound windows, close enough to read the action inside: a server in a cream uniform pours a bright arc of filter coffee into a seated trucker\u2019s thick ceramic mug, with a slice of glossy cherry pie on the counter between them. Let the lit windows occupy the middle third, with cherry-red vinyl, rounded chrome trim and warm amber ceiling fixtures framing the exchange. Show the asteroid\u2019s jagged edge dropping into black beneath the mounting feet, and at the far right show the nose and amber marker lights of a boxy freight tug docked to a short enclosed gangway. Behind the diner, Saturn\u2019s enormous honey-coloured rings sweep diagonally from the lower left toward the upper right, their cold reflected light edging the roof. Keep the upper-left quarter open and predominantly midnight blue for later layout. Render as a tactile miniature exterior married to a convincingly photographed live-action interior, with sharp specular reflections, fine film grain and sparse stars. Keep both the coffee pour and the asteroid silhouette readable at thumbnail size. Avoid purple nebula haze, excessive bloom, lettering, signage, logos and numbers.",
+ "apparel": {
+  "product": "hat",
+  "name": "Counter Service Cap",
+  "rationale": "The two-tone cap feels like something you could actually buy at the register. Its orbiting coffee cup reads as a handsome roadside insignia even without the Saturn story.",
+  "decoration": "embroidery",
+  "graphic_description": "A 60 mm-wide direct-embroidered emblem on a warm cream five-panel cotton twill crown with a midnight-blue curved brim. A stout midnight diner cup with a chunky open handle sits inside a rising butter-gold orbital ellipse; the front arc doubles as a saucer and the rear arc disappears behind the cup. One broad cherry-red steam curl gives the badge its accent. Use three matte thread colours, sturdy fills and satin bands, with the cream crown left open inside the handle; keep stitch bands at least 1.5 mm wide and open gaps at least 2 mm. No enclosing patch border or lettering.",
+  "product_prompt": "Photograph one finished five-panel cotton twill cap with a warm cream crown, gently curved midnight-blue brim and matching midnight top button. Center a 60 mm-wide direct-embroidered emblem on the seamless front panel: a stout midnight diner cup with an open handle, wrapped by a butter-gold orbital ellipse whose front arc serves as a saucer, with one broad cherry-red curl of steam above. Make the three matte thread colours, stitch direction and cotton weave visible without exaggerating the embroidery's thickness. Shoot from a near-frontal three-quarter angle just above brim height, keeping the complete cap and its shadow in a square frame. Set it on a pale blue-grey seamless surface with a broad soft key from the upper left and a narrow bounce along the dark brim. Show only the finished cap, with no lettering, logos, tags, props or inset views."
+ },
+ "scenes": [
+  "A freight tug with a sleeper cab eases into the diner\u2019s only docking bay, its amber marker lights reflected one by one in the curved chrome fascia.",
+  "From a red corner booth, a trucker\u2019s big work gloves cradle a little coffee mug while the shadow of Saturn\u2019s rings travels across the tabletop.",
+  "Under the pie dome, a single slice of cherry pie throws a ruby reflection onto the steel counter; an empty plate and a waiting fork sit just beyond the glass."
+ ],
+ "motion": "Open on the squeak of a vinyl booth and the steady pour of coffee, then pull back through the wraparound window to reveal the whole diner perched on its tiny rock beneath Saturn\u2019s rings. A freight tug flicks its marker lights twice and starts to pull away; inside, the server tops up the next cup without looking up.",
+ "barrier": "A continuous three-panel vintage lithographic travel poster runs from a boxy freight tug on the left past the cherry-and-chrome diner on its jagged rock in the centre to a butter-gold Saturn on the right, with the rings crossing both seams, visible ink grain, and clear midnight sky above the diner for the finishing masthead.",
+ "seed": "S10"
+}

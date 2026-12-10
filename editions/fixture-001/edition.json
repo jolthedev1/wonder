@@ -1,0 +1,116 @@
+{
+ "schema": 2,
+ "id": "fixture-001",
+ "number": 0,
+ "title": "Fixture Edition",
+ "tagline": "Review Pack format demonstration",
+ "status": "FIXTURE: demonstrates the pack format with deterministic-tool outputs and Stage 2 exploration images. Not a produced edition.",
+ "premise": "Placeholder premise. In a real edition this is the original creative premise written by Wonder's creative director.",
+ "overview": "Concise context goes here.",
+ "palette": [
+  "#1e2c22",
+  "#fbefdf",
+  "#16243d",
+  "#c4302b",
+  "#e8b23c"
+ ],
+ "typography": {
+  "Display": "Playfair Display Italic (OFL, candidate)",
+  "Body": "Libre Baskerville (OFL, candidate)"
+ },
+ "hero": [
+  {
+   "file": "editorial/hero_fixture.webp",
+   "caption": "Stage 2 exploration render (stand-in hero)"
+  }
+ ],
+ "products": [
+  {
+   "key": "hat",
+   "name": "Fixture Cap",
+   "category": "hat",
+   "rationale": "Demonstrates product sheet layout.",
+   "mockups": [
+    {
+     "file": "products/hat/mockup_front.jpg",
+     "caption": "Deterministic composite on a fixture garment (artwork pixels preserved)"
+    }
+   ],
+   "supplier": {
+    "name": "Apliiq",
+    "garment": "Classic Dad Hat",
+    "sku": null,
+    "url": "https://www.apliiq.com/customize/mens/hats/Classic-Dad-Hat",
+    "fabric": null,
+    "sizes": null
+   },
+   "colorway": null,
+   "decoration": {
+    "method": "embroidery (to confirm)",
+    "placement": "front centre",
+    "size": "76 x 46 mm (3.0 x 1.8 in)"
+   },
+   "artwork": {
+    "source": "products/hat/artwork_source.png",
+    "print_300dpi": "products/hat/artwork_print_300dpi.png",
+    "status": "conceptual fixture artwork; not supplier-approved"
+   },
+   "pricing": {
+    "retail": null,
+    "cost": null,
+    "margin": null
+   }
+  }
+ ],
+ "barrier": {
+  "finished": "chapter-barrier/barrier_finished.png",
+  "tiles": [
+   "chapter-barrier/barrier_1of3.png",
+   "chapter-barrier/barrier_2of3.png",
+   "chapter-barrier/barrier_3of3.png"
+  ],
+  "order": [
+   "barrier_3of3",
+   "barrier_2of3",
+   "barrier_1of3"
+  ]
+ },
+ "grid": {
+  "file": "publication/grid.png"
+ },
+ "media": [
+  {
+   "id": "post-1",
+   "type": "image",
+   "file": "editorial/hero_fixture.webp",
+   "format": "4:5 feed (3:4 grid crop)",
+   "purpose": "edition opener",
+   "caption": null,
+   "alt": null
+  }
+ ],
+ "schedule": [
+  {
+   "date": "TBD",
+   "time": "TBD",
+   "tz": "TBD",
+   "platform": "Instagram",
+   "asset": "post-1",
+   "format": "image",
+   "caption": "needs confirmation"
+  }
+ ],
+ "costs": {
+  "total_usd": 0.0,
+  "by_discipline": {
+   "fixture (no model calls)": 0.0
+  }
+ },
+ "open_issues": [
+  "Supplier SKU, colours, print area and price need confirmation",
+  "Real garment photography not yet available"
+ ],
+ "assumptions": [
+  "Instagram grid tile is 3:4 (vendor sources; Meta page silent)"
+ ]
+}
