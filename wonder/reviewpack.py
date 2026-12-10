@@ -3,7 +3,7 @@
 Sections are turned into neutral blocks first, then rendered to HTML and PDF from the same blocks, so they cannot drift apart.
 Missing data renders as an honest 'not yet produced' / 'needs confirmation' note; nothing is invented.
 Manifest v2 (all keys optional except id/title): see knowledge/review_pack_schema.md.   CLI: python -m wonder.reviewpack <edition-id>"""
-import hashlib, html, io, json, sys, zipfile
+import hashlib, html, io, json, re, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -18,6 +18,27 @@ def _g(d, *keys, default=None):
             return default
         d = d[k]
     return d
+
+
+_HEX = re.compile(r"^#[0-9a-fA-F]{3,8}$")
+
+
+def safe_name(x, default="x"):
+    return re.sub(r"[^\w.-]", "_", str(x))[:60] or default
+
+
+def safe_file(edir, rel):
+    """A manifest path is model-written data: only plain files inside the edition dir (not symlinks, not exports/ or state/) may be packaged or embedded."""
+    try:
+        p = (Path(edir) / str(rel))
+        r = p.resolve()
+        if p.is_symlink() or not r.is_file() or not r.is_relative_to(Path(edir).resolve()):
+            return None
+        if r.relative_to(Path(edir).resolve()).parts[0] in ("exports", "state"):
+            return None
+        return r
+    except (OSError, ValueError):
+        return None
 
 
 def money(v):
@@ -36,8 +57,9 @@ def blocks(ed):
             b.append(("h", t)); b.append(("p", ed[k]))
     for h in ed.get("hero", []):
         b.append(("img", h["file"], h.get("caption", "")))
-    if ed.get("palette"):
-        b.append(("palette", ed["palette"]))
+    pal = [c for c in (ed.get("palette") or []) if isinstance(c, str) and _HEX.match(c)]
+    if pal:
+        b.append(("palette", pal))
     if ed.get("typography"):
         b.append(("table", [["Typography", "Use"]] + [[k, v] for k, v in ed["typography"].items()]))
     S.append((f"1. The edition: {ed.get('title', '')}" + (f" (Edition No. {ed['number']:03d})" if isinstance(ed.get("number"), int) else ""), b or [("note", NYP)]))
@@ -152,11 +174,12 @@ def pitch_sections(ed):
                 verdicts.setdefault(lab, []).append((v.get("verdict", ""), v.get("assessment", "")))
     for i, p in enumerate(ed["pitches"], 1):
         a = p["apparel"]; lab = f"P{i}"
-        b = [("note", p.get("tagline", "")), ("h", "Premise"), ("p", p["premise"]), ("h", "Overview"), ("p", p["overview"]),
-             ("img", p["img"]["hero"], "Hero image (round 1)")] if p["img"].get("hero") else [("p", p["premise"])]
+        b = [("note", p.get("tagline", "")), ("h", "Premise"), ("p", p["premise"]), ("h", "Overview"), ("p", p["overview"])]
+        if p["img"].get("hero"):
+            b.append(("img", p["img"]["hero"], "Hero image (round 1)"))
         if p["img"].get("product"):
             b.append(("img", p["img"]["product"], f"Apparel concept: {a['name']} ({a['product']}, {a['decoration']}): {a['graphic_description']}"))
-        b += [("h", "Art direction"), ("p", p["art_direction"]), ("palette", p["palette"]), ("h", "Potential editorial scenes"), ("list", p["scenes"]),
+        b += [("h", "Art direction"), ("p", p["art_direction"]), ("palette", [c for c in p.get("palette", []) if isinstance(c, str) and _HEX.match(c)]), ("h", "Potential editorial scenes"), ("list", p["scenes"]),
               ("h", "Motion / film potential"), ("p", p["motion"]), ("h", "Chapter Barrier idea"), ("p", p["barrier"])]
         if p["seed"] in v2:
             q = v2[p["seed"]]
@@ -180,7 +203,10 @@ def pitch_sections(ed):
 
 
 def sections(ed):
-    return pitch_sections(ed) if ed.get("kind") == "pitches" else blocks(ed)
+    try:
+        return pitch_sections(ed) if ed.get("kind") == "pitches" else blocks(ed)
+    except (KeyError, TypeError, AttributeError, ValueError) as e:  # a malformed model-written manifest must not stop the pack
+        return [("Manifest problem", [("note", f"Could not render some sections from edition.json ({type(e).__name__}: {e}). Fix the manifest and rebuild.")])]
 
 
 # ---------------- HTML ----------------
@@ -199,7 +225,7 @@ b.onclick=function(){var n=v=="note"?prompt("Your note"):"";if(v=="note"&&!n)ret
 
 
 def to_html(ed, base_prefix=""):
-    e = html.escape
+    e = lambda x: html.escape(str(x))
     out = [f"<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>{e(ed['title'])}: Review Pack</title>"
            f"<meta name='claude:search' content='Review pack for a Wonder editorial edition: premise, art direction, apparel, artwork, publication plan, economics and critic judgments.'><style>{CSS}</style></head><body><main>"]
     wm = ROOT / "brand" / "wordmark_primary.svg"
@@ -221,7 +247,7 @@ def to_html(ed, base_prefix=""):
                 rows = b[1]
                 out.append("<table><tr>" + "".join(f"<th>{e(str(c))}</th>" for c in rows[0]) + "</tr>" +
                            "".join("<tr>" + "".join(f"<td>{e(str(c))}</td>" for c in r) + "</tr>" for r in rows[1:]) + "</table>")
-    out.append("</main>" + (JS % json.dumps(ed["id"])) + "</body></html>")
+    out.append("</main>" + (JS % json.dumps(str(ed["id"])).replace("</", "<\\/")) + "</body></html>")
     return "".join(out)
 
 
@@ -249,8 +275,8 @@ def to_pdf(ed, edir, out):
     st += [Spacer(1, 6), Paragraph(esc(ed["title"]), H1), Paragraph(esc(ed.get("tagline", "")), C)]
 
     def img(rel):
-        p = edir / rel
-        if not p.exists():
+        p = safe_file(edir, rel)
+        if not p:
             return None
         try:
             im = Image.open(p); w, h = im.size
@@ -277,7 +303,7 @@ def to_pdf(ed, edir, out):
                 st.append(Paragraph(f"[film: {esc(b[1])} (playable in the HTML pack / ZIP)]", C))
             elif t == "palette":
                 tb = Table([[""] * len(b[1])], colWidths=[12 * mm] * len(b[1]), rowHeights=[12 * mm])
-                tb.setStyle(TableStyle([("BACKGROUND", (i, 0), (i, 0), colors.HexColor(c if c.startswith("#") else "#cccccc")) for i, c in enumerate(b[1])]))
+                tb.setStyle(TableStyle([("BACKGROUND", (i, 0), (i, 0), colors.HexColor(c)) for i, c in enumerate(b[1])]))
                 st.append(tb)
             elif t == "table":
                 data = [[Paragraph(esc(c), T) for c in r] for r in b[1]]
@@ -288,7 +314,7 @@ def to_pdf(ed, edir, out):
 
 
 # ---------------- ZIP + file manifest ----------------
-def _referenced(ed):
+def _referenced(ed, edir):
     files = set()
 
     def walk(o):
@@ -297,26 +323,43 @@ def _referenced(ed):
         elif isinstance(o, list):
             for v in o: walk(v)
         elif isinstance(o, str) and len(o) < 200 and "." in o.rsplit("/", 1)[-1] and not o.startswith(("http", "#")):
-            files.add(o)
+            if (r := safe_file(edir, o)):
+                files.add(str(r.relative_to(Path(edir).resolve())))
     walk(ed)
     return files
 
 
+def _sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
 def to_zips(ed, edir):
     exp = edir / "exports"; exp.mkdir(exist_ok=True)
-    present = sorted(f for f in _referenced(ed) if (edir / f).is_file())
-    man = [{"file": f, "bytes": (edir / f).stat().st_size, "sha256": hashlib.sha256((edir / f).read_bytes()).hexdigest()} for f in present]
+    present = sorted(_referenced(ed, edir))
+    extra = [f for f in ("edition.json", "review-pack.html", "review-pack.pdf") if (edir / f).is_file()]
+    man = [{"file": f, "bytes": (edir / f).stat().st_size, "sha256": _sha(edir / f)} for f in extra + [f for f in present if f not in extra]]
     (exp / "file_manifest.json").write_text(json.dumps(man, indent=1))
-    with zipfile.ZipFile(exp / f"{ed['id']}-edition.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for f in ["edition.json", "review-pack.html", "review-pack.pdf"] + present + ["exports/file_manifest.json"]:
-            if (edir / f).is_file(): z.write(edir / f, f)
-        z.write(ROOT / "brand" / "wordmark_primary.svg", "brand/wordmark_primary.svg") if (ROOT / "brand" / "wordmark_primary.svg").exists() else None
+    eid = safe_name(ed.get("id", "edition"))
+    with zipfile.ZipFile(exp / f"{eid}-edition.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for m in man:
+            z.write(edir / m["file"], m["file"])
+        z.write(exp / "file_manifest.json", "exports/file_manifest.json")
+        wm = ROOT / "brand" / "wordmark_primary.svg"
+        if wm.exists():
+            z.write(wm, "brand/wordmark_primary.svg")
     for p in ed.get("products", []):
-        fs = [f for f in {*(v for v in p.get("artwork", {}).values() if isinstance(v, str)), *(m["file"] for m in p.get("mockups", []))} if (edir / f).is_file()]
+        if not isinstance(p, dict):
+            continue
+        cands = [v for v in (p.get("artwork") or {}).values() if isinstance(v, str)] + [m.get("file") for m in p.get("mockups", []) if isinstance(m, dict)]
+        fs = [str(r.relative_to(Path(edir).resolve())) for f in cands if f and (r := safe_file(edir, f))]
         if fs:
-            with zipfile.ZipFile(exp / f"{p.get('key', 'product')}-manufacturing.zip", "w", zipfile.ZIP_DEFLATED) as z:
-                for f in fs: z.write(edir / f, f)
-                z.writestr("README.txt", f"{p.get('name', '')}\nSupplier/SKU/colour: {_g(p, 'supplier', 'sku', default=CONFIRM)} / {p.get('colorway') or CONFIRM}\n"
+            with zipfile.ZipFile(exp / f"{safe_name(p.get('key', 'product'))}-manufacturing.zip", "w", zipfile.ZIP_DEFLATED) as z:
+                for f in sorted(set(fs)): z.write(edir / f, f)
+                z.writestr("README.txt", f"{p.get('name', '')}\nSupplier SKU / colour: {_g(p, 'supplier', 'sku', default=CONFIRM)} / {p.get('colorway') or CONFIRM}\n"
                            f"Status: conceptual unless stated in edition.json; not supplier-approved production artwork.\n")
     return man
 

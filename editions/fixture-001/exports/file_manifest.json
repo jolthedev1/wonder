@@ -1,5 +1,20 @@
 [
  {
+  "file": "edition.json",
+  "bytes": 2779,
+  "sha256": "a2e5df328f3901fd61485bf5514604b97280285873aecfa1ce25dec8ee247c54"
+ },
+ {
+  "file": "review-pack.html",
+  "bytes": 7425,
+  "sha256": "bd0d34c105031db6a033b5d7f7fb395e81c506cc445f5804c4fe8d9829cca23e"
+ },
+ {
+  "file": "review-pack.pdf",
+  "bytes": 739535,
+  "sha256": "b4b851a14b5e5c8e065fa3d10e66df4cd872b894169c16660de4dc9368b35a17"
+ },
+ {
   "file": "chapter-barrier/barrier_1of3.png",
   "bytes": 6827,
   "sha256": "80e4cb7da1828274806d42ff52673f7a26b5eb170df09ed09cea4450d608d172"

@@ -11,7 +11,7 @@ No creative content is written here: this file only defines the disciplines unde
 """
 import os, sys, json, random, concurrent.futures as cf
 from pathlib import Path
-os.environ["WONDER_STAGE"] = "stage1"; os.environ["WONDER_SPEND_CAP_USD"] = "5"
+os.environ["WONDER_STAGE"] = "stage1"  # cap comes from authorized.json only
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from PIL import Image

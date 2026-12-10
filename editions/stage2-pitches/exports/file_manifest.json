@@ -1,5 +1,20 @@
 [
  {
+  "file": "edition.json",
+  "bytes": 108422,
+  "sha256": "685a663f32bcb8d5e42de8e9ff26c3f80a147902cd3df3ae3c08233a329347f7"
+ },
+ {
+  "file": "review-pack.html",
+  "bytes": 49964,
+  "sha256": "3ee1eafc93e4c7057ac2bf875ac35b55d8ab5d4683fbde83179616eeaaf9dba1"
+ },
+ {
+  "file": "review-pack.pdf",
+  "bytes": 6733755,
+  "sha256": "1bdc6e088f37e9d799b74cf2f20b79b8a1f7820d3462fe9f8b3a9b9397e890e5"
+ },
+ {
   "file": "assets/S04_hero.webp",
   "bytes": 606002,
   "sha256": "400065888af9a1c6f8658909001c7c710d649d011218de079167bb8c1307e420"

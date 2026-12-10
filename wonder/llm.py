@@ -1,9 +1,10 @@
 """Single gateway for every model call. Enforces spend caps, logs every call to the ledger.
 
-Nothing else in Wonder talks to a provider. Paid calls need WONDER_STAGE + WONDER_SPEND_CAP_USD (>0)
-in .env. With cap 0 (default) every real call is refused; WONDER_MOCK=1 returns free placeholders.
+Nothing else in Wonder talks to a provider. A paid call needs WONDER_STAGE to name a stage listed in authorized.json
+(owner-authorised stage -> cap in USD; edit it only when the owner authorises a stage in chat). A global ceiling (sum of all
+authorised caps) also applies. WONDER_SPEND_CAP_USD may only LOWER a cap. WONDER_MOCK=1 returns free placeholders.
 """
-import base64, json, os, ssl, time, urllib.request, urllib.error
+import base64, json, math, os, ssl, threading, time, urllib.request, urllib.error
 import certifi
 from pathlib import Path
 
@@ -21,9 +22,10 @@ def load_env():
     f = ROOT / ".env"
     if f.exists():
         for line in f.read_text().splitlines():
+            line = line.strip()
             if "=" in line and not line.startswith("#"):
-                k, v = line.split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip())
+                k, v = line.removeprefix("export ").split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip("'\""))
 
 
 load_env()
@@ -33,32 +35,73 @@ def mock() -> bool:
     return os.environ.get("WONDER_MOCK", "0") == "1"
 
 
+_LOCK = threading.Lock()
+_INFLIGHT = {}  # id -> reserved estimate for calls started but not yet logged (so threads cannot jointly overshoot)
+AUTH = ROOT / "authorized.json"
+
+
 def ledger_rows(stage=None):
     if not LEDGER.exists():
         return []
-    rows = [json.loads(l) for l in LEDGER.read_text().splitlines() if l.strip()]
-    return [r for r in rows if stage is None or r.get("stage") == stage]
+    rows = []
+    for l in LEDGER.read_text().splitlines():
+        try:
+            r = json.loads(l)
+        except ValueError:
+            continue  # a torn or blank line must never take the pipeline down
+        if isinstance(r, dict) and (stage is None or r.get("stage") == stage):
+            rows.append(r)
+    return rows
 
 
 def spent(stage=None) -> float:
-    return round(sum(r["cost"] for r in ledger_rows(stage)), 6)
+    return round(sum(float(r.get("cost") or 0) for r in ledger_rows(stage)), 6)
 
 
 def log(**row):
     row.setdefault("ts", time.time())
     row.setdefault("stage", os.environ.get("WONDER_STAGE", "none"))
-    with open(LEDGER, "a") as f:
-        f.write(json.dumps(row) + "\n")
+    line = json.dumps(row) + "\n"
+    with _LOCK, open(LEDGER, "a") as f:
+        f.write(line)
+
+
+def authorized_caps():
+    try:
+        return {k: float(v) for k, v in json.loads(AUTH.read_text()).items()}
+    except (OSError, ValueError):
+        return {}
 
 
 def reserve(est_cost: float):
-    """Refuse the call if the stage cap would be exceeded by this call's worst-case cost."""
-    cap = float(os.environ.get("WONDER_SPEND_CAP_USD", "0"))
+    """Refuse the call unless its stage is authorised and stage cap + global ceiling hold, counting in-flight calls. Returns a ticket."""
+    est = max(float(est_cost), 0.0)
     stage = os.environ.get("WONDER_STAGE", "none")
-    if cap <= 0:
-        raise BudgetExceeded("No spend authorized (WONDER_SPEND_CAP_USD=0).")
-    if spent(stage) + est_cost > cap:
-        raise BudgetExceeded(f"Stage {stage}: spent ${spent(stage):.3f} + est ${est_cost:.3f} exceeds cap ${cap:.2f}.")
+    caps = authorized_caps()
+    cap = caps.get(stage, 0.0)
+    env = os.environ.get("WONDER_SPEND_CAP_USD")
+    if env:
+        try:
+            e = float(env)
+            cap = min(cap, e) if math.isfinite(e) else 0.0
+        except ValueError:
+            cap = 0.0
+    if not (math.isfinite(cap) and cap > 0):
+        raise BudgetExceeded(f"Stage '{stage}' is not authorised (authorized.json).")
+    with _LOCK:
+        pend = sum(_INFLIGHT.values())
+        if spent(stage) + pend + est > cap:
+            raise BudgetExceeded(f"Stage {stage}: spent ${spent(stage):.3f} + in-flight ${pend:.3f} + est ${est:.3f} exceeds cap ${cap:.2f}.")
+        if spent() + pend + est > sum(caps.values()):
+            raise BudgetExceeded("Global authorised ceiling would be exceeded.")
+        t = object()
+        _INFLIGHT[id(t)] = est
+        return t
+
+
+def release(ticket):
+    with _LOCK:
+        _INFLIGHT.pop(id(ticket), None)
 
 
 def _post(path, body, timeout=300):
@@ -69,7 +112,7 @@ def _post(path, body, timeout=300):
         with urllib.request.urlopen(req, timeout=timeout, context=_CTX) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:  # never include headers (they hold the key)
-        raise RuntimeError(f"OpenRouter {e.code}: {e.read()[:500]!r}") from None
+        raise RuntimeError(f"OpenRouter {e.code}: {e.read()[:500]!r}".replace(key, "***")) from None
 
 
 def _img_part(p):
@@ -83,14 +126,24 @@ def chat(model, system, user, images=(), *, discipline, est_cost=0.05, edition=N
     if mock():
         log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, mock=True)
         return json.dumps({"mock": True, "note": f"mock reply from {model}"}) if json_mode else f"[mock {model} reply]"
-    reserve(est_cost)
+    ticket = reserve(est_cost)
+    try:
+        return _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort)
+    except Exception:
+        log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True)
+        raise
+    finally:
+        release(ticket)
+
+
+def _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort):
     content = [{"type": "text", "text": user}] + [_img_part(i) for i in images]
     body = {"model": model, "max_tokens": max_tokens, "usage": {"include": True}, "reasoning": {"effort": effort},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     r = _post("/chat/completions", body)
-    cost = float(r.get("usage", {}).get("cost", est_cost))
+    cost = float(r.get("usage", {}).get("cost") or est_cost)
     log(kind="chat", model=model, discipline=discipline, edition=edition, cost=cost, tokens=r.get("usage", {}))
     ch = r["choices"][0]
     text = ch["message"].get("content") or ""
@@ -108,7 +161,17 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
         _I.new("RGB", (512, 512), (120, 120, 120)).save(str(out) + ".png")
         log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, mock=True)
         return {"path": str(out) + ".png", "cost": 0.0, "media_type": "image/png"}
-    reserve(est_cost)
+    ticket = reserve(est_cost)
+    try:
+        return _image(model, prompt, out, discipline, est_cost, refs, edition, params)
+    except Exception:
+        log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True)
+        raise
+    finally:
+        release(ticket)
+
+
+def _image(model, prompt, out, discipline, est_cost, refs, edition, params):
     body = {"model": model, "prompt": prompt, "response_format": "b64_json", **params}
     if refs:
         body["input_references"] = [_img_part(r) for r in refs]
@@ -117,6 +180,6 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
     mt = item.get("media_type", "image/png")
     path = Path(str(out) + {"image/svg+xml": ".svg", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(mt, ".png"))  # not with_suffix: model ids contain dots
     path.write_bytes(base64.b64decode(item["b64_json"]))
-    cost = float(r.get("usage", {}).get("cost", est_cost))
+    cost = float(r.get("usage", {}).get("cost") or est_cost)
     log(kind="image", model=model, discipline=discipline, edition=edition, cost=cost, params=params, file=str(path.relative_to(ROOT)) if ROOT in path.parents else str(path))
     return {"path": str(path), "cost": cost, "media_type": mt}

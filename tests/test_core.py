@@ -18,13 +18,40 @@ def test_zero_cap_refuses_paid_calls():
         llm.chat("x/y", "s", "u", discipline="t")
 
 
-def test_cap_enforced_against_ledger(monkeypatch):
-    monkeypatch.setenv("WONDER_SPEND_CAP_USD", "1.00")
+def _auth(tmp_path, monkeypatch, caps):
+    f = tmp_path / "authorized.json"; f.write_text(json.dumps(caps)); monkeypatch.setattr(llm, "AUTH", f)
+
+
+def test_cap_enforced_against_ledger_and_inflight(tmp_path, monkeypatch):
+    _auth(tmp_path, monkeypatch, {"s1": 1.0})
     monkeypatch.setenv("WONDER_STAGE", "s1")
     llm.log(cost=0.9, kind="x", model="m", discipline="t")
-    llm.reserve(0.05)
+    t = llm.reserve(0.05)                      # in-flight counts against the cap
     with pytest.raises(llm.BudgetExceeded):
-        llm.reserve(0.2)
+        llm.reserve(0.06)
+    llm.release(t)
+    llm.reserve(0.06)
+
+
+def test_unlisted_stage_and_bad_caps_refused(tmp_path, monkeypatch):
+    _auth(tmp_path, monkeypatch, {"s1": 1.0})
+    monkeypatch.setenv("WONDER_STAGE", "other")
+    with pytest.raises(llm.BudgetExceeded):
+        llm.reserve(0.01)
+    monkeypatch.setenv("WONDER_STAGE", "s1")
+    monkeypatch.setenv("WONDER_SPEND_CAP_USD", "nan")      # NaN must not disable the cap
+    with pytest.raises(llm.BudgetExceeded):
+        llm.reserve(0.01)
+    monkeypatch.setenv("WONDER_SPEND_CAP_USD", "999")      # env can only lower the authorised cap
+    llm.log(cost=0.99, kind="x", model="m", discipline="t")
+    with pytest.raises(llm.BudgetExceeded):
+        llm.reserve(0.05)
+
+
+def test_ledger_survives_torn_line(tmp_path):
+    llm.log(cost=0.1, kind="x", model="m", discipline="t")
+    with open(llm.LEDGER, "a") as f: f.write('{"cost": 0.')
+    assert llm.spent() == 0.1
 
 
 def test_mock_costs_nothing_and_logs(monkeypatch):
@@ -129,3 +156,74 @@ def test_wordmark_renders_transparent_and_finish_keeps_text_off_cuts(tmp_path):
     assert brand.check_no_cut(placed, 2700)
     with pytest.raises(ValueError):
         brand.check_no_cut({"bad": (850, 10, 950, 60)}, 2700)  # straddles the first cut at x=900
+
+
+# ---- publication rules, product linking, review pack ----
+def test_publish_halts_on_failure_is_idempotent_and_pausable(tmp_path):
+    from wonder import publish
+    sched = [{"id": f"b{i}", "ts": i, "caption": "c", "approved": True} for i in (1, 2, 3)]
+    assert publish.validate(sched) == []
+    pub = publish.DryRunPublisher(fail_on={"b2"})
+    r = publish.run(tmp_path, sched, pub, now=10)
+    assert r["status"] == "halted" and pub.sent == ["b1"]          # b3 must NOT go out after b2 fails
+    assert publish.run(tmp_path, sched, publish.DryRunPublisher(), now=10)["status"] == "halted"  # stays halted until a human clears it
+    (tmp_path / "publication" / "state.json").unlink()
+    ok = publish.DryRunPublisher()
+    publish.run(tmp_path, sched[:1], ok, now=10)
+    assert publish.run(tmp_path, sched[:1], ok, now=10)["status"] == "complete" and ok.sent == ["b1"]  # no duplicate publish
+    (tmp_path / "publication" / "PAUSE").write_text("x")
+    assert publish.run(tmp_path, sched, ok, now=10)["status"] == "paused"
+
+
+def test_publish_waits_for_approval_and_time(tmp_path):
+    from wonder import publish
+    s = [{"id": "a", "ts": 5, "caption": "c", "approved": False}]
+    assert publish.run(tmp_path, s, publish.DryRunPublisher(), now=10)["status"] == "waiting-for-approval"
+    s[0]["approved"] = True
+    assert publish.run(tmp_path, s, publish.DryRunPublisher(), now=1)["status"] == "waiting"
+
+
+def test_commerce_link_parsing_and_no_double_link(tmp_path):
+    from wonder import commerce
+    assert commerce.parse_ref("https://admin.shopify.com/store/x/products/8123456789012") == {"id": "8123456789012"}
+    assert commerce.parse_ref("https://wonder.example/products/the-cutter-cap?variant=1") == {"handle": "the-cutter-cap"}
+    commerce.link(tmp_path, "hat", "gid://shopify/Product/8123456789012")
+    with pytest.raises(ValueError):
+        commerce.link(tmp_path, "tee", "8123456789012")
+    with pytest.raises(ValueError):
+        commerce.parse_ref("hello")
+
+
+def test_reviewpack_renders_missing_data_honestly_and_escapes(tmp_path, monkeypatch):
+    from wonder import reviewpack
+    ed = {"id": "t", "title": "<script>alert(1)</script>", "premise": "x<b>", "products": [{"key": "hat", "name": "H"}]}
+    h = reviewpack.to_html(ed)
+    assert "<script>alert(1)</script>" not in h.split("<main>")[1].split("</main>")[0]
+    assert "needs confirmation" in h and "Not yet produced" in h
+
+
+def test_zip_never_packages_outside_files_or_secrets(tmp_path):
+    from wonder import reviewpack
+    import zipfile
+    (tmp_path / "ed").mkdir()
+    (tmp_path / "secret.txt").write_text("KEY")
+    (tmp_path / "ed" / "ok.png").write_bytes(b"x")
+    (tmp_path / "ed" / "link.png").symlink_to(tmp_path / "secret.txt")
+    ed = {"id": "../../evil", "title": "t", "hero": [{"file": "../secret.txt"}, {"file": "ok.png"}, {"file": "link.png"}, {"file": str(tmp_path / "secret.txt")}],
+          "products": [{"key": "../../x", "artwork": {"a": "../secret.txt"}}]}
+    (tmp_path / "ed" / "edition.json").write_text(json.dumps(ed))
+    man = reviewpack.to_zips(ed, tmp_path / "ed")
+    names = {m["file"] for m in man}
+    assert "ok.png" in names and not any("secret" in n or "link" in n for n in names)
+    assert not list((tmp_path).glob("*evil*")) and all(".." not in z.filename for z in (zipfile.ZipFile(next((tmp_path / "ed" / "exports").glob("*edition.zip"))).infolist()))
+
+
+def test_server_rejects_foreign_host_and_oversize(tmp_path):
+    from wonder import server
+    class Fake(server.H):
+        def __init__(s, host, origin=None, n=0):
+            s.headers = {"Host": host, **({"Origin": origin} if origin else {})}; s.out = None
+        def _send(s, code, body, ctype=""): s.out = code
+    assert Fake("evil.example:8777")._local_only() is False
+    f = Fake("127.0.0.1:8777", "http://evil.example"); assert f._local_only() is False and f.out == 403
+    assert Fake("127.0.0.1:8777", "http://127.0.0.1:8777")._local_only() is True

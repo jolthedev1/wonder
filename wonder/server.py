@@ -20,15 +20,32 @@ class H(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype="application/json"):
         body = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if ctype.startswith("image/svg"):  # model-produced SVG must never run script on the viewer origin
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:")
         self.end_headers(); self.wfile.write(body)
 
     def _file(self, base, rel):
-        p = (base / rel).resolve()
+        try:
+            p = (base / rel).resolve()
+        except (OSError, ValueError):  # e.g. NUL bytes
+            return self._send(404, {"error": "not found"})
         if not p.is_relative_to(base.resolve()) or not p.is_file():  # realpath containment
             return self._send(404, {"error": "not found"})
         self._send(200, p.read_bytes(), mimetypes.guess_type(p.name)[0] or "application/octet-stream")
 
+    def _local_only(self):
+        """Reject DNS-rebinding and cross-site requests: Host must be our loopback address and any Origin must be ourselves."""
+        host = self.headers.get("Host", "")
+        origin = self.headers.get("Origin")
+        ok_hosts = {"127.0.0.1:8777", "localhost:8777"}
+        if host not in ok_hosts or (origin and origin.split("//", 1)[-1] not in ok_hosts):
+            self._send(403, {"error": "forbidden"}); return False
+        return True
+
     def do_GET(self):
+        if not self._local_only():
+            return
         path = self.path.split("?")[0]
         if path == "/api/editions":
             ids = sorted(p.parent.name for p in EDITIONS.glob("*/edition.json"))
@@ -48,9 +65,19 @@ class H(BaseHTTPRequestHandler):
         self._file(VIEWER, "index.html" if path == "/" else path.lstrip("/"))
 
     def do_POST(self):
+        if not self._local_only():
+            return
         if self.path != "/api/feedback":
             return self._send(404, {"error": "not found"})
-        data = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            if not 0 <= n <= 8192:
+                return self._send(413, {"error": "too large"})
+            data = json.loads(self.rfile.read(n) or b"{}")
+        except ValueError:
+            return self._send(400, {"error": "bad request"})
+        if not isinstance(data, dict):
+            return self._send(400, {"error": "bad request"})
         row = {"ts": time.time(), "edition": str(data.get("edition", ""))[:80], "asset": str(data.get("asset", ""))[:300],
                "verdict": data.get("verdict") if data.get("verdict") in ("like", "dislike", "note") else "note",
                "note": str(data.get("note", ""))[:2000]}

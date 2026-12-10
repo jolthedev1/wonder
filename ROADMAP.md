@@ -1,74 +1,52 @@
 # Wonder: master development roadmap
 
-*Updated 2026-12-10. One Markdown file; keep it short and true. Principle: Claude Code builds Wonder; Wonder's agents do the creative work.*
+*Updated 2026-12-10 (overnight session 1). One file, kept short and true. Claude Code builds Wonder; Wonder's agents do the creative work.*
 
-## The business
-An autonomous editorial publication (social-first, Instagram) that also makes desirable clothes. Immediate milestone: **one extraordinary, complete, original edition** reviewed by the owner. Four pillars, one cohesive codebase, shared edition data:
-1. **Creative production**: concepts, art direction, apparel, photography, illustration, Chapter Barrier, film, sound, copy, criticism.
-2. **Wonder HQ**: the owner's visual operating console (review, feedback, approve, download artwork, register products).
-3. **Publication engine**: sequencing, grid, schedule, official Instagram/Meta publishing, failure handling.
-4. **Shopify commerce**: native storefront, private single-store app, product registration, edition pages.
+**Immediate objective:** one extraordinary, complete, original edition. **Ultimate:** an autonomous editorial + apparel business the owner operates by reviewing packs, approving products and linking them. Four pillars share one edition manifest: (1) creative production, (2) Wonder HQ, (3) publication engine, (4) Shopify commerce.
 
-## Status legend
-`Impl` implemented · `Tested` locally tested · `Proven` proven with real model calls · `Validated` creatively validated by the owner · `Live` live-integration validated · `Deferred`
+Status legend: **Impl** implemented · **Tested** locally tested · **Proven** proven with real model calls · **Validated** owner-validated creatively · **Live** live-integration validated · **Deferred**
 
-## Current state (spend: $3.33 of $5.00 Stage 1 cap; **all spend on hold** by owner)
-| Capability | Status | Notes / known limits |
-|---|---|---|
-| Spend-capped model gateway + ledger (`wonder/llm.py`) | Impl, Tested, Proven | Text/vision/image via OpenRouter. Video, audio, Together AI not wired. |
-| Agent runner, role prompts, brand context (`agents.py`, `knowledge/`) | Impl, Proven (Stage 1) | Recalibrated 2026-12-10; recalibration **not yet proven** with a real run. |
-| Visual reference library + owner taste file | Impl | 8 positive, 5 negative refs; passed to agents as images. Untested with real calls. |
-| Taste memory from viewer feedback | Impl | Stored, injected as evidence. No novelty/embedding check yet. |
-| Brand kit (`brand/`): wordmark SVG/PNG, variants, kit config | Impl | **Provisional**: traced from approved reference, awaiting owner approval. Typefaces/licensing pending. |
-| Deterministic finishing: wordmark, edition/title, cut-line safety (`tools/brand.py`) | Impl, Tested | Fixture-tested only. Needs licensed font. |
-| Barrier slicing, post order, grid render (`tools/barrier.py`, `grid.py`) | Impl, Tested | 3:4 tile assumption to verify against current Instagram. |
-| Artwork export, transparency checks, manufacturing ZIP (`tools/artwork.py`) | Impl, Tested | |
-| Garment compositing preserving artwork (`tools/composite.py`) | Impl, Tested | Fixture garment only. Real blank photos, placement presets: not done. |
-| Raster to vector (`tools/vectorize.py`) | Impl, Tested | Fine for flat isolated graphics; poor on photoreal embroidery renders. |
-| Native vector generation (Recraft) | Deferred | Stage 1 test invalid (filename bug, fixed). Needs a clean re-test. |
-| Local review viewer + feedback capture | Impl, Tested | Bake-off view. No edition-package view yet. |
-| Model bake-off (5 image models, 9 disciplines) | Proven (provisional) | One disliked creative direction: rankings are provisional only. |
-| Apliiq blank catalog (42 blanks) | Impl (data) | Colours, print areas, prices mostly unknown: mark "needs confirmation". |
-| Commercial rights register | Partial | `knowledge/research/model-terms.md`; no model is cleared; owner decisions listed there. |
-| Concept funnel (cheap ideation to visual proposals to one full production) | Not started | Proposed Stage 2 test. |
-| Complete edition package | Not started | |
-| Film, sound | Not started | Together Wan 2.7 and Veo/Seedance to evaluate. |
-| HQ owner console, Shopify, Meta publishing, learning loop | Deferred | See pillars below. |
+## Spend ledger (owner-authorised caps only)
+Stage 1: $3.33 of $5.00 (closed; remainder NOT authorised). Stage 2: $1.32 of $1.50 (closed). No other paid work authorised. `ledger.jsonl` is the source of truth.
 
-## Pillar 1: Creative production
-**Architecture (KISS):** plain Python orchestrator; role prompts + one model call each; deterministic tools; ledger. A **funnel** so money follows promise:
-1. Director generates many seeds across deliberately different registers (cheap reasoning model, references attached).
-2. One cross-family critic triages to ~6 (prose, 8-dimension rubric incl. entertainment and brand alignment).
-3. Cheap visual exploration for each (hero scene, apparel graphic, barrier thumbnail) on economical image models.
-4. Pitch board in the viewer; owner reacts (becomes taste evidence); critic reviews.
-5. Only the chosen concept gets full production: stronger models per discipline, 1-2 candidates, deterministic finishing, one independent critic per decision.
-Rejection or reinvention is a normal outcome at every gate.
+## Status by area
+| Area | Impl | Validation / evidence | Remaining | Depends on |
+|---|---|---|---|---|
+| Model gateway, spend cap, ledger (`llm.py`) | Impl, Tested | Proven (2 stages, ~90 calls). Cap held. | Together AI route, video/audio endpoints; review findings | owner caps |
+| Creative org: director, art director, critic roles + references (`knowledge/`, `taste.py`, `agents.py`) | Impl | **Proven (Stage 2)**: broad, on-brand seeds; critics reject nothing outright yet | Calibrate critics against owner judgments; portfolio-aware product design; logic pre-check for hero prompts | owner feedback on Stage 2 |
+| Concept funnel (`stage2/run.py`) | Impl | Proven: 24 seeds, triage to 6 different worlds, pitch, 2 critics, 1 refinement round: $1.32 | Parallelise (40 min wall clock); promote chosen pitch to full production | owner pick |
+| Creative intelligence / taste memory | Impl | Feedback stored in `taste/feedback.jsonl`; refs distinguished by polarity | Separate stores for brand refs, taste, critic, consumer; embedding novelty (Marqo-FashionSigLIP) | owner feedback |
+| Brand kit (`brand/`) | Impl | Wordmark traced from approved ref: **PROVISIONAL, awaiting owner approval**. 4 OFL fonts downloaded, licences kept | Owner approval; choose title/body fonts; SVGO tidy; embroidery-size confirmation | owner |
+| Deterministic finishing (`tools/brand.py`, `barrier.py`, `grid.py`, `composite.py`, `vectorize.py`, `artwork.py`) | Impl, Tested | Fixture-tested; barrier masthead/cut-line safety checked visually | Real garment blank photos + placement presets; typeset-text-into-artwork tool; approved font | fonts, blanks |
+| Apparel design & artwork | Partial | Stage 2 showed cheap models garble lettering in mockups and homogenise products | Text-free isolated artwork, then code composite; per-product SVG/PNG/300dpi exports | Stage 3 test |
+| Photography / illustration | Partial | Stage 2 heroes strong in look, weak in logic (hands, pouring) | Escalate chosen concept to a stronger model; logic checklist | Stage 3 |
+| Motion / sound | Not started | Research only (registry): Together Wan 2.7 ~$0.02/s; HyperFrames for titles | Stage 4 film test; sound mix; rights review | caps |
+| Review Pack (`reviewpack.py`, `knowledge/review_pack_schema.md`) | Impl, Tested | One manifest -> HTML + PDF + ZIPs + file manifest; fixture and Stage 2 pack generated | Real product/media sections need real artifacts; mobile storefront previews | first full edition |
+| Wonder HQ (`server.py`, `viewer/`) | Impl (viewer + feedback in pack) | Local only | Approvals, versioning, refinement requests that trigger agents, product linking UI, schedule view | Review Pack |
+| Apliiq integration | Research done (`apliiq-integration.md`) | REST API exists (HMAC), no sandbox; Shopify link = Apliiq SKU on variant (inferred) | Owner: Apliiq account, custom store, API key, ask support about linking/pricing. Then read-only catalog client | owner |
+| Shopify integration | Research + link parser (`commerce.py`) | Dev Dashboard app + client credentials from a local script; productUpdate not productSet | Owner creates app; local read-only client; data contract mapping | owner |
+| Storefront | Research only | Horizon recommended, Dawn fallback | Local prototype from real artifacts after first edition | first edition |
+| Publication automation (`publish.py`) | Impl, Tested | Dry-run rules proven: ordered, halt-on-failure, idempotent, pause | Official Instagram publisher; public media hosting; token refresh; account setup (owner) | owner, hosting |
+| Instagram facts (`instagram-publishing.md`) | Research | Grid tile now 3:4 (vendor sources); API images 4:5 to 1.91:1; no native scheduling; no idempotency key; no grid pinning | Verify 3:4 upload acceptance in dev mode | owner account |
+| Economics | Partial | Verified creative costs per discipline in every pack | Supplier cost/price data (needs Apliiq) | Apliiq data |
+| Rights | Partial | `model-terms.md`: nothing cleared; new registry notes licences | Owner decisions before commercial use | owner |
+| Security | Partial | Keys only in `.env`; ledger excludes headers; independent review launched | Apply review findings; hosting-time hardening | review |
+| Learning loops (taste vs critics vs consumer) | Concept | `lessons.md` records failures | Consumer signals need a live store | launch |
 
-**Acceptance:** one edition the owner genuinely wants to publish and wear; produced by agents; every asset carries provenance and cost; no wordmark or exact lettering ever drawn by a model; economics tracked as cost per accepted output.
-
-## Pillar 2: Wonder HQ (evolve the viewer)
-Edition package view (premise, products with real supplier SKUs, artwork downloads, mockups, photos, Barrier, films with sound, captions, grid, schedule, economics, critics, costs, owner checklist); like/dislike/notes per asset; section approvals with content-hash versions; scoped refinement (change a hat's typography without regenerating the edition); product registration by pasting a Shopify URL/ID. No prompts, models or GPU controls in the owner UI. **Deferred** beyond the edition view until Pillar 1 is validated.
-
-## Pillar 3: Publication engine (Deferred)
-Sequencer (visual weight, adjacency, rhythm), cadence and schedule, Chapter Barrier posting order, official Instagram/Meta API (images, carousels, Reels, covers, captions), idempotency, reconciliation, failure handling, pause. Local fixtures and test doubles first; no live account until authorized.
-
-## Pillar 4: Shopify (Deferred)
-Native storefront (customise an established theme vs a light native theme: research when we get there), private single-store app, product registration/reconciliation (never duplicate products or break Apliiq fulfilment), edition pages and media as native content, webhooks. Storefront must run without HQ.
+## Resource registry
+`knowledge/research/resource-registry.md` (adopted / hosted-route / candidate / deferred / rejected). Headlines: adopt VTracer, resvg, FontTools, FFmpeg, PySceneDetect, Playwright, Marqo-FashionSigLIP (novelty), Met Open Access (CC0); hosted-route for image/video models; HyperFrames over Remotion (Remotion needs a paid company licence); reject non-commercial try-on and audio models; Ink/Stitch only as an external tool.
 
 ## Phases
-1. Model/tool evaluation: **mostly done**; remaining: vector re-test, film/sound. 2. Agentic creative foundation: in progress (recalibration, funnel). 3. One complete edition. 4. HQ edition experience. 5. Shopify. 6. Publication automation. 7. Integrated rehearsal. 8. Launch readiness. 9. Continuous improvement. Parallel work allowed; no commercial build before creative quality.
-
-## Technical decisions so far
-Python, stdlib server, no agent framework, hosted inference only (OpenRouter now; Together AI available and notably cheaper for some open models and video), self-hosting deferred, per-stage owner-authorised spend caps, reasoning effort capped and truncation treated as error, wordmark/exact text applied deterministically, vector only where the design and decoration method want it, critics from a different model family than the producer and blind.
+1 Evaluation (mostly done) · 2 Creative foundation (**now**) · 3 One complete edition · 4 HQ edition experience · 5 Shopify · 6 Publication automation · 7 Integrated rehearsal · 8 Launch readiness · 9 Continuous improvement. Parallel work allowed; no commercial build ahead of creative quality.
 
 ## Owner actions pending
-- Approve the wordmark (or request typeset alternatives) and approve OFL font downloads (see proposal).
-- Authorise the next paid stage and cap (proposed Stage 2: concept funnel, expected ~$0.60, cap $1.50).
-- Provide the original higher-resolution wordmark file if one exists.
-- Rights decisions in `knowledge/research/model-terms.md` before any commercial use.
+1. Judge the six Stage 2 pitches (what excites you, what doesn't): becomes calibration evidence.
+2. Approve or redirect the provisional wordmark; choose fonts from the specimen.
+3. Authorise the next paid stage and cap (recommendation in the morning handoff).
+4. Later: Apliiq account + API key, Shopify Dev Dashboard app, Instagram professional account and app (see research files). None started.
 
 ## Known limitations
-Critic calibration unproven after recalibration; two critic families may favour their own; owner taste evidence so far is one review plus the references; supplier data incomplete; commercial rights unverified for all models; no film/sound evidence; fixture-only compositing.
+Critics untested against owner taste; cheap image models mishandle logic and lettering; compositing proven only on fixtures; supplier colours/prints/prices unverified; commercial rights uncleared; no film or sound yet; Instagram 3:4 upload acceptance unverified.
 
 ## Near-term priorities
-1. Owner approves brand kit direction. 2. Stage 2 concept funnel (recalibrated context, visual references, cheap exploration). 3. Real garment blank photos + placement presets for compositing. 4. Typeset-text-into-artwork tool for apparel typography. 5. Edition package data structure + viewer view.
+1. Owner reaction to Stage 2. 2. Stage 3 test: promote one pitch with text-free artwork, composite, stronger image model, deterministic Barrier. 3. Apply security review. 4. Real blank photos + placement presets. 5. Film/sound test design.

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 if MOCK:
     os.environ["WONDER_MOCK"] = "1"; os.environ["WONDER_STAGE"] = "stage2-mock"
 else:
-    os.environ["WONDER_STAGE"] = "stage2"; os.environ["WONDER_SPEND_CAP_USD"] = "1.5"
+    os.environ["WONDER_STAGE"] = "stage2"  # cap comes from authorized.json only
 sys.path.insert(0, str(ROOT))
 from wonder import llm, agents
 
@@ -159,7 +159,7 @@ def build(pitches, triage_, crit_rounds):
         by[r["discipline"]] = by.get(r["discipline"], 0) + r["cost"]
     ed = {"id": EDID, "kind": "pitches", "title": "Stage 2: six miniature edition pitches", "mock": MOCK,
           "pitches": pitches, "triage": triage_, "critics": crit_rounds,
-          "costs": {"total_usd": round(sum(by.values()), 4), "by_discipline": {k: round(v, 4) for k, v in by.items()}, "cap_usd": 1.5},
+          "costs": {"total_usd": round(sum(by.values()), 4), "by_discipline": {k: round(v, 4) for k, v in by.items()}, "cap_usd": llm.authorized_caps().get(os.environ["WONDER_STAGE"], 0)},
           "director_of": {x["id"]: x["_by"] for x in jload("seeds", [])}}
     (ED / "edition.json").write_text(json.dumps(ed, indent=1))
     return ed

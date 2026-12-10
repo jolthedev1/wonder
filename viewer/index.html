@@ -69,8 +69,8 @@ function render(){const e=ED;if(e.bakeoff)return renderBake(e);
 document.addEventListener('click',async ev=>{const b=ev.target.closest('.fb button');if(!b)return;
  const a=b.closest('figure').dataset.a,v=b.dataset.v;let note='';if(v==='note'){note=prompt('Your note on this');if(!note)return}
  await fetch('/api/feedback',{method:'POST',body:JSON.stringify({edition:BASE,asset:a,verdict:v,note})});b.classList.add('on')});
-async function load(id){BASE=id;ED=await (await fetch('/api/edition/'+id)).json();if(ED.schema===2||ED.kind==='pitches'){document.querySelector('main')&&(document.querySelector('main').innerHTML='<iframe src="/editions/'+id+'/review-pack.html" style="width:100%;height:calc(100vh - 90px);border:0"></iframe>');}else render();
+async function load(id){BASE=id;ED=await (await fetch('/api/edition/'+id)).json();if(ED.schema===2||ED.kind==='pitches'){document.querySelector('main')&&(document.querySelector('main').innerHTML='<iframe src="/editions/'+encodeURIComponent(id)+'/review-pack.html" style="width:100%;height:calc(100vh - 90px);border:0"></iframe>');}else render();
  const c=await (await fetch('/api/costs')).json();$('#cost').textContent='spend $'+((ED.bakeoff?ED.costs.total_usd:(c[id]?.usd))||0).toFixed(2)}
-(async()=>{const ids=await (await fetch('/api/editions')).json();$('#sel').innerHTML=ids.map(i=>`<option>${i}</option>`).join('');
+(async()=>{const ids=await (await fetch('/api/editions')).json();$('#sel').innerHTML=ids.map(i=>`<option>${esc(i)}</option>`).join('');
  $('#sel').onchange=e=>load(e.target.value);if(ids.length){const real=ids.filter(i=>!i.startsWith('mock'));const pick=(real.length?real:ids).slice(-1)[0];$('#sel').value=pick;load(pick)}else $('#m').innerHTML='<h1>No editions yet</h1>'})();
 </script></body></html>
