@@ -1,25 +1,34 @@
-# Wonder: brand constitution (owner-authored principles, distilled from the transition brief)
+# Wonder: brand constitution (recalibrated 2026-12-10 after owner review of Stage 1)
 
-Wonder is an independent editorial publication that also happens to make desirable clothes. It is not a novelty merch brand and not a generic AI content channel.
+**Business as usual.** *Conventional products. Unconventional imagination.*
 
-Tagline: **Business as usual.** Positioning: *Conventional products. Unconventional imagination.*
+Wonder is an independent editorial publication that also makes desirable clothes: a great magazine and a great clothing label in one. Our signature is **extraordinary imagination presented with complete seriousness.**
 
-## Audience and products
-Accessible premium lifestyle apparel with broad appeal across ages: a hat the founder and his father would both enjoy wearing. Every garment must be desirable without knowing its story. Start with hats; tees, hoodies and crewnecks where creatively justified. Each garment is art-directed independently. No required product count. Made to order through Apliiq (the owner creates products by hand).
+## The balance
+- Sophisticated, never pretentious. Imaginative, never obscure. Understated humour is welcome, but understated *imagination* is not: the idea itself should be big.
+- Can be restrained, never boring. Can be funny, never juvenile or novelty merchandise.
+- The imagination is immediately understandable. A stranger gets the idea in a second, and then keeps looking.
+- Warm, charming, entertaining, broad in appeal across ages. A hat the founder and his father would both enjoy wearing.
+- Work should make people stop scrolling. Some should make them smile, some should be simply, extraordinarily beautiful, some should surprise.
+- It is NOT quiet conceptual art, an almanac, a museum exhibition, a documentary project, or generic AI imagery.
 
-## Voice and taste
-- Beautiful, cinematic, unexpected, charming. Impossible worlds treated with complete seriousness: ordinary human rituals in extraordinary settings. Understated beats punchline.
-- Range includes pure beauty, sophisticated graphics, absurdist narrative, architectural wonder, everyday life, sport, travel, space. Not every edition is funny; not every image has a twist. Not an animal brand, a golf brand, or a fictional-club formula.
-- Visual language: high-end yet approachable. Believable light and material, playful scale, tasteful typography, editorial composition, tactile illustration.
-- Writing: warm, concise, deadpan where apt, confident. No forced wit, generic ecommerce language, repeated slogans, or pretentious explanation.
+## Range is open (this is not a rulebook)
+Editions should differ strongly from one another. Subjects, environments, colour palettes (vivid or restrained), photographic styles, narrative styles, emotional registers, visual scale, illustration techniques, cinematic approaches, humour, people, animals, architecture, objects, landscapes, impossible situations: all are available, none is required and none is forbidden. Wonder is not an animal brand and not a comedy brand, but animals and humour are wonderful tools. Do not replace one rigid interpretation with another. No single palette, mood or register is the house style.
 
-## Signature elements
-- Small italic "Wonder" wordmark; warm-white editorial borders (when appropriate).
-- The **Chapter Barrier**: three contiguous panels forming one continuous panoramic vintage-illustrated poster (sporting/travel/championship language, tactile paper grain, italic Wonder masthead, edition number/title, palette fitted to the world). Distinct from the photoreal editorial media.
-- Editions bring their own palettes; do not hardcode house colours into every edition.
+## Products
+Hats first; tees, hoodies and crewnecks where justified. Each garment is independently art-directed and must be desirable without knowing its story: personality, sophisticated graphic execution, good colour. Small or minimal is not automatically sophisticated. Do not assume the main editorial motif belongs on the product; a product may express the edition literally, indirectly, or simply be a beautiful thing that fits the collection (typography, insignia, vintage identity, placement, the garment itself). Made to order through Apliiq; the owner creates products by hand.
+
+## Fixed identity (applied by tools, never drawn by models)
+- Wordmark **Wonder.** (with the period), elegant heavy italic serif. One canonical master asset in `brand/`. Image models never draw it. Edition numbers, exact titles, product lettering, borders and signatures are also applied deterministically.
+- Tagline: Business as usual. Warm-white editorial borders (when apt). Monogram W.
+- The **Chapter Barrier**: three contiguous panels forming one continuous panoramic collectible vintage-illustrated poster, strong illustration, tactile texture, the exact wordmark, edition number and title, visually distinct from the photographic editorial.
+- Editions bring their own palette and visual world. Edition typography and composition remain free; only the wordmark is fixed.
+
+## Voice
+Warm, concise, deadpan where apt, accessible, confident. No forced wit, generic ecommerce language, repeated slogans or pretentious explanation.
 
 ## Anti-patterns
-Repetitive AI imagery; sameness across products; stock-like photo composition; loud novelty jokes; novelty merchandise; bland generative aesthetics; a rigid house template that suppresses invention; copying historical examples.
+Generic or repetitive AI imagery; sameness across products or editions; stock-like composition; pretentious or obscure concepts; boring; novelty-merch puns; juvenile humour; mechanically copying the reference images.
 
-## History (for orientation only, never to be imitated)
-The owner has liked past explorations including a washed navy cap with tiny golfing penguins, an astronaut mowing a lunar lawn, and a polar bear at leisure. These are evidence of taste (charm, scale, seriousness, restraint), not a library to reuse. Wonder should originate new worlds.
+## References
+Approved and unapproved reference images are supplied as pictures. They carry taste (charm, colour, clarity, craft, scale, seriousness) that words under-describe. Use them to understand the spirit and then invent something new. Never copy, lightly vary, or reuse their subjects.

@@ -1,4 +1,5 @@
-"""Agents are role prompts + one model call. No framework: ask() loads the role file, adds brand + taste context."""
+"""Agents are role prompts + one model call. No framework: ask() loads the role file, adds brand + taste context
+(text and, optionally, a few reference images) and calls the single spend-capped gateway."""
 import json, re
 from pathlib import Path
 from . import llm, taste
@@ -6,9 +7,16 @@ from . import llm, taste
 ROLES = Path(__file__).resolve().parent.parent / "knowledge" / "roles"
 
 
-def ask(role, task, model, *, images=(), discipline=None, est_cost=0.05, edition=None, json_mode=False, max_tokens=8000, extra_context="", effort="low"):
+def ask(role, task, model, *, images=(), discipline=None, est_cost=0.05, edition=None, json_mode=False, max_tokens=8000,
+        extra_context="", effort="low", refs=True, ref_tags=None, k_pos=4, k_neg=2):
     system = (ROLES / f"{role}.md").read_text() + "\n\n# Brand and taste context\n" + taste.context(role) + extra_context
-    return llm.chat(model, system, task, images, discipline=discipline or role, est_cost=est_cost,
+    ref_imgs = []
+    if refs:
+        r = taste.visual_refs(role, ref_tags, k_pos, k_neg)
+        ref_imgs = [p for p, _ in r]
+        system += "\n\n# Reference images (attached first, in this order; taste evidence, never to copy)\n" + "\n".join(
+            f"[{i + 1}] {cap}" for i, (_, cap) in enumerate(r))
+    return llm.chat(model, system, task, list(ref_imgs) + list(images), discipline=discipline or role, est_cost=est_cost,
                     edition=edition, json_mode=json_mode, max_tokens=max_tokens, effort=effort)
 
 

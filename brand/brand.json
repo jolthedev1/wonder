@@ -1,0 +1,49 @@
+{
+  "status": "PROVISIONAL: wordmark recovered by tracing the owner's approved reference; awaiting owner approval",
+  "wordmark": {
+    "text": "Wonder.",
+    "master": "wordmark_primary.svg",
+    "variants": {
+      "primary": "deep green #1e2c22 (sampled from the approved reference) on light",
+      "reversed": "warm white on dark or colour",
+      "mono": "single colour black",
+      "navy": "midnight navy on light"
+    },
+    "viewBox": [
+      1876,
+      514
+    ],
+    "aspect": 3.65,
+    "clear_space": "height of the lowercase 'o' (about 0.28 of wordmark height) on every side",
+    "min_size": {
+      "print_mm_wide": 18,
+      "digital_px_wide": 96,
+      "embroidery_mm_wide": 38,
+      "note": "embroidery minimum is a recommendation to confirm with the supplier"
+    },
+    "never": [
+      "redraw or retype it",
+      "stretch, rotate or add effects",
+      "generate it with an image model",
+      "change the period"
+    ]
+  },
+  "colors": {
+    "ivory": "#fbefdf",
+    "midnight_navy": "#16243d",
+    "ink": "#111111",
+    "note": "Wordmark green and ivory sampled from the owner's reference; midnight navy and ink are proposals to confirm. House palette is a starting point only; every edition brings its own palette.",
+    "deep_green_wordmark": "#1e2c22"
+  },
+  "tagline": "Business as usual.",
+  "descriptor": "Conventional products. Unconventional imagination.",
+  "monogram": "W.",
+  "editorial_signature": "small italic wordmark, warm-white border when apt",
+  "barrier_masthead": "wordmark centred in the MIDDLE panel, edition label and title in the same panel, all inside the cut-line gutters (tools/brand.py finish_barrier)",
+  "edition_numbering": "EDITION No. 001 (three digits, zero-padded), then the edition title",
+  "typefaces": {
+    "wordmark": "traced master (no font dependency)",
+    "body_and_titles": "TO BE APPROVED: open-licence (OFL) italic serif and a small-caps sans; system fonts used for tests only and are not licensed for the brand",
+    "status": "awaiting owner approval of font downloads"
+  }
+}

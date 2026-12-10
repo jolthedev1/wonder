@@ -1,0 +1,182 @@
+[
+  {
+    "id": "brief_p1_1",
+    "file": "ctx/brief_p1_1.jpg",
+    "polarity": "positive",
+    "source": "owner-approved reference (transition brief)",
+    "shows": "Washed navy cap with miniature embroidered penguins golfing and italic cream lettering, with embroidery and woven-label close-ups",
+    "tags": [
+      "apparel",
+      "hat",
+      "embroidery",
+      "charm",
+      "positive"
+    ],
+    "owner_note": "Owner liked this direction: charming miniature embroidery, strong colour, clear gesture."
+  },
+  {
+    "id": "brief_p6_6",
+    "file": "ctx/brief_p6_6.jpg",
+    "polarity": "positive",
+    "source": "owner-approved reference (transition brief)",
+    "shows": "Cream corduroy cap with navy brim, embroidered astronaut mowing a lunar lawn, italic lettering",
+    "tags": [
+      "apparel",
+      "hat",
+      "embroidery",
+      "charm",
+      "space"
+    ],
+    "owner_note": "Owner liked: extraordinary situation treated as an everyday chore; immediately understood."
+  },
+  {
+    "id": "brief_p6_5",
+    "file": "ctx/brief_p6_5.jpg",
+    "polarity": "positive",
+    "source": "owner-approved reference (transition brief)",
+    "shows": "Navy cap with embroidered polar bear relaxing in a deckchair under a parasol, italic 'Winter break.' lettering",
+    "tags": [
+      "apparel",
+      "hat",
+      "embroidery",
+      "charm",
+      "animals"
+    ],
+    "owner_note": "Owner liked: warmth, humour and sophistication together."
+  },
+  {
+    "id": "brief_p6_4",
+    "file": "ctx/brief_p6_4.jpg",
+    "polarity": "positive",
+    "source": "owner-approved reference (transition brief)",
+    "shows": "Hoodie lookbook page: Wonder. wordmark masthead, edition number and title, hoodie front and back with refined emblem and embroidered detail, ivory page",
+    "tags": [
+      "apparel",
+      "hoodie",
+      "layout",
+      "brand",
+      "typography"
+    ],
+    "owner_note": "Independent art direction for the hoodie, not a scaled cap graphic. Shows the wordmark and edition masthead treatment."
+  },
+  {
+    "id": "brief_p1_2",
+    "file": "ctx/brief_p1_2.jpg",
+    "polarity": "positive",
+    "source": "owner-approved reference (transition brief)",
+    "shows": "Instagram profile: monogram W., highlights, and a three-panel vintage illustrated Chapter Barrier in saturated blue/white/red, then photographic stills and product tile",
+    "tags": [
+      "barrier",
+      "profile",
+      "grid",
+      "publication",
+      "brand"
+    ],
+    "owner_note": "The Chapter Barrier: continuous vintage poster panorama, strong colour, exact masthead; distinct from photographic editorial."
+  },
+  {
+    "id": "brief_p7_10",
+    "file": "ctx/brief_p7_10.jpg",
+    "polarity": "positive",
+    "source": "owner-approved reference (transition brief)",
+    "shows": "Profile grid with three editions in rows: each edition has photo, photo, product tile with its own palette",
+    "tags": [
+      "profile",
+      "grid",
+      "publication",
+      "variety"
+    ],
+    "owner_note": "Shows variation across editions within one recognisable publication."
+  },
+  {
+    "id": "brief_p7_8",
+    "file": "ctx/brief_p7_8.jpg",
+    "polarity": "positive",
+    "source": "owner-approved reference (transition brief)",
+    "shows": "Collage: polar bear photographed in a deckchair by the sea, vintage penguin golf poster, astronaut mowing grass with Earth behind, navy cap",
+    "tags": [
+      "photography",
+      "charm",
+      "impossible",
+      "variety"
+    ],
+    "owner_note": "Cinematic photoreal charm and vintage illustration together."
+  },
+  {
+    "id": "brief_p7_9",
+    "file": "ctx/brief_p7_9.jpg",
+    "polarity": "positive",
+    "source": "owner-approved reference (transition brief)",
+    "shows": "Exploratory territories: moon in a bowl, floating tennis court above clouds, penguin golfer, moon over a suburb, a man on a staircase in the sky, an underwater building, a snow-globe teacup",
+    "tags": [
+      "photography",
+      "impossible",
+      "territories",
+      "variety"
+    ],
+    "owner_note": "Owner liked these kinds of directions: extraordinary imagination presented as everyday life, beautiful impossible landscapes, floating tennis courts."
+  },
+  {
+    "id": "apparel_graphic__openai_gpt-image-2",
+    "file": "negative/apparel_graphic__openai_gpt-image-2.jpg",
+    "polarity": "negative",
+    "source": "Wonder Stage 1 output (Tidal Laundry direction)",
+    "shows": "Stage 1 apparel graphic (laundry line / tide table style): tiny, muted, minimal",
+    "tags": [
+      "apparel",
+      "graphic",
+      "negative"
+    ],
+    "owner_note": "Owner: too muted, subdued, serious, conceptual; almanac or museum exhibition, not Wonder. Technical execution acceptable; creative direction not wanted."
+  },
+  {
+    "id": "chapter_barrier__black-forest-labs_flux-3-1-image",
+    "file": "negative/chapter_barrier__black-forest-labs_flux-3-1-image.jpg",
+    "polarity": "negative",
+    "source": "Wonder Stage 1 output (Tidal Laundry direction)",
+    "shows": "Stage 1 Chapter Barrier candidate: muted overcast palette, wordmark drawn by an image model",
+    "tags": [
+      "barrier",
+      "brand",
+      "negative"
+    ],
+    "owner_note": "Owner: too muted, subdued, serious, conceptual; almanac or museum exhibition, not Wonder. Technical execution acceptable; creative direction not wanted."
+  },
+  {
+    "id": "editorial_photo__meta_muse-image",
+    "file": "negative/editorial_photo__meta_muse-image.jpg",
+    "polarity": "negative",
+    "source": "Wonder Stage 1 output (Tidal Laundry direction)",
+    "shows": "Stage 1 editorial photograph: muted documentary mood",
+    "tags": [
+      "photography",
+      "negative"
+    ],
+    "owner_note": "Owner: too muted, subdued, serious, conceptual; almanac or museum exhibition, not Wonder. Technical execution acceptable; creative direction not wanted."
+  },
+  {
+    "id": "raster_illustration__meta_muse-image",
+    "file": "negative/raster_illustration__meta_muse-image.jpg",
+    "polarity": "negative",
+    "source": "Wonder Stage 1 output (Tidal Laundry direction)",
+    "shows": "Stage 1 raster illustration: muted almanac style",
+    "tags": [
+      "illustration",
+      "negative"
+    ],
+    "owner_note": "Owner: too muted, subdued, serious, conceptual; almanac or museum exhibition, not Wonder. Technical execution acceptable; creative direction not wanted."
+  },
+  {
+    "id": "embroidery_miniature__google_gemini-nano-banana-3",
+    "file": "negative/embroidery_miniature__google_gemini-nano-banana-3.jpg",
+    "polarity": "negative",
+    "source": "Wonder Stage 1 output (Tidal Laundry direction)",
+    "shows": "Stage 1 embroidery miniature: tiny, quiet motif",
+    "tags": [
+      "apparel",
+      "embroidery",
+      "negative"
+    ],
+    "owner_note": "Owner: too muted, subdued, serious, conceptual; almanac or museum exhibition, not Wonder. Technical execution acceptable; creative direction not wanted."
+  }
+]

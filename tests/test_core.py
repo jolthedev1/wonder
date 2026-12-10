@@ -86,3 +86,46 @@ def test_server_blocks_path_traversal(tmp_path):
     f = Fake()
     f._file(base, "../outside.txt")
     assert f.out == 404
+
+
+# ---- deterministic tools: vectorize, composite, brand finishing ----
+def test_composite_identity_preserves_artwork_exactly(tmp_path):
+    from wonder.tools import composite
+    g = Image.new("RGB", (400, 300), (30, 40, 90))
+    art = Image.new("RGBA", (100, 80), (0, 0, 0, 0))
+    art.paste((220, 180, 40, 255), (10, 10, 90, 70))
+    quad = [(150, 100), (250, 100), (250, 180), (150, 180)]
+    out = composite.composite(g, art, quad, shade=0, texture=0)
+    assert composite.preservation_error(art, out, g, quad) < 0.5
+    assert out.getpixel((5, 5)) == g.getpixel((5, 5))  # outside the artwork nothing changes
+
+
+def test_composite_warp_keeps_colours_close_with_lighting(tmp_path):
+    from wonder.tools import composite
+    g = Image.effect_noise((400, 300), 20).convert("RGB")
+    art = Image.new("RGBA", (100, 80), (200, 40, 40, 255))
+    quad = [(140, 90), (260, 100), (250, 190), (150, 180)]
+    out = composite.composite(g, art, quad, shade=0.3, texture=0.1)
+    assert composite.preservation_error(art, out, g, quad) < 45
+
+
+def test_vectorize_roundtrip_fidelity(tmp_path):
+    from wonder.tools import vectorize
+    im = Image.new("RGB", (300, 200), "white")
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im); d.ellipse((40, 30, 160, 150), fill="black"); d.rectangle((180, 60, 260, 160), fill="black")
+    src = tmp_path / "s.png"; im.save(src)
+    svg = vectorize.to_svg(src, tmp_path / "s.svg")
+    assert vectorize.stats(svg)["paths"] >= 2 and vectorize.fidelity(src, svg) < 12
+
+
+def test_wordmark_renders_transparent_and_finish_keeps_text_off_cuts(tmp_path):
+    from wonder.tools import brand
+    wm = brand.wordmark("primary", height=120)
+    assert wm.mode == "RGBA" and wm.getchannel("A").getextrema()[0] == 0
+    pano = tmp_path / "p.png"; Image.new("RGB", (2700, 1200), (30, 60, 120)).save(pano)
+    font = "/System/Library/Fonts/Supplemental/Georgia Italic.ttf"
+    placed = brand.finish_barrier(pano, tmp_path / "o.png", title="A Title That Is Fairly Long Indeed", edition_label="Edition No. 004", font_path=font)
+    assert brand.check_no_cut(placed, 2700)
+    with pytest.raises(ValueError):
+        brand.check_no_cut({"bad": (850, 10, 950, 60)}, 2700)  # straddles the first cut at x=900
