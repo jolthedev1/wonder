@@ -202,8 +202,41 @@ def pitch_sections(ed):
     return S
 
 
+def world_sections(ed):
+    """Editorial-world proposals (kind='worlds'): per selected world the premise, world-building, hero + range scenes, 12-beat storyboard, apparel directions,
+    Barrier idea, blind comprehension read and critic judgment; then the editor's notes on every world and spend."""
+    c = ed.get("costs", {})
+    S = [("Overview", [("note", "Preliminary editorial-world proposals: storyboards plus a few cheap visual explorations, not produced editions. "
+                                f"Spend ${c.get('total_usd', 0):.2f} of ${c.get('cap_usd', 0):.2f} authorised.")])]
+    worlds = {w["id"]: w for w in ed.get("worlds", [])}
+    for wid in ed.get("selected", []):
+        try:
+            w, v = worlds[wid], ed["visuals"][wid]
+            b = [("h", "The world"), ("p", f"{w['premise']}"), ("p", f"Familiar: {w['familiar']}  |  Extraordinary: {w['extraordinary']}"),
+                 ("p", f"Inhabitants: {w['inhabitants']}"), ("p", "Environments: " + ", ".join(map(str, w["environments"]))),
+                 ("p", "Rituals: " + ", ".join(map(str, w["rituals"]))), ("p", "Objects: " + ", ".join(map(str, w["objects"])))]
+            for k, cap in (("hero", "Hero"), ("scene1", "Range scene 1"), ("scene2", "Range scene 2"), ("scene3", "Range scene 3"), ("barrier", "Chapter Barrier thumbnail (lettering applied later by code)")):
+                if v["img"].get(k): b.append(("img", v["img"][k], cap))
+            bl = ed.get("blind", {}).get(wid)
+            if bl: b += [("h", "Blind read of the hero (a reader shown only the image)"), ("p", f"{bl.get('description', '')} Unclear: {bl.get('unclear', '')} Legibility: {bl.get('legibility', '?')}/5")]
+            b += [("h", "Editorial storyboard (12 beats)"), ("list", w["beats"]), ("h", "Apparel directions"),
+                  ("table", [["Category", "Idea", "Decoration", "Placement", "Scale", "Colourway"]] + [[a.get("category", ""), a.get("idea", ""), a.get("decoration", ""), a.get("placement", ""), a.get("scale", ""), a.get("colorway", "")] for a in w["apparel"]]),
+                  ("h", "Chapter Barrier direction"), ("p", w["barrier"])]
+            cr = (ed.get("critic", {}).get("worlds") or {}).get(wid)
+            if cr: b += [("h", f"Independent critic: {cr.get('verdict', '')}"), ("p", cr.get("assessment", ""))]
+            S.append((f"{wid}: {w['name']}", b))
+        except (KeyError, TypeError) as e:
+            S.append((f"{wid}", [("note", f"incomplete world data ({e})")]))
+    eb = [("p", ed.get("editor", {}).get("batch", ""))] + [("p", f"{k}: {v}") for k, v in (ed.get("editor", {}).get("notes") or {}).items()]
+    if ed.get("critic", {}).get("batch"): eb += [("h", "Critic on the batch"), ("p", ed["critic"]["batch"])]
+    S.append(("Editor and critic notes on the whole batch", eb))
+    if c: S.append(("Spend", [("table", [["Discipline", "USD (verified from ledger)"]] + [[k, f"{v:.3f}"] for k, v in c.get("by_discipline", {}).items()] + [["TOTAL", f"{c.get('total_usd', 0):.3f}"]])]))
+    return S
+
+
 def sections(ed):
     try:
+        if ed.get("kind") == "worlds": return world_sections(ed)
         return pitch_sections(ed) if ed.get("kind") == "pitches" else blocks(ed)
     except (KeyError, TypeError, AttributeError, ValueError) as e:  # a malformed model-written manifest must not stop the pack
         return [("Manifest problem", [("note", f"Could not render some sections from edition.json ({type(e).__name__}: {e}). Fix the manifest and rebuild.")])]

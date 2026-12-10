@@ -12,9 +12,10 @@ KNOW = ROOT / "knowledge"
 FEEDBACK = ROOT / "taste" / "feedback.jsonl"
 
 ROLE_TAGS = {  # which reference tags matter most per role
-    "director": ["variety", "territories", "charm", "impossible", "photography"],
-    "critic": ["charm", "brand", "variety", "apparel", "photography"],
-    "art_director": ["brand", "apparel", "photography"],
+    "director": ["variety", "territories", "charm", "comprehension", "photography"],
+    "critic": ["comprehension", "charm", "brand", "variety", "apparel"],
+    "art_director": ["apparel", "brand", "photography"],
+    "editor": ["comprehension", "variety", "charm", "brand"],
 }
 
 
@@ -52,6 +53,6 @@ def visual_refs(role, tags=None, k_pos=4, k_neg=2):
     def score(r):
         return sum(len(want) - want.index(t) for t in r["tags"] if t in want)
     pos = sorted([r for r in man if r["polarity"] == "positive"], key=score, reverse=True)[:k_pos]
-    neg = sorted([r for r in man if r["polarity"] == "negative"], key=score, reverse=True)[:k_neg]
+    neg = sorted([r for r in man if r["polarity"] in ("negative", "mixed")], key=score, reverse=True)[:k_neg]
     return [(KNOW / "references" / r["file"],
              f"{r['polarity'].upper()} reference: {r['shows']}. Owner: {r['owner_note']}") for r in pos + neg]

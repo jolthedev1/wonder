@@ -7,14 +7,15 @@
 Status legend: **Impl** implemented · **Tested** locally tested · **Proven** proven with real model calls · **Validated** owner-validated creatively · **Live** live-integration validated · **Deferred**
 
 ## Spend ledger (owner-authorised caps only)
-Stage 1: $3.33 of $5.00 (closed; remainder NOT authorised). Stage 2: $1.32 of $1.50 (closed). No other paid work authorised. `ledger.jsonl` is the source of truth.
+Stage 1: $3.33 of $5.00 (closed; remainder NOT authorised). Stage 2: $1.32 of $1.50 (closed; owner holds further spend until authorised). No other paid work authorised. `ledger.jsonl` is the source of truth.
 
 ## Status by area
 | Area | Impl | Validation / evidence | Remaining | Depends on |
 |---|---|---|---|---|
 | Model gateway, spend cap, ledger (`llm.py`) | Impl, Tested | Proven (2 stages, ~90 calls). Cap held. | Together AI route, video/audio endpoints; review findings | owner caps |
 | Creative org: director, art director, critic roles + references (`knowledge/`, `taste.py`, `agents.py`) | Impl | **Proven (Stage 2)**: broad, on-brand seeds; critics reject nothing outright yet | Calibrate critics against owner judgments; portfolio-aware product design; logic pre-check for hero prompts | owner feedback on Stage 2 |
-| Concept funnel (`stage2/run.py`) | Impl | Proven: 24 seeds, triage to 6 different worlds, pitch, 2 critics, 1 refinement round: $1.32 | Parallelise (40 min wall clock); promote chosen pitch to full production | owner pick |
+| Concept funnel v1 (`stage2/run.py`) | Impl | Proven but **owner-rejected creatively**: seed/hero-centric, contrived, critics too keen | Superseded by v2 | n/a |
+| Editorial-world funnel v2 (`stage3/run.py`, roles director/editor/critic) | Impl, Tested (gate, renderer); **not run, not authorised** | Worlds with 12 beats, depth gate, text editor, blind hero read, one critic; world pack renderer | Owner authorises stage (proposed $0.90 cap); calibrate on owner reaction | owner |
 | Creative intelligence / taste memory | Impl | Feedback stored in `taste/feedback.jsonl`; refs distinguished by polarity | Separate stores for brand refs, taste, critic, consumer; embedding novelty (Marqo-FashionSigLIP) | owner feedback |
 | Brand kit (`brand/`) | Impl | Wordmark traced from approved ref: **PROVISIONAL, awaiting owner approval**. 4 OFL fonts downloaded, licences kept | Owner approval; choose title/body fonts; SVGO tidy; embroidery-size confirmation | owner |
 | Deterministic finishing (`tools/brand.py`, `barrier.py`, `grid.py`, `composite.py`, `vectorize.py`, `artwork.py`) | Impl, Tested | Fixture-tested; barrier masthead/cut-line safety checked visually | Real garment blank photos + placement presets; typeset-text-into-artwork tool; approved font | fonts, blanks |
@@ -49,4 +50,4 @@ Stage 1: $3.33 of $5.00 (closed; remainder NOT authorised). Stage 2: $1.32 of $1
 Critics untested against owner taste; cheap image models mishandle logic and lettering; compositing proven only on fixtures; supplier colours/prints/prices unverified; commercial rights uncleared; no film or sound yet; Instagram 3:4 upload acceptance unverified.
 
 ## Near-term priorities
-1. Owner reaction to Stage 2. 2. Stage 3 test: promote one pitch with text-free artwork, composite, stronger image model, deterministic Barrier. 3. Apply security review. 4. Real blank photos + placement presets. 5. Film/sound test design.
+1. Owner authorises Stage 3 editorial-world funnel (~$0.60, cap $0.90). 2. Only then full production of one approved world (text-free artwork, composite, stronger image model, deterministic Barrier). 3. Apply security review. 4. Real blank photos + placement presets. 5. Film/sound test design.

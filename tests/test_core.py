@@ -227,3 +227,12 @@ def test_server_rejects_foreign_host_and_oversize(tmp_path):
     assert Fake("evil.example:8777")._local_only() is False
     f = Fake("127.0.0.1:8777", "http://evil.example"); assert f._local_only() is False and f.out == 403
     assert Fake("127.0.0.1:8777", "http://127.0.0.1:8777")._local_only() is True
+
+
+def test_world_pack_renders(tmp_path):
+    from wonder import reviewpack
+    w = {"id": "W01", "name": "N", "premise": "p", "familiar": "f", "extraordinary": "x", "inhabitants": "i", "environments": ["e"], "rituals": ["r"], "objects": ["o"],
+         "beats": ["b1", "b2"], "apparel": [{"category": "hat", "idea": "i"}], "barrier": "bar"}
+    ed = {"id": "w", "title": "T", "kind": "worlds", "worlds": [w], "selected": ["W01", "W99"], "visuals": {"W01": {"img": {"hero": None}}}, "editor": {"batch": "b"}, "critic": {}, "costs": {}}
+    h = reviewpack.to_html(ed)
+    assert "Editorial storyboard" in h and "incomplete world data" in h

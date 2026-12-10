@@ -32,3 +32,6 @@ Generic or repetitive AI imagery; sameness across products or editions; stock-li
 
 ## References
 Approved and unapproved reference images are supplied as pictures. They carry taste (charm, colour, clarity, craft, scale, seriousness) that words under-describe. Use them to understand the spirit and then invent something new. Never copy, lightly vary, or reuse their subjects.
+
+## The edition is an editorial world (owner, 2026-12-10)
+Wonder commissions a feature, like an exceptional magazine: a recognisable world a stranger understands in seconds, made extraordinary by what happens in it, with enough substance for roughly 8-16 varied, cohesive pieces. The extraordinary element should transform something familiar (an event, place, routine, institution, trade, holiday, hobby), so the viewer grasps the situation from the image alone and then marvels. Absurdity comes from the situation, not from the audience failing to understand what they see. Quality tests: (1) can a stranger say what is going on from one image? (2) can the world support many different, non-repeating pieces? (3) would the apparel be desirable on its own? If the only interesting thing is one hero image, it is not an edition. This is a principle, not a formula: no edition is required to be a sport, contain an animal or be funny.
