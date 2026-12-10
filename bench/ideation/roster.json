@@ -1,0 +1,11 @@
+{"_doc": "Ideation benchmark roster (research: knowledge/research/creative-models.md; prices V from OpenRouter catalogue 2026-12-10). vision=true means the approved reference IMAGES are attached; others get the same brand/taste text only (a confound we record, not hide).",
+ "models": [
+  {"id": "anthropic/claude-fable-5.2", "tier": "frontier", "vision": true, "est": 0.06},
+  {"id": "openai/gpt-6.2-sol", "tier": "mid (control, current director)", "vision": true, "est": 0.03},
+  {"id": "google/gemini-4-neon", "tier": "mid", "vision": true, "est": 0.04},
+  {"id": "x-ai/grok-4.7", "tier": "mid-cheap, different lab", "vision": true, "est": 0.02},
+  {"id": "moonshotai/kimi-k3.1-pro", "tier": "open-weight", "vision": true, "est": 0.03},
+  {"id": "aion-labs/aion-3.5", "tier": "fiction/roleplay specialised", "vision": false, "est": 0.02},
+  {"id": "mistralai/mistral-large-4-0", "tier": "economical, EU lineage", "vision": false, "est": 0.01},
+  {"id": "deepseek/deepseek-v4.1-flash-1017", "tier": "near-free open (MIT)", "vision": false, "est": 0.005}
+ ]}

@@ -235,12 +235,20 @@ def world_sections(ed):
     return S
 
 
+def ideas_sections(ed):
+    b = [("note", ed.get("status", ""))]
+    for i in ed.get("ideas", []):
+        b += [("target", f"idea:{safe_name(i['id'])}", i["id"], "idea"), ("p", i.get("premise", "")), ("p", "Image: " + str(i.get("image", "")))]
+    return [("Premises", b)]
+
+
 SLUGS = ["edition", "apparel", "artwork", "barrier", "media", "grid", "schedule", "storefront", "economics", "criticism"]
 
 
 def sections(ed):
     try:
         if ed.get("kind") == "worlds": return world_sections(ed)
+        if ed.get("kind") == "ideas": return ideas_sections(ed)
         if ed.get("kind") == "pitches": return pitch_sections(ed)
         out = []
         for title, bl in blocks(ed):

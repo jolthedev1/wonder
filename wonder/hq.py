@@ -63,6 +63,9 @@ def next_action(eid):
     dec = lambda t: (st["decisions"].get(t) or {})
     if st["open_refinements"]:
         return f"{st['open_refinements']} refinement request(s) waiting for Wonder's agents"
+    if ed.get("kind") == "ideas":
+        n, m = len(ed.get("ideas", [])), len([k for k in st["decisions"] if k.startswith("idea:")])
+        return f"Mark the anonymous premises ({m} of {n} marked); results are revealed afterwards" if m < n else "All marked: ask Wonder to reveal which models and methods your taste favoured"
     if ed.get("kind") in ("pitches", "worlds"):
         n = len(ed.get("selected") or ed.get("pitches") or [])
         if not st["decisions"]:

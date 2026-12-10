@@ -245,5 +245,26 @@
    "why"
   ],
   "job": "grade whether a blind viewer understood the intended situation (full/partial/none); a code gate cuts partial/none"
+ },
+ "ideator": {
+  "stage": "ideation",
+  "status": "built",
+  "model": "varies by benchmark roster",
+  "effort": "low",
+  "est": 0.03,
+  "max_tokens": 4000,
+  "refs": [
+   5,
+   3
+  ],
+  "inputs": [
+   "method assignment",
+   "brand+taste context",
+   "reference images (vision models)"
+  ],
+  "outputs": [
+   "ideas"
+  ],
+  "job": "originate edition premises under a named method (unrestricted, lens, research, blend, association); benchmarked across models, never filtered by a critic before the owner marks them"
  }
 }

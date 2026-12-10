@@ -4,6 +4,31 @@
 
 **Immediate objective:** one extraordinary, complete, original edition. **Ultimate:** an autonomous editorial + apparel business the owner operates by reviewing packs, approving products and linking them. Four pillars share one edition manifest: (1) creative production, (2) Wonder HQ, (3) publication engine, (4) Shopify commerce.
 
+
+# CAPABILITY ROADMAP (owner direction 2026-12-10: specialise first, integrate later)
+**Philosophy.** Simple architecture, extraordinary creative intelligence. Each discipline is a role prompt + knowledge + references + model choice + tools + a specialist critic + owner calibration + cost tracking. Prove each capability alone with a focused, cheap benchmark; the owner gives focused feedback; only then integrate into a full edition. Fixture-based tests are labelled as fixtures, never as autonomous origination. No paid run without an owner-authorised stage and cap. Detail and costs: `share/` report and `knowledge/research/*`.
+
+| # | Workstream | Status now | Validation (benchmark, owner sees) | Est. cost | No-spend work |
+|---|---|---|---|---|---|
+| 1 | Creative ideation | Harness built (`wonder/bench.py`, `bench/ideation/`), 5 methods (unrestricted, lens, research, blend, association) x 8 models, roster set; unrun | anonymous unfiltered premises in HQ; owner marks; reveal per model/method | ~$0.6, proposed cap $0.80 | lens/seed decks; discovered-lens log |
+| 2 | Editorial world-building | Roles + 12-beat bibles proven in Stage 3 | develop only owner-approved premises | ~$0.2 per world | depth gate |
+| 3 | Art direction | Role exists; 48-file style library written (`knowledge/style_library/`) | same premise, 3 interpretations, shown as images | ~$0.5 | deepen thin style files |
+| 4 | Photography | Stage 3 photos clean but "AI look"; finishing not built | 4 briefs x 5 models x 2 direction styles, raw vs finished | $1.5-4 (cap ~$3) | finishing module, contact sheets, owner labels on existing photos |
+| 5 | Illustration | Barrier thumbnails promising; no tests | 6-8 identical briefs across Recraft/Riverflow/MAI/NB3/GPT/FLUX | ~$2 | separations pipeline |
+| 6 | Graphic design / typography | Deterministic tools exist | font specimen method, text-on-texture compositing | free | specimen sheets |
+| 7 | Fashion / apparel | Repeats caps, back-print tees, W crewnecks | text-only garment-first dry run, then art plates | ~$1.0 total | closed garment menu, cross-edition product ledger |
+| 8 | Product visualization | Perspective-warp compositor; honest labels | flat lays by code | free | |
+| 9 | Chapter Barrier | Three-panel slice tools proven; art unvalidated | complete poster compositions | ~$0.4 | |
+| 10 | Cinematography | Not started | 6 clips + one 8-10 s | $5-12 (first cap ~$6) | |
+| 11 | Sound | Not started | finished audiovisual clips | ~$0.5 + mixing free | FFmpeg cue-list mixer |
+| 12 | Editorial writing | Not started | captions/features in house voice | ~$0.2 | |
+| 13 | Publication design / sequencing | Grid + schedule tools exist | sequencing review in HQ | free | |
+| 14 | Edition integration | Funnel + Review Pack exist | only after 1-9 are earned | ~$3+ | |
+
+**Order (owner's):** 1 ideation methods and models -> 2 text-first ideation benchmark -> 3 style library + 4 art-direction and photography benchmarks -> 5 apparel and graphic design -> 6 remaining disciplines -> 7 integration. Independent no-spend engineering runs in parallel. Specialist critics (photography, fashion, editorial, creative direction) are single cross-family calls with a short discipline brief, calibrated by owner-labelled examples, prose only, allowed to praise and to reject.
+
+**Open owner decisions:** authorise `ideation` stage and cap; mark existing Stage 3 photos approved/rejected (builds the photography golden set); wordmark; fonts. Folio and Manyworlds folders were not found under ~/Desktop: give a path if research there is wanted.
+
 Status legend: **Impl** implemented · **Tested** locally tested · **Proven** proven with real model calls · **Validated** owner-validated creatively · **Live** live-integration validated · **Deferred**
 
 ## Spend ledger (owner-authorised caps only)

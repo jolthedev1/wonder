@@ -314,3 +314,20 @@ def test_storefront_builds_and_payloads_are_safe(tmp_path, monkeypatch):
     out = storefront.shopify_payloads("x", write=False)
     assert out["product_hat"]["operation"] == "productUpdate" and "variants" not in out["product_hat"]["input"]
     assert out["product_hat"]["input"]["id"] == "gid://shopify/Product/8123456789012"
+
+
+def test_ideation_bench_pool_is_anonymous_and_reveal_joins(tmp_path, monkeypatch):
+    from wonder import bench, hq
+    monkeypatch.setattr(bench, "B", tmp_path / "b"); (tmp_path / "b").mkdir()
+    monkeypatch.setattr(bench, "ED", tmp_path / "ed")
+    rows = [{"model": m, "arm": a, "meta": {}, "ideas": [{"premise": f"{m}-{a}-{i}", "image": "x"} for i in range(6)]} for m in ("m1", "m2") for a in ("lens", "blend")]
+    (tmp_path / "b" / "results.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
+    assert bench.build_pool(3) == 12
+    ed = json.loads((tmp_path / "ed" / "edition.json").read_text())
+    assert all("_m" not in i and "model" not in i for i in ed["ideas"])
+    key = json.loads((tmp_path / "b" / "key.json").read_text()); assert len(key) == 12
+    monkeypatch.setattr(hq, "state", lambda eid: {"decisions": {"idea:I001": {"verdict": "approve"}, "idea:I002": {"verdict": "reject"}}})
+    r = bench.reveal(); assert sum(v["n"] for v in r["by_model"].values()) == 2
+    for a in bench.ARMS:
+        t, _ = bench.assignment(a, 4, __import__("random").Random(1))
+        assert "ideas" in t
