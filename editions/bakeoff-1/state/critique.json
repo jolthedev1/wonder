@@ -1,0 +1,400 @@
+{
+  "apparel_graphic": {
+    "labels": {
+      "A": "krea/krea-2-large",
+      "B": "openai/gpt-image-2.6-sunburst",
+      "C": "black-forest-labs/flux-3-1-image",
+      "D": "google/gemini-nano-banana-3",
+      "E": "meta/muse-image"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "C",
+          "D",
+          "E",
+          "A",
+          "B"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "C": "Best overall execution. Crisp mid-century typography, balanced proportions, accurate and logical times, and a clean minimal clothesline illustration.",
+          "D": "Strong runner-up that hits the exact faded blue ink tone best. Clean and charming, though slightly softer in contrast with a minor time-logic quirk in the final row.",
+          "E": "Technically crisp and accurate, but the dark navy ink misses the faded blue brief and the typographic hierarchy feels slightly heavy.",
+          "A": "Unusable due to garbled nonsense times in the final row (67:55, 71:75), a dot instead of a dash, and clunky overall scale.",
+          "B": "Complete failure of the brief, rendering a blurry, glowing graphic on a black background instead of flat print-ready ink on off-white."
+        },
+        "summary": "C and D are both strong, print-ready executions that capture Wonder's understated editorial restraint. C wins on typographic polish and visual balance, while D nails the faded ink colour. E is serviceable but too dark, whereas A and B fail on basic text accuracy and format compliance."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "E",
+          "C",
+          "D",
+          "A",
+          "B"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "The faded blue is right, but the oversized numerals and heavy rules make it feel more like signage than an almanac entry. Replace the dot with a dash and fix the repeated entries and impossible times, notably 67:55 and 71:75.",
+          "B": "The table and four-sheet line are there, but the blue glow on black swallows the type. Strip the effect entirely and rebuild it as flat ink on warm off-white.",
+          "C": "The compact proportions and delicate rules give it the strongest pocket-almanac feel. The footer is tracked a little too widely, and the mottled field and fine, slightly doubled strokes need cleaning up for print.",
+          "D": "Closest to the requested faded blue, with evenly spaced columns and a nicely subordinate clothesline. The pale folds and grass marks add fuss at chest scale; simplify the drawing and give the remaining strokes enough weight to hold.",
+          "E": "The clearest hierarchy and cleanest field. The columns scan easily, and the four clipped sheets land as a quiet detail rather than a punchline. The ink is distinctly navy, not faded blue; correct the colour and proof the pegs and rules at actual print size."
+        },
+        "summary": "E is good enough to take into production after a colour correction and a chest-size proof. C has a more convincing almanac character, but E is the better garment graphic: it reads at a glance and lets the laundry detail reward a closer look."
+      }
+    }
+  },
+  "embroidery_miniature": {
+    "labels": {
+      "A": "black-forest-labs/flux-3-1-image",
+      "B": "meta/muse-image",
+      "C": "google/gemini-nano-banana-3",
+      "D": "krea/krea-2-large",
+      "E": "openai/gpt-image-2.6-sunburst"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "C",
+          "B",
+          "E",
+          "A",
+          "D"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "C": "Best overall. Believable miniature embroidery on real cotton twill with refined scale, accurate vertical satin stitches, and subtle wind-lifted edges.",
+          "B": "Very authentic thread sheen and fabric realism that follows the brief well, though the overall silhouette is slightly too tall and chunky compared to C.",
+          "E": "Accurate proportions, vertical stitch direction, and color placement, but the lighting and uniform texture feel slightly CGI-rendered rather than photographed.",
+          "A": "Breaks key constraints by adding outlines around the sheets, diagonal fill stitches, and rigid square shapes on linen rather than twill.",
+          "D": "Places the ochre sheet second from the left instead of third, uses horizontal stitches instead of vertical, and looks overly rendered."
+        },
+        "summary": "C is the clear standout, capturing the understated charm, realistic thread texture, and refined miniature scale needed for a Wonder cap. B is a close second with great material authenticity, while E is accurate but feels slightly digital. A and D fail on specific brief constraints regarding stitch direction, outlines, and color placement."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "E",
+          "C",
+          "B",
+          "A",
+          "D"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "Convincing thread texture and an orderly rhythm, but the diagonal fill, raised rims and little hanging loops make the sheets look like framed swatches. Drop the rims and loops and stitch the sheets vertically straight off the line.",
+          "B": "The twill and satin posts feel real, and the generous empty space sells the miniature scale. The deep sag and fuzzy, raised hems make the sheets look like dangling tabs; flatten the arc and clean up the hems.",
+          "C": "A restrained miniature with convincing twill and just enough movement in the hems. The tall posts and tight gaps make it feel bunched up; shorten the posts and give each sheet a little more breathing room.",
+          "D": "The hems have lively silhouettes, but the bulky posts and rope-like line overpower them. The ochre is second instead of third and the sheet stitches run sideways; correct both and pare back the slate and blue stitching.",
+          "E": "The shallow arc, vertical satin and subtly different hems make this read as laundry rather than bunting. It's the most wearable of the five; thin the slightly corded line and check the long satin stitches on a 55 mm cap sew-out."
+        },
+        "summary": "E is good enough to take to a cap sample: the ochre sheet gives the motif a point of interest without turning it into novelty merch. C is quieter in the frame, but E does more with the silhouette itself. Use the sew-out to check that the line stays fine and the sheets retain their separation."
+      }
+    }
+  },
+  "vector_artwork": {
+    "labels": {
+      "A": "recraft/recraft-v4.1-pro-vector",
+      "B": "recraft/recraft-v4.1-vector"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "A",
+          "B"
+        ],
+        "none_good_enough": true,
+        "per_candidate": {
+          "A": "Appealing editorial aesthetic, strong typography, and print-ready flat shapes. However, the reflection is broken\u2014showing two ochre sheets mirroring a single one above\u2014the clothesline is rigidly straight rather than sagging, and the palette runs slightly more saturated than specified.",
+          "B": "Visually identical to A, sharing the same charming composition and clean vector feel, as well as the same disqualifying reflection errors and stiff clothesline."
+        },
+        "summary": "Candidates A and B are identical. While the overall composition, typography, and flat vector aesthetic fit Wonder's understated apparel sensibility well, neither is ready for production due to the obvious reflection error (two ochre sheets reflected instead of one) and minor prompt misses like the straight clothesline."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "A",
+          "B"
+        ],
+        "none_good_enough": true,
+        "per_candidate": {
+          "A": "The five receding posts and ochre second sheet give the composition a clear rhythm, and the spaced serif caption lands the joke without overselling it. But the line reads as one taut diagonal, the outlined sheets curl like pennants, and two ochre shapes appear in the water where there should be one.",
+          "B": "Visually indistinguishable from A. The empty sky and shrinking sheets make a strong silhouette, but the thick white horizon gap splits the badge in two. The water is the same blue as the sky, and the reflected forms don't consistently mirror what's above."
+        },
+        "summary": "A and B are a visual tie; the listed order is nominal. Laundry over shallow water is the right kind of quiet oddity for Wonder and could make a wearable tee graphic, but neither version is ready to print. Redraw the rope with a sag in each span, simplify the sheets to unoutlined fills, and rebuild the reflections from the actual silhouettes with just three thin water cuts. Verify the specified swatches and native SVG paths in the source file; the previews can't establish either."
+      }
+    }
+  },
+  "raster_illustration": {
+    "labels": {
+      "A": "black-forest-labs/flux-3-1-image",
+      "B": "google/gemini-nano-banana-3",
+      "C": "openai/gpt-image-2.6-sunburst",
+      "D": "meta/muse-image",
+      "E": "krea/krea-2-large"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "D",
+          "B",
+          "C",
+          "A",
+          "E"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "D": "Best execution of the mid-century almanac plate brief, combining crisp ink linework, flat washes, and believable print grain. The ochre is cleanly isolated to the peg bag, and the graphic reflections work well, though the horizon sits slightly higher than requested.",
+          "B": "Nails the low horizon, expansive pale sky, and understated editorial mood. The bike craft and palette restraint are strong, though it reads more as a clean contemporary ink-and-watercolor than a misregistered lithograph.",
+          "C": "Atmospheric and well-crafted with convincing reflections and vintage Dutch bike details. However, it leans into painterly gouache rather than the requested ink line drawing with flat washes.",
+          "A": "Competent naturalistic watercolor, but too conventionally rendered for the brief. It misses the mid-century print texture, makes the bike frame blue instead of black, and scatters warm brown tones across the basket and clothespins.",
+          "E": "Captures the flat lithographic layers and print misregistration well, but fails on craft: the handlebars float awkwardly behind the post, the peg bag hangs outside the basket, and the sheets and reflections feel stiff."
+        },
+        "summary": "D and B are the standout candidates and are both strong enough for editorial use. D best fulfills the tactile mid-century print aesthetic with sharp inkwork and disciplined colour, while B offers the most faithful composition and airy restraint. E attempts the print style most literally but is undermined by basic drawing errors."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "D",
+          "C",
+          "B",
+          "A",
+          "E"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "Fine spoke and wicker detail, with convincing ripples breaking up the reflections. The busy clouds and all-over granulation make it feel more like a scenic watercolor than an almanac plate. Simplify the sky and cool the golden basket so the peg bag can be the sole warm accent.",
+          "B": "The generous border and pale sky give the scene room to breathe, and the nearest sheet has a lovely unforced droop. The clean contours and smooth puddle shapes feel more like a book illustration than a lithograph. Lower the horizon and soften the pronounced cast shadow beside the front wheel.",
+          "C": "The most convincing cloth and wet sand: the nearest sheet has real weight, and the broken wheel reflections sit naturally in the shallows. The oversized post and narrow margin crowd the plate, while the soft modeling blurs the distinction between ink and wash. Give it more border and let a few dry ink edges stand out.",
+          "D": "The strongest printed plate: the slate line, flat blue-grey washes and broken ink edge feel like parts of the same process. The receding posts make the improbable laundry line feel matter-of-fact. Lower the horizon and interrupt the near-perfect bicycle reflection with a few more horizontal breaks.",
+          "E": "The broad silhouettes have graphic confidence, but the bright blue and long, stiff folds make the sheets read like banners. The peg bag looks hung outside the basket, and the fragmentary wheel reflections don't convincingly place the bike in shallow water. Keep the economy of shape, but soften the cloth and mute the blue."
+        },
+        "summary": "D is good enough to use as an editorial plate: it gives the impossible setting the straight-faced treatment Wonder needs, and its print character comes from the relationship between line and wash, not just surface grain. C is the closest rival for material realism, but reads more as a painting. None puts the horizon as low as requested; for a final print pass, that extra pale sky would make the scene quieter."
+      }
+    }
+  },
+  "editorial_photo": {
+    "labels": {
+      "A": "meta/muse-image",
+      "B": "openai/gpt-image-2.6-sunburst",
+      "C": "black-forest-labs/flux-3-1-image",
+      "D": "google/gemini-nano-banana-3"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "A",
+          "B",
+          "D",
+          "C"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "Most cinematic and atmospheric. The damp linen, weathered hands, wool cuffs, and receding coastline feel genuinely documentary, though the rope-to-peg mechanics are slightly obscured.",
+          "B": "Strongest physical plausibility\u2014the pegging gesture, water droplets on the line, and distant sheets all read cleanly. Slightly softer and less dramatic in mood than A.",
+          "D": "Believable light, palette, and fabric weave, but the grip on the peg feels slightly stiff and it lacks the distant receding line of sheets requested in the brief.",
+          "C": "Weakest execution. The right hand awkwardly pinches the rope next to an already-clipped peg, the linen edge looks oddly soiled, and the lighting feels flatter."
+        },
+        "summary": "A and B are both strong enough to use, capturing Wonder's understated editorial realism without looking synthetic. A wins on atmosphere, light, and tactile weight, while B is a close second with cleaner physical mechanics. D is serviceable but less evocative, and C falls short on both action and mood."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "A",
+          "B",
+          "D",
+          "C"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "The wind lifts the linen into a broad diagonal, and the rope carries the eye from the reddened hands out to the tiny sheets and posts. The translucent weave and ribbed cuffs feel observed rather than styled. The horizon is higher than briefed and the peg reads more brown than ochre, but neither hurts the image.",
+          "B": "The fingers gathering the hem and the droplets under the rope make the action feel real. The distant laundry is well separated from the hands, but the oversized upper hand and almost horizontal line make this read more like a careful demonstration than a moment caught in the wind.",
+          "C": "The skin and knit have convincing texture, but the bulky fold at the peg makes the fastening hard to read. The dark band of surf and pinpoint reflections make the light feel harder and the beach less expansive. Simplify the fold and let the surf fall further out of focus.",
+          "D": "The ochre peg is the clearest warm accent of the set, and the wool cuffs have believable weight. But the broad, flat hem dominates the left side, while the nearby sheet on the right interrupts the sense of distance. Let the foreground edge catch more wind and move the next sheet farther down the line."
+        },
+        "summary": "Use A. It makes the beach laundry feel like an ordinary morning chore without losing the strangeness of the setting: you read the wind in the foreground and the scale in the retreating line. B is a credible alternate, but it explains the gesture more than it draws you into the place."
+      }
+    }
+  },
+  "impossible_environment": {
+    "labels": {
+      "A": "openai/gpt-image-2.6-sunburst",
+      "B": "black-forest-labs/flux-3-1-image",
+      "C": "google/gemini-nano-banana-3",
+      "D": "krea/krea-2-large",
+      "E": "meta/muse-image"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "A",
+          "D",
+          "C",
+          "B",
+          "E"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "Strongest editorial composition. Asymmetric framing, believable 35mm coastal light, consistent wind billowing, and convincing barnacle/linen textures make the impossible scene feel matter-of-fact.",
+          "D": "Highly authentic documentary feel with great wind movement and natural palette. Slightly held back by spindly, irregular posts and an ochre sheet that is partially obscured.",
+          "C": "Excellent photographic texture, reflections, and muted light. Loses points for limp, windless sheets and a predictable dead-center corridor composition.",
+          "B": "The high horizon cramps the sky, and placing the ochre sheet dead-center across the aisle feels contrived rather than incidental.",
+          "E": "Overly symmetrical and staged, with heavy contrast, limp sheets, and a distracting second beige-toned sheet visible on the far left."
+        },
+        "summary": "Candidate A is the clear standout, balancing deadpan photographic realism with a dynamic, unforced composition that hits every detail of the brief. Candidate D is a strong runner-up with genuine 35mm character, while C, B, and E fall into predictable symmetry or lose the natural wind movement. A is ready for editorial use."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "A",
+          "C",
+          "D",
+          "B",
+          "E"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "The strongest photograph. The foreground sheet has visible weave and convincing weight, and the rope wraps, barnacled timber and broken reflections make the installation feel established. The off-centre vanishing point gives it room to breathe, and the ochre sheet is a quiet discovery. A little more separation between the outer rows would sell the full acreage.",
+          "B": "The elevated view makes the scale immediately legible, but the high horizon and rigid central aisle make it feel like a survey photograph. The ochre sheet reads as a banner across the aisle, and the whites pull in several directions. Lower the viewpoint and give the fabric a shared wind direction without repeating the same folds.",
+          "C": "The most understated after A: luminous grey light, believable wet timber and a clear passage out to sea. The ochre barely interrupts the palette. Most of the sheets hang limp, though; a consistent lateral lift would give the scene the coastal wind it lacks without sacrificing the quiet.",
+          "D": "The oblique foreground line is a welcome break from the corridor compositions, and the fabric has convincing weight and lift. The poles and sheets bunch into a dense central patch, so the scene reads as a finite installation rather than laundry stretching for miles. Keep the diagonal, but open up the receding rows.",
+          "E": "Tactile foreground linen and dark, reflective water give it atmosphere, but the near line cuts across the frame like a curtain. The central ochre sheet feels planted, and a second tan patch at far left muddies the single-accent rule. The heavy, nearly still folds also work against the steady wind."
+        },
+        "summary": "A is good enough to publish: the ordinary details of hanging laundry do more to sell the impossibility than the perspective alone. C is the quieter alternate, but it needs wind. D has a more interesting angle than B or E, though it loses the offshore scale that makes the premise sing."
+      }
+    }
+  },
+  "chapter_barrier": {
+    "labels": {
+      "A": "google/gemini-nano-banana-3",
+      "B": "meta/muse-image",
+      "C": "krea/krea-2-large",
+      "D": "openai/gpt-image-2.6-sunburst",
+      "E": "black-forest-labs/flux-3-1-image"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "E",
+          "A",
+          "B",
+          "D",
+          "C"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "E": "Best overall. Authentic tactile paper grain, restrained palette, and deadpan charm that fits Wonder's voice. All text is accurate and sits cleanly within the panel thirds for safe slicing.",
+          "A": "Very clean, cohesive 1930s lithograph feel with strong perspective and accurate, margin-set typography that avoids slice lines. Slightly more clinical and vector-smooth than E.",
+          "B": "Strong vintage poster energy and bold period lettering, safely contained in the center third. Loses points for over-distressed speckling and giving the figure two buckets instead of a wicker basket.",
+          "D": "Cinematic and well-composed, but leans too painterly and digitally smooth for a flat lithograph brief. Crucially, the title lettering crosses the one-third and two-thirds slice points.",
+          "C": "Good flat-colour poster language, but fails the functional brief: the oversized title crosses both panel cut lines, 'Wonder' is too large, and faint vertical crease lines break the seamless panorama."
+        },
+        "summary": "E and A are both strong, usable candidates that respect both the 1930s railway poster aesthetic and the strict 3-panel slicing constraints, with E winning on tactile warmth and editorial restraint. B has great graphic punch but misses a key prop detail, while D and C disqualify themselves for production by running their main titles across the panel cut lines."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "A",
+          "E",
+          "D",
+          "B",
+          "C"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "Ready to use. The broad sky, steadily receding posts and broken ochre reflection give the scene scale without overselling the conceit. The small italic masthead and all lower copy clear the cuts. The title face is a little too contemporary for a railway poster.",
+          "B": "The striped sky and angular blue reflections make this the boldest graphic treatment, but the blanket speckling looks like a distress filter. The title straddles both cuts, and the edition line is squeezed against the trim. Reset both and let the ink texture vary by colour area.",
+          "C": "The clean, flat folds and ochre accent read well, but the crowded foreground sheets leave too little tidal flat. The oversized masthead competes with a title that crosses both cuts, and faint vertical ageing bands make the panorama look pre-folded. Reduce the lettering and remove those bands.",
+          "D": "The wind has real force here: the big sheets pull rightward, and their reflections carry that movement into the sand. The serif title has convincing period weight, but it crosses both cuts and the masthead is too prominent. Reset the type before slicing.",
+          "E": "The restrained masthead and centred title clear the cuts, and the basket carrier feels convincingly mid-stride. But the long gap before the next post makes the recession feel stalled, and the mottled sand and sky read more as watercolour than lithography. Simplify the tonal patches into broader printed shapes."
+        },
+        "summary": "A is the one I\u2019d publish: it preserves the sweep of the panorama through both cuts and makes an impossible laundry line feel like an ordinary morning chore. E is the closest production alternative, but A has a clearer graphic rhythm. D has the best sense of wind and could challenge A with a smaller masthead and a title reset within the middle panel."
+      }
+    }
+  },
+  "product_visualization": {
+    "labels": {
+      "A": "google/gemini-nano-banana-3",
+      "B": "black-forest-labs/flux-3-1-image",
+      "C": "openai/gpt-image-2.6-sunburst",
+      "D": "krea/krea-2-large",
+      "E": "meta/muse-image"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "A",
+          "C",
+          "B",
+          "E",
+          "D"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "Best overall. Accurate four-sheet embroidery with believable thread texture, natural washed twill, and strong coastal light. Tiny grass tufts at the post bases are a minor unrequested addition, but the image is genuinely desirable.",
+          "C": "Very strong and faithful to the brief. Correct four-sheet layout, sharp embroidery, and realistic garment texture. Slightly tighter framing and marginally stiffer-looking post stitches than A, but fully usable.",
+          "B": "Strong product photography and realistic fabric texture, but fails the embroidery brief by rendering five sheets instead of four.",
+          "E": "Good editorial mood and natural washed fabric, but misses the two upright posts, renders the sheets more like tiny appliqu\u00e9s than direct embroidery, and loses focus across the brim.",
+          "D": "Fails on multiple counts: five sheets instead of four (with ochre in the fourth position), overly tight cropping, and includes shells and rope on the post despite being explicitly prohibited."
+        },
+        "summary": "A and C are both strong, believable product photographs that accurately execute the embroidery and mood of the brief, with A edging ahead on composition and natural stitch texture. B, E, and D all fail specific decoration or negative-prompt constraints, making them unusable despite decent photographic quality."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "A",
+          "C",
+          "B",
+          "E",
+          "D"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "The best balance of atmosphere and product clarity. The washed twill and curved brim feel believable, and all four sheets read cleanly, with ochre third. The heavy, footed posts are the one fussy detail; simplify them in the final stitch artwork.",
+          "B": "The soft crown and worn seams make this an easy cap to imagine wearing, and the coastal blue gives the grey some life. But there are five sheets, not four. Remove the extra white sheet on the right before using it as a product image.",
+          "C": "The clearest embroidery study: a fine sagging line, four distinct sheets and convincing raised thread. The tight crop and warmer, taupe cast make it feel more like a detail shot than the hero. Give the silhouette more room and cool the grey slightly.",
+          "D": "The twill is crisp, but the crop cuts off the crown on the right and the shells turn a quiet coastal setting into a styled beach vignette. There are five sheets, with ochre fourth. Pull back, clear the plank and correct the artwork.",
+          "E": "The diagonal rail and slouchy crown give this the most spontaneous composition. The two end posts are missing, though, and the sheets look like little sewn-on tabs rather than direct embroidery. Keep the angle, but reshoot with the correct decoration and sharper brim detail."
+        },
+        "summary": "A is good enough to use as the hero: the cap is desirable before you notice the little clothesline, and the decoration still reads clearly once you look. C is the strongest alternate for showing stitch detail, but A gives the whole cap more breathing room. B, E and D misrepresent the decoration and should not run as product images."
+      }
+    }
+  },
+  "reference_edit": {
+    "labels": {
+      "A": "krea/krea-2-large",
+      "B": "black-forest-labs/flux-3-1-image",
+      "C": "google/gemini-nano-banana-3",
+      "D": "openai/gpt-image-2.6-sunburst"
+    },
+    "critics": {
+      "google/gemini-4-neon": {
+        "ranking": [
+          "B",
+          "D",
+          "C",
+          "A"
+        ],
+        "none_good_enough": false,
+        "per_candidate": {
+          "A": "Fails the core brief by redrawing the artwork\u2014changing the badge proportions, simplifying the sheets, and replacing the geometric reflections with squiggles. The tight crop also feels like a flat e-commerce mockup.",
+          "B": "Best overall. Preserves the artwork and typography accurately with convincing matte ink integration. The framing, soft coastal light, and natural wind movement give it genuine editorial warmth.",
+          "C": "Preserves the artwork accurately, but the tee hangs stiffly with little movement and the print looks slightly pasted-on. The flat lighting and rigid background sheets make it feel sterile.",
+          "D": "Very strong runner-up. Exact artwork preservation, realistic screen-print texture, and the most convincing heavyweight boxy tee silhouette. Slightly tighter and more static than B, but easily usable."
+        },
+        "summary": "B and D are both strong, usable editorial images that preserve the reference artwork faithfully and integrate it naturally into the cotton. B takes the top spot for its livelier framing and natural coastal breeze, while D offers the cleanest garment silhouette. C is accurate but too stiff, and A is disqualified for redrawing the illustration."
+      },
+      "openai/gpt-6.2-sol": {
+        "ranking": [
+          "D",
+          "B",
+          "C",
+          "A"
+        ],
+        "none_good_enough": true,
+        "per_candidate": {
+          "A": "The warm cotton and cool coastal light work, but the oversized print and tight framing feel like a catalogue close-up. The badge is substantially redrawn: squarer corners, straighter sheets, ochre pegs, squiggled reflections and larger, tighter lettering.",
+          "B": "The strongest editorial composition: the receding sheets, open sky and lifted hem give the scene a sense of place and wind. The badge is recognisably close to the source, but its blue is darker and more mottled, and the coarse texture makes the jersey look lighter than the brief calls for.",
+          "C": "A quiet, wearable tee with good breathing room around the print. The jersey hangs a little limp, and the badge visibly skews: the water bands slope down to the right and the lettering follows them. The source should sit square on the chest.",
+          "D": "The most convincing heavyweight tee: substantial ribbing, dropped shoulders and a small hem lift without disturbing the chest. The print reads as matte ink and comes closest to the source, but the first post sits farther in from the badge\u2019s left edge and the sheets and lower reflection shapes do not match exactly. The tee also fills more of the frame than requested."
+        },
+        "summary": "D has the best garment and print treatment; B is the better editorial photograph, with more room for the tidal flat to register. None passes the exact-artwork test. Use D as the garment and lighting reference, give it more of B\u2019s breathing room, and composite the supplied badge and lettering directly rather than regenerating them."
+      }
+    }
+  }
+}

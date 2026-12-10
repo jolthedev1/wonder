@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+secrets/
+__pycache__/
+.venv/
+editions/*/cache/
+ledger.jsonl.bak
+*.pyc
+.DS_Store
