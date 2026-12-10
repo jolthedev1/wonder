@@ -105,9 +105,9 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
     out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
     if mock():
         from PIL import Image as _I
-        _I.new("RGB", (512, 512), (120, 120, 120)).save(out.with_suffix(".png"))
+        _I.new("RGB", (512, 512), (120, 120, 120)).save(str(out) + ".png")
         log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, mock=True)
-        return {"path": str(out.with_suffix(".png")), "cost": 0.0, "media_type": "image/png"}
+        return {"path": str(out) + ".png", "cost": 0.0, "media_type": "image/png"}
     reserve(est_cost)
     body = {"model": model, "prompt": prompt, "response_format": "b64_json", **params}
     if refs:
@@ -115,7 +115,7 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
     r = _post("/images", body, timeout=600)
     item = r["data"][0]
     mt = item.get("media_type", "image/png")
-    path = out.with_suffix({"image/svg+xml": ".svg", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(mt, ".png"))
+    path = Path(str(out) + {"image/svg+xml": ".svg", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(mt, ".png"))  # not with_suffix: model ids contain dots
     path.write_bytes(base64.b64decode(item["b64_json"]))
     cost = float(r.get("usage", {}).get("cost", est_cost))
     log(kind="image", model=model, discipline=discipline, edition=edition, cost=cost, params=params, file=str(path.relative_to(ROOT)) if ROOT in path.parents else str(path))
