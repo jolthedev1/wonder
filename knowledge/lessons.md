@@ -26,3 +26,7 @@
 - Cause 2: my per-call cost estimates ran low (Gemini ~$0.07 vs 0.045 est; Opus ~$0.08 vs 0.05), and calls in flight finished after the guard let them start, so the cap was exceeded by ~11%. Guard now reserves 1.5x the estimate. A hard guarantee would need a per-call max_tokens-based worst-case cost.
 - Fable 5.2 was replaced by Opus 5.5 to fit the cap.
 - Interpretation caution: the grid is incomplete and unbalanced, so by-model comparisons are provisional; association is untested; Gemini, Kimi, Opus have missing cells.
+
+## First-principles review (2026-12-11)
+- Critique (independent subagent): the critic layer is unvalidated and the owner label set is tiny; owner must see an audit sample of culled work to prevent invisible taste erosion; text tournaments do not predict image/commercial success; escalate 3-4 concepts image-conditioned and re-select; freeze commerce/publish code; defer video/sound.
+- Met Open Access API returned HTTP errors from this machine (also 429 earlier); Cleveland CC0 API works.

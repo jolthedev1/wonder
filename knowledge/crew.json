@@ -266,5 +266,24 @@
    "ideas"
   ],
   "job": "originate edition premises under a named method (unrestricted, lens, research, blend, association); benchmarked across models, never filtered by a critic before the owner marks them"
+ },
+ "pairwise_judge": {
+  "stage": "selection",
+  "status": "built",
+  "model": "google/gemini-4-hydrogen",
+  "effort": "low",
+  "est": 0.02,
+  "max_tokens": 1500,
+  "refs": [
+   2,
+   2
+  ],
+  "inputs": [
+   "two candidates (text or image)"
+  ],
+  "outputs": [
+   "verdict"
+  ],
+  "job": "blind pairwise comparison, called in both orders by wonder/judgment.py; model chosen by studio.pick_judge to differ from the producer's family"
  }
 }

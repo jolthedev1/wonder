@@ -9,6 +9,8 @@ from wonder.tools import barrier, grid, artwork
 @pytest.fixture(autouse=True)
 def isolate(tmp_path, monkeypatch):
     monkeypatch.setattr(llm, "LEDGER", tmp_path / "ledger.jsonl")
+    monkeypatch.setattr(llm, "RES", tmp_path / "state" / "reservations.json")
+    monkeypatch.setattr(llm, "ROOT", tmp_path)
     for k in ("WONDER_SPEND_CAP_USD", "WONDER_STAGE", "WONDER_MOCK"):
         monkeypatch.delenv(k, raising=False)
 
@@ -26,7 +28,7 @@ def test_cap_enforced_against_ledger_and_inflight(tmp_path, monkeypatch):
     _auth(tmp_path, monkeypatch, {"s1": 1.0})
     monkeypatch.setenv("WONDER_STAGE", "s1")
     llm.log(cost=0.9, kind="x", model="m", discipline="t")
-    t = llm.reserve(0.05)                      # in-flight counts against the cap
+    t = llm.reserve(0.05)                      # reserved worst-case counts against the cap
     with pytest.raises(llm.BudgetExceeded):
         llm.reserve(0.06)
     llm.release(t)
@@ -347,3 +349,86 @@ def test_finish_steps_are_valid_and_shape_preserving(tmp_path):
         finish.finish(a, [("os_system", {})]); assert False
     except ValueError:
         pass
+
+
+def test_worst_case_reservation_blocks_before_the_call(tmp_path, monkeypatch):
+    from wonder import prices
+    _auth(tmp_path, monkeypatch, {"s1": 0.10}); monkeypatch.setenv("WONDER_STAGE", "s1")
+    monkeypatch.setattr(prices, "table", lambda: {"m/x": {"in": 10.0, "out": 100.0, "img_in": None}})
+    # 4000 output tokens * $100/M *1.25 = $0.50 worst case > $0.10 cap: refused without any network call
+    with pytest.raises(llm.BudgetExceeded):
+        llm.chat("m/x", "s", "u", discipline="t", max_tokens=4000)
+    with pytest.raises(llm.BudgetExceeded):          # unknown model price: refuse, never guess
+        llm.chat("m/unknown", "s", "u", discipline="t")
+    assert prices.chat_worst_case("m/x", 250, 2, 1000) == pytest.approx((100 + 8000) * 10 / 1e6 + 1000 * 100 * 1.25 / 1e6)
+
+
+def test_truncated_reply_is_preserved_and_salvageable(tmp_path, monkeypatch):
+    from wonder import prices, agents
+    _auth(tmp_path, monkeypatch, {"s1": 1.0}); monkeypatch.setenv("WONDER_STAGE", "s1")
+    monkeypatch.setattr(prices, "table", lambda: {"m/x": {"in": 1.0, "out": 1.0, "img_in": None}})
+    partial = '{"ideas":[{"premise":"a","image":"b"},{"premise":"c","image":"d"},{"premise":"cut off'
+    monkeypatch.setattr(llm, "_post", lambda *a, **k: {"choices": [{"message": {"content": partial}, "finish_reason": "length"}], "usage": {"cost": 0.02}})
+    with pytest.raises(llm.Truncated) as e:
+        llm.chat("m/x", "s", "u", discipline="d", max_tokens=100)
+    assert e.value.text == partial and list((tmp_path / "state" / "raw").glob("*.txt"))
+    assert [i["premise"] for i in agents.salvage_json_list(e.value.text, "ideas")] == ["a", "c"]
+    assert llm.spent("s1") == pytest.approx(0.02) and not llm._res_read()   # money logged, reservation released
+
+
+def test_reservations_are_shared_across_calls(tmp_path, monkeypatch):
+    _auth(tmp_path, monkeypatch, {"s1": 0.10}); monkeypatch.setenv("WONDER_STAGE", "s1")
+    a = llm.reserve(0.06); b = None
+    with pytest.raises(llm.BudgetExceeded):
+        b = llm.reserve(0.05)
+    llm.release(a); llm.reserve(0.05)
+
+
+def test_judgment_instruments():
+    from wonder import judgment as J
+    quality = {"a": 5, "b": 4, "c": 3, "d": 2, "e": 1}
+    good = lambda x, y: "a" if quality[x] > quality[y] else "b"
+    assert J.compare(good, "a", "e") == ("a", True)
+    biased = lambda x, y: "a"                      # always picks first position: position bias must produce no winner
+    assert J.compare(biased, "a", "e") == (None, False)
+    r = J.swiss(list(quality), good, rounds=3); assert r["ranking"][0]["item"] == "a" and r["order_consistency"] == 1.0
+    assert J.swiss(list(quality), biased, rounds=3)["order_consistency"] < 0.5
+    assert J.vs_anchors(["a", "e"], ["c"], good) == {"a": {"beats": 1, "loses_to": 0, "of": 1}, "e": {"beats": 0, "loses_to": 1, "of": 1}}
+    top = J.diverse_top([{"item": x} for x in "abcde"], 3, lambda x: "p" if x in "abc" else "q"); assert [t["item"] for t in top] == ["a", "d"]
+    assert J.should_reinvent([{"wins": 0, "losses": 2, "ties": 1}]) and not J.should_reinvent([{"wins": 3, "losses": 0, "ties": 0}])
+    labels = [{"id": "a", "label": 1}, {"id": "b", "label": 1}, {"id": "d", "label": 0}, {"id": "e", "label": 0}]
+    g = J.golden_agreement(good, labels); assert g["agreement"] == 1.0 and g["undecided"] == 0
+    assert J.golden_agreement(biased, labels)["agreement"] is None
+    assert J.planted_defects(good, ["a", "b"], ["e", "d"]) == {"caught": 2, "of": 2}
+
+
+def test_performance_ledgers_and_honest_calibration(tmp_path, monkeypatch):
+    from wonder import performance as P
+    monkeypatch.setattr(P, "PRED", tmp_path / "p.jsonl"); monkeypatch.setattr(P, "OBS", tmp_path / "o.jsonl")
+    for i, t in enumerate("AAABBBCCC"):
+        P.predict(f"x{i}", t, ["r"], ["critic-v1"]); P.observe(f"x{i}", {"saves": 30 - 3 * i, "reach": 100}, "manual")
+    c = P.calibration(); assert c["n"] == 9 and "insufficient" in c["verdict"] and c["spearman"] > 0.9
+    for i in range(9, 14): P.predict(f"x{i}", "B", ["r"]); P.observe(f"x{i}", {"saves": 5, "reach": 100}, "manual")
+    assert "signal" in P.calibration()["verdict"] or "no evidence" in P.calibration()["verdict"]
+    try: P.predict("z", "S", []); assert False
+    except ValueError: pass
+
+
+def test_studio_picks_cross_family_judge_and_abstains_on_truncation(monkeypatch):
+    from wonder import studio, agents
+    assert studio.family(studio.pick_judge(["google/gemini-4-neon", "openai/gpt-6.2-sol"])) not in ("google", "openai")
+    with pytest.raises(ValueError):
+        studio.pick_judge(["google/a", "openai/b", "anthropic/c", "moonshotai/d", "x-ai/e"])
+    monkeypatch.setattr(agents, "ask", lambda *a, **k: '{"reason": "r", "verdict": "a"}')
+    assert studio.make_judge("m/x")({"text": "t1"}, {"text": "t2"}) == "a"
+    def boom(*a, **k): raise llm.Truncated("cut", "")
+    monkeypatch.setattr(agents, "ask", boom)
+    assert studio.make_judge("m/x")({"text": "t1"}, {"text": "t2"}) == "neither"
+
+
+def test_planner_flags_when_worst_case_exceeds_cap(monkeypatch):
+    from wonder import planner, prices
+    monkeypatch.setattr(prices, "table", lambda: {"m/x": {"in": 2.0, "out": 10.0, "img_in": None}})
+    p = planner.plan([{"label": "t", "model": "m/x", "calls": 10, "chars_in": 25000, "max_tokens": 6000, "typical_out": 1200}, {"label": "i", "image_model": "meta/muse-image", "calls": 4}], cap=0.80)
+    assert p["worst_total"] > p["typical_total"] > 0 and p["rows"][0]["worst_each"] > 0.07
+    assert not p["fits_worst_case"] and p["fits_typical"]

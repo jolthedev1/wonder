@@ -44,9 +44,13 @@ def run_cell(model, arm, n=6, seed=0, edition="ideation-bench", est=0.03, vision
     rng = random.Random(f"{model}|{arm}|{seed}")
     task, meta = assignment(arm, n, rng)
     refs = taste.visual_refs("ideator", None, 3, 2) if vision else []
-    text = agents.ask("ideator", task, model, discipline=f"ideation:{arm}", est_cost=est, edition=edition, json_mode=True, max_tokens=3000,
-                      refs=vision, k_pos=3, k_neg=2)
-    ideas = agents.parse_json(text)["ideas"]
+    try:
+        text = agents.ask("ideator", task, model, discipline=f"ideation:{arm}", est_cost=est, edition=edition, json_mode=True, max_tokens=6000,
+                          refs=vision, k_pos=3, k_neg=2)
+        ideas = agents.parse_json(text)["ideas"]
+    except llm.Truncated as t:  # the money was spent: keep whatever complete ideas the partial reply holds
+        text = t.text; ideas = agents.salvage_json_list(text, "ideas")
+        if not ideas: raise
     return {"model": model, "arm": arm, "meta": meta, "task": task, "context": {"visual_refs": vision, "ref_captions": [c for _, c in refs], "text_context_chars": len(taste.context("ideator"))},
             "raw_reply": text, "ideas": [i for i in ideas if isinstance(i, dict) and i.get("premise")][:n], "ts": time.time()}
 

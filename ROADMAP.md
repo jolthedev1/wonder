@@ -5,6 +5,11 @@
 **Immediate objective:** one extraordinary, complete, original edition. **Ultimate:** an autonomous editorial + apparel business the owner operates by reviewing packs, approving products and linking them. Four pillars share one edition manifest: (1) creative production, (2) Wonder HQ, (3) publication engine, (4) Shopify commerce.
 
 
+
+# FIRST-PRINCIPLES ENGINE (2026-12-11): see `knowledge/architecture.md` (v2)
+Selection engine with a taste model: generate wide and cheap, select by validated cross-family judgment (pairwise, both orders, golden anchors), develop narrow, produce only winners, learn from outcomes. Built (no spend): hard worst-case spend guard + preflight + planner, `judgment.py`, `studio.py`, `performance.py`, `refindex.py` (57 Cleveland CC0 metadata entries; Met API refused from here). Critique and research in `knowledge/research/` (architecture-critique, creative-ai-and-judgment, performance-and-fashion-intelligence). Platform code (commerce/publish/storefront) frozen until an edition is approved. All stages are closed at their spent amounts; the next paid stage needs a new authorisation sized by `wonder/planner.py`.
+**Next experiments (cheap, pre-stated pass/fail):** E1 critic vs owner labels on existing artifacts (>=70% agreement, critics agreeing with the owner more than with each other); E5 blind reader vs Stage 2 images the owner could not read; E3 text-tournament rank vs owner image rank; E4 cheap vs final-tier renders with sketch-conditioned escalation. Owner permissions pending: install torch + ~2 GB for embedding spike; download ~300 CC0 thumbnails (~20-50 MB) for the reference library; set a spend limit on the OpenRouter key.
+
 # CAPABILITY ROADMAP (owner direction 2026-12-10: specialise first, integrate later)
 **Philosophy.** Simple architecture, extraordinary creative intelligence. Each discipline is a role prompt + knowledge + references + model choice + tools + a specialist critic + owner calibration + cost tracking. Prove each capability alone with a focused, cheap benchmark; the owner gives focused feedback; only then integrate into a full edition. Fixture-based tests are labelled as fixtures, never as autonomous origination. No paid run without an owner-authorised stage and cap. Detail and costs: `share/` report and `knowledge/research/*`.
 

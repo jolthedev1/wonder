@@ -31,3 +31,22 @@ def parse_json(text):
             except ValueError:
                 continue
     raise ValueError("no JSON found in reply")
+
+
+def salvage_json_list(text, key):
+    """From a truncated reply, recover the complete objects of the list under `key` (e.g. 'ideas'). Returns [] if none; never raises."""
+    i = text.find(f'"{key}"')
+    j = text.find("[", i) if i >= 0 else -1
+    if j < 0:
+        return []
+    out, dec, k = [], json.JSONDecoder(), j + 1
+    while k < len(text):
+        while k < len(text) and text[k] in " \n\r\t,":
+            k += 1
+        if k >= len(text) or text[k] != "{":
+            break
+        try:
+            obj, k = dec.raw_decode(text, k); out.append(obj)
+        except ValueError:
+            break
+    return out

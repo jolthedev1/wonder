@@ -36,7 +36,6 @@ def mock() -> bool:
 
 
 _LOCK = threading.Lock()
-_INFLIGHT = {}  # id -> reserved estimate for calls started but not yet logged (so threads cannot jointly overshoot)
 AUTH = ROOT / "authorized.json"
 
 
@@ -73,9 +72,30 @@ def authorized_caps():
         return {}
 
 
-def reserve(est_cost: float):
-    """Refuse the call unless its stage is authorised and stage cap + global ceiling hold, counting in-flight calls. Returns a ticket."""
-    est = max(float(est_cost), 0.0) * 1.5  # estimates run low (ideation overshot its cap by 11%): reserve with a margin
+class Truncated(RuntimeError):
+    """Reply hit max_tokens. The partial text is preserved on .text and in state/raw/ (never silently discarded; the money was spent)."""
+    def __init__(self, msg, text=""):
+        super().__init__(msg); self.text = text
+
+
+RES = ROOT / "state" / "reservations.json"
+
+
+def _res_read():
+    try:
+        d = json.loads(RES.read_text())
+    except (OSError, ValueError):
+        return {}
+    now = time.time()
+    return {k: v for k, v in d.items() if now - v["ts"] < 1800}  # a crashed process's reservation expires after 30 min
+
+
+def reserve(worst_case: float, label=""):
+    """Refuse the call unless its stage is authorised and spent + ALL reserved worst-cases (every thread AND every process, via a file lock)
+    + this call's worst-case stay under the stage cap and the global ceiling. Returns a ticket. worst_case is a true upper bound
+    (prices.chat_worst_case / image_worst_case), not an estimate. Unknown limit: reasoning tokens might bill beyond max_tokens on some providers."""
+    import fcntl
+    w = max(float(worst_case), 0.0)
     stage = os.environ.get("WONDER_STAGE", "none")
     caps = authorized_caps()
     cap = caps.get(stage, 0.0)
@@ -88,20 +108,26 @@ def reserve(est_cost: float):
             cap = 0.0
     if not (math.isfinite(cap) and cap > 0):
         raise BudgetExceeded(f"Stage '{stage}' is not authorised (authorized.json).")
-    with _LOCK:
-        pend = sum(_INFLIGHT.values())
-        if spent(stage) + pend + est > cap:
-            raise BudgetExceeded(f"Stage {stage}: spent ${spent(stage):.3f} + in-flight ${pend:.3f} + est ${est:.3f} exceeds cap ${cap:.2f}.")
-        if spent() + pend + est > sum(caps.values()):
+    RES.parent.mkdir(exist_ok=True)
+    with _LOCK, open(str(RES) + ".lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        res = _res_read()
+        pend = sum(v["usd"] for v in res.values()); pend_stage = sum(v["usd"] for v in res.values() if v["stage"] == stage)
+        if spent(stage) + pend_stage + w > cap:
+            raise BudgetExceeded(f"Stage {stage}: spent ${spent(stage):.3f} + reserved ${pend_stage:.3f} + this call's worst case ${w:.3f} exceeds cap ${cap:.2f}.")
+        if spent() + pend + w > sum(caps.values()):
             raise BudgetExceeded("Global authorised ceiling would be exceeded.")
-        t = object()
-        _INFLIGHT[id(t)] = est
+        t = f"{os.getpid()}-{time.time_ns()}"
+        res[t] = {"usd": w, "stage": stage, "ts": time.time(), "label": label}
+        RES.write_text(json.dumps(res))
         return t
 
 
 def release(ticket):
-    with _LOCK:
-        _INFLIGHT.pop(id(ticket), None)
+    import fcntl
+    with _LOCK, open(str(RES) + ".lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        res = _res_read(); res.pop(ticket, None); RES.write_text(json.dumps(res))
 
 
 def _post(path, body, timeout=300):
@@ -126,9 +152,13 @@ def chat(model, system, user, images=(), *, discipline, est_cost=0.05, edition=N
     if mock():
         log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, mock=True)
         return json.dumps({"mock": True, "note": f"mock reply from {model}"}) if json_mode else f"[mock {model} reply]"
-    ticket = reserve(est_cost)
+    from . import prices
+    w = prices.chat_worst_case(model, len(system) + len(user), len(images), max_tokens)
+    if w is None:
+        raise BudgetExceeded(f"No price known for {model}: run `python -m wonder.prices` (refusing to guess).")
+    ticket = reserve(w, f"{discipline}:{model}")
     try:
-        return _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort)
+        return _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort, w)
     except Exception:
         log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True)
         raise
@@ -136,20 +166,29 @@ def chat(model, system, user, images=(), *, discipline, est_cost=0.05, edition=N
         release(ticket)
 
 
-def _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort):
+def _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort, worst=None):
     content = [{"type": "text", "text": user}] + [_img_part(i) for i in images]
     body = {"model": model, "max_tokens": max_tokens, "usage": {"include": True}, "reasoning": {"effort": effort},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}]}
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     r = _post("/chat/completions", body)
-    cost = float(r.get("usage", {}).get("cost") or est_cost)
-    log(kind="chat", model=model, discipline=discipline, edition=edition, cost=cost, tokens=r.get("usage", {}))
+    cost = float(r.get("usage", {}).get("cost") or (worst if worst is not None else est_cost))
     ch = r["choices"][0]
     text = ch["message"].get("content") or ""
-    if ch.get("finish_reason") == "length" or not text.strip():  # truncated output is never trusted
-        raise RuntimeError(f"unusable reply from {model} (finish_reason={ch.get('finish_reason')}, cost ${cost:.3f}); raise max_tokens or lower effort")
+    raw = _save_raw(model, discipline, text, ch.get("finish_reason"))
+    log(kind="chat", model=model, discipline=discipline, edition=edition, cost=cost, tokens=r.get("usage", {}), finish=ch.get("finish_reason"), raw=raw,
+        overrun=bool(worst is not None and cost > worst))
+    if ch.get("finish_reason") == "length" or not text.strip():  # truncated output is never trusted as complete, but is preserved
+        raise Truncated(f"unusable reply from {model} (finish_reason={ch.get('finish_reason')}, cost ${cost:.3f}); partial reply saved at {raw}", text)
     return text
+
+
+def _save_raw(model, discipline, text, finish):
+    d = ROOT / "state" / "raw"; d.mkdir(parents=True, exist_ok=True)
+    f = d / f"{time.strftime('%Y%m%d-%H%M%S')}-{time.time_ns() % 10**6}-{model.replace('/', '_')}-{discipline.replace(':', '_')}.txt"
+    f.write_text(f"finish_reason={finish}\n---\n{text}")
+    return str(f.relative_to(ROOT))
 
 
 def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **params):
@@ -161,9 +200,13 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
         _I.new("RGB", (512, 512), (120, 120, 120)).save(str(out) + ".png")
         log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, mock=True)
         return {"path": str(out) + ".png", "cost": 0.0, "media_type": "image/png"}
-    ticket = reserve(est_cost)
+    from . import prices
+    w = prices.image_worst_case(model)
+    if w is None:
+        raise BudgetExceeded(f"No worst-case price known for image model {model}: add it to wonder/prices.py IMAGE_CEILING (refusing to guess).")
+    ticket = reserve(w, f"{discipline}:{model}")
     try:
-        return _image(model, prompt, out, discipline, est_cost, refs, edition, params)
+        return _image(model, prompt, out, discipline, w, refs, edition, params)
     except Exception:
         log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True)
         raise
@@ -183,3 +226,26 @@ def _image(model, prompt, out, discipline, est_cost, refs, edition, params):
     cost = float(r.get("usage", {}).get("cost") or est_cost)
     log(kind="image", model=model, discipline=discipline, edition=edition, cost=cost, params=params, file=str(path.relative_to(ROOT)) if ROOT in path.parents else str(path))
     return {"path": str(path), "cost": cost, "media_type": mt}
+
+
+def preflight():
+    """Effective spend configuration, printed by every stage runner so a stale env cap or missing price table is never a surprise."""
+    from . import prices
+    caps = authorized_caps(); env = os.environ.get("WONDER_SPEND_CAP_USD"); warn = []
+    if env:
+        warn.append(f"WONDER_SPEND_CAP_USD={env} (in .env or shell) lowers EVERY stage cap to at most that value")
+    if not prices.table():
+        warn.append("knowledge/prices.json missing: text calls will be refused (python -m wonder.prices)")
+    if not os.environ.get("OPENROUTER_API_KEY"):
+        warn.append("OPENROUTER_API_KEY not set (value never printed)")
+    stage = os.environ.get("WONDER_STAGE", "none")
+    eff = caps.get(stage, 0.0)
+    if env:
+        try: eff = min(eff, float(env))
+        except ValueError: eff = 0.0
+    return {"stage": stage, "authorized_caps": caps, "effective_cap_for_stage": eff, "spent_stage": spent(stage), "spent_total": spent(), "warnings": warn,
+            "limitation": "Hard per-call worst-case reservation (tokens in x price + max_tokens x price x1.25). Not covered: a provider billing reasoning tokens beyond max_tokens, or price changes since the last refresh. A true hard stop is a spend limit set on the OpenRouter key itself (owner action)."}
+
+
+if __name__ == "__main__":
+    print(json.dumps(preflight(), indent=1))
