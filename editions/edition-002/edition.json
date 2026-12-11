@@ -3,7 +3,7 @@
  "kind": "proposals",
  "id": "edition-002",
  "title": "Edition proposals",
- "status": "awaiting owner choice",
+ "status": "RETIRED: Retired by the owner (2026-12-11): explore genuinely new creative territories instead of these three proposals.",
  "proposals": [
   {
    "id": "P003",
@@ -234,5 +234,10 @@
    "art_direction": 0.36
   },
   "estimated_share_note": "mock/estimated costs flagged per row in the ledger"
+ },
+ "retired": {
+  "at": "2026-12-11",
+  "by": "owner",
+  "why": "Retired by the owner (2026-12-11): explore genuinely new creative territories instead of these three proposals."
  }
 }

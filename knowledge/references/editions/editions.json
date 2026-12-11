@@ -1,0 +1,32 @@
+[
+ {
+  "id": "ref-001",
+  "title": "The Antarctic Open",
+  "tiles": [
+   "knowledge/references/editions/ref-001_1.jpg",
+   "knowledge/references/editions/ref-001_2.jpg",
+   "knowledge/references/editions/ref-001_3.jpg"
+  ],
+  "source": "owner-approved reference grid brief_p7_10 (cropped by code; reference neighbours for profile previews, never generation inputs unless the art director asks)"
+ },
+ {
+  "id": "ref-002",
+  "title": "Another Saturday",
+  "tiles": [
+   "knowledge/references/editions/ref-002_1.jpg",
+   "knowledge/references/editions/ref-002_2.jpg",
+   "knowledge/references/editions/ref-002_3.jpg"
+  ],
+  "source": "owner-approved reference grid brief_p7_10 (cropped by code; reference neighbours for profile previews, never generation inputs unless the art director asks)"
+ },
+ {
+  "id": "ref-003",
+  "title": "Winter Break",
+  "tiles": [
+   "knowledge/references/editions/ref-003_1.jpg",
+   "knowledge/references/editions/ref-003_2.jpg",
+   "knowledge/references/editions/ref-003_3.jpg"
+  ],
+  "source": "owner-approved reference grid brief_p7_10 (cropped by code; reference neighbours for profile previews, never generation inputs unless the art director asks)"
+ }
+]

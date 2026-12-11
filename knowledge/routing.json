@@ -10,8 +10,9 @@
    "google/gemini-nano-banana-3"
   ],
   "edit": [
-   "google/gemini-nano-banana-3",
-   "krea/k3-edit"
+   "microsoft/mai-image-2.7",
+   "openai/gpt-image-2.6-sunburst",
+   "google/gemini-nano-banana-3"
   ],
   "restyle": [
    "black-forest-labs/flux-3-1-image",
@@ -31,6 +32,7 @@
  "media": {
   "analogue colour photograph": {
    "draft": [
+    "bytedance-seed/seedream-5-5",
     "black-forest-labs/flux-3-1-image",
     "meta/muse-image"
    ],
@@ -41,6 +43,7 @@
   },
   "black-and-white photograph": {
    "draft": [
+    "bytedance-seed/seedream-5-5",
     "black-forest-labs/flux-3-1-image"
    ],
    "final": [
@@ -68,6 +71,7 @@
   },
   "documentary reportage photograph": {
    "draft": [
+    "bytedance-seed/seedream-5-5",
     "black-forest-labs/flux-3-1-image"
    ],
    "final": [
@@ -195,12 +199,44 @@
   },
   "cinematic still": {
    "draft": [
+    "bytedance-seed/seedream-5-5",
     "black-forest-labs/flux-3-1-image"
    ],
    "final": [
     "google/gemini-nano-banana-3",
     "black-forest-labs/flux-3-1-image"
    ]
+  },
+  "painting": {
+   "draft": [
+    "bytedance-seed/seedream-5-5",
+    "black-forest-labs/flux-3-1-image"
+   ],
+   "final": [
+    "microsoft/mai-image-2.7",
+    "openai/gpt-image-2.6-sunburst"
+   ]
+  },
+  "model diorama clay puppet sculpture": {
+   "draft": [
+    "google/gemini-nano-banana-3",
+    "bytedance-seed/seedream-5-5"
+   ],
+   "final": [
+    "google/gemini-nano-banana-3",
+    "openai/gpt-image-2.6-sunburst"
+   ]
+  },
+  "embroidery tapestry textile quilt": {
+   "draft": [
+    "google/gemini-nano-banana-3",
+    "bytedance-seed/seedream-5-5"
+   ],
+   "final": [
+    "google/gemini-nano-banana-3",
+    "openai/gpt-image-2.6-sunburst"
+   ]
   }
- }
+ },
+ "_research": "2026-12-11: research/model-selection-2026.md (leaderboards reward polish, not medium authenticity; Seedream added as a different-looking draft model; painting/3-D/textile routes added; all rows LOW confidence until blind pairwise tests on Wonder briefs). Medium matching is fuzzy (router._match)."
 }

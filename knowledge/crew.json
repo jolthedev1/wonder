@@ -535,7 +535,7 @@
  },
  "season_editor": {
   "stage": 9,
-  "status": "built",
+  "status": "retired",
   "model": "openai/gpt-6.2-sol",
   "effort": "low",
   "est": 0.25,
@@ -554,7 +554,7 @@
  },
  "mosaic_critic": {
   "stage": 9,
-  "status": "built",
+  "status": "retired",
   "model": "anthropic/claude-fable-5.2",
   "effort": "low",
   "est": 0.2,
@@ -570,5 +570,42 @@
    "verdict"
   ],
   "job": "cross-family critic of the whole mosaic and each edition; may reject all"
+ },
+ "curator": {
+  "stage": 9,
+  "status": "built",
+  "model": "anthropic/claude-fable-5.2",
+  "effort": "low",
+  "est": 0.3,
+  "max_tokens": 12000,
+  "refs": [
+   3,
+   2
+  ],
+  "inputs": [
+   "profile renders",
+   "pieces with purpose and blind notes"
+  ],
+  "outputs": [],
+  "job": "editorial curator with authority: commissions, replaces, omits, re-presents pieces, redirects art direction, rejects editions; arranges the profile"
+ },
+ "profile_critic": {
+  "stage": 9,
+  "status": "built",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.2,
+  "max_tokens": 6000,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "profile arrangements"
+  ],
+  "outputs": [
+   "verdict"
+  ],
+  "job": "independent judge of whole-profile arrangements; picks the stronger or neither; may reject all"
  }
 }

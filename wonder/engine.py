@@ -9,7 +9,7 @@ from pathlib import Path
 from . import taste, build, critique, crew, disciplines, ecd, ledger, llm, origination, router, studio, variety, worlds
 from .build import Budget, BudgetExhausted
 from .store import Store
-from .tools import barrier, brand, film, grid, sheet, sound
+from .tools import barrier, brand, film, grid, present, sheet, sound
 
 ROOT = Path(__file__).resolve().parent.parent
 EDITIONS = ROOT / "editions"
@@ -19,7 +19,7 @@ FONT = ROOT / "brand" / "fonts" / "playfairdisplay_PlayfairDisplay-Italic[wght].
 class Engine:
     def __init__(self, edition_id, cap_usd=12.0, seed=7, root=EDITIONS, crit=None, log=print, ledger_path=ledger.F, require_catalogue=None):
         self.id, self.dir = edition_id, Path(root) / edition_id; self.dir.mkdir(parents=True, exist_ok=True)
-        self.store = Store(self.dir); self.budget = Budget(edition_id, cap_usd); self.seed = seed; self.crit = crit or critique; self.log = log; self.ledger_path = ledger_path; self.require_catalogue = (not llm.mock()) if require_catalogue is None else require_catalogue
+        self.store = Store(self.dir); self.budget = Budget(edition_id, cap_usd); self.seed = seed; self.explore = 4; self.crit = crit or critique; self.log = log; self.ledger_path = ledger_path; self.require_catalogue = (not llm.mock()) if require_catalogue is None else require_catalogue
         self.sf = self.dir / "engine_state.json"
         self.st = json.loads(self.sf.read_text()) if self.sf.exists() else {"done": [], "started": time.time(), "mock": llm.mock()}     # corrupt state raises: never silently start over
         if self.st.get("mock", False) != llm.mock(): raise RuntimeError(f"edition {edition_id} was started in {'mock' if self.st.get('mock') else 'real'} mode; refusing to resume across modes (use a new edition id)")
@@ -58,13 +58,14 @@ class Engine:
         fresh0 = "gate0" not in self.st["done"]; g0 = self.step("gate0", lambda: ecd.gate0(premises, self.id, judge=judge))
         if fresh0: self.decide("edition", "gate0", g0.get("why", ""), decision=g0["decision"], selected=g0.get("selected"))
         if g0["decision"] != "go": return self._stop(f"gate 0: {g0['decision']}: {g0.get('why', '')}")
-        sel = [p for p in premises if p["id"] in g0["selected"]][:3]
+        sel = [p for p in premises if p["id"] in g0["selected"]][:self.explore]
         ws = self.step("worlds", lambda: [self._world(p) for p in sel])
         ws = [w for w in ws if w.get("gate1", {}).get("decision") == "go"]
         if not ws: return self._stop("gate 1: no world strong enough")
-        props = self.step("identities", lambda: [self._identities(w) for w in ws])
-        props = [p for p in props if p["gate2"].get("decision") == "go"]
-        if not props: return self._stop("gate 2: no art-direction interpretation strong enough")
+        prev = self.step("previews", lambda: [self._preview(w) for w in ws])
+        props = self.step("identities", lambda: self._season(prev) or [{"rejected": True}])
+        props = [p for p in props if not p.get("rejected")]
+        if not props: return self._stop("profile gate: the curator and the profile critic found nothing that meets the standard")
         self.step("proposals_ready", lambda: self._proposals_manifest(props, premises, g0))
         return {"state": "awaiting_owner_choice", "proposals": [p["world"]["id"] for p in props], "spent": self.budget.spent()}
 
@@ -82,38 +83,98 @@ class Engine:
             except BudgetExhausted: pass
         return w
 
-    def _carded(self, aid):
-        """Mood frames are judged as Wonder cards (house frame applied by code) so the ECD sees publication pages, not bare generations."""
-        try:
-            out = self.store.root / aid / "_card.jpg"; return Path(brand.house_card(self.store.path(aid), out, ""))
-        except Exception: return self.store.path(aid)
+    # ---- exploratory previews + curation (owner mandate: the publication, judged as a real profile, is the product)
+    def _preview(self, w, note=None, previous=None, tag="v1"):
+        ap = worlds.preview({k: w[k] for k in ("name", "bible", "beats", "barrier", "apparel_hints")}, self.id, note=note, previous=previous)
+        pieces = [p for p in (self._preview_piece(w["id"], p, tag) for p in ap["pieces"]) if p]
+        self.decide(f"world:{w['id']}", "preview" if not note else "preview_redirected", (ap.get("identity") or {}).get("argument", ""), pieces=[p["tile"] for p in pieces])
+        return {"world": w, "identity": ap.get("identity") or {}, "pieces": pieces, "redirected": bool(note)}
 
-    def _identities(self, w):
-        ids = worlds.identities({k: w[k] for k in ("name", "bible", "beats")}, self.id)
-        items = []
-        for k, idn in enumerate(ids):
-            for j, fp in enumerate((idn.get("frame_prompts") or [])[:4]):
-                aid = f"mood_{w['id']}_{k}_{j}"; self.budget.check(0.05, "mood frame")
-                self.store.put_asset(aid, "mood", {"prompt": fp, "identity": k}, department="art_direction")
-                if not self.store.head(aid):
-                    try:
-                        with llm.tag(edition=self.id, department="art_direction", asset=aid):
-                            sty = [] if llm.mock() else taste.style_refs("editorial", 2)
-                            r = llm.image(llm_model("meta/muse-image"), fp + (taste.STYLE_NOTE if sty else "") + disciplines.NOTEXT, self.store.root / aid / "_m", discipline="mood", est_cost=0.012, edition=self.id, refs=sty, aspect_ratio="4:5")
-                        self.store.add_version(aid, src=r["path"], ext=".png", model="mood", cost=r["cost"], estimated=True, make_head=True)
-                    except llm.BudgetExceeded: raise
-                    except Exception as ex:
-                        self.log("mood frame failed", aid, str(ex)[:100]); continue                   # a failed cheap frame is skipped; the ECD sees fewer frames
-                items.append((f"{'ABC'[k]}{j + 1}", self._carded(aid)))
-        sh = sheet.contact_sheet(items, self.dir / "assets" / f"mood_{w['id']}.jpg", cols=4, cell=240)
-        g2 = ecd.gate2({"name": w["name"]}, ids, str(sh), self.id); self.decide(f"world:{w['id']}", "gate2", g2.get("why", ""), decision=g2["decision"], pick=g2.get("pick"))
-        pick = int(g2.get("pick", 0)) if str(g2.get("pick", 0)).isdigit() else 0
-        return {"world": w, "identities": ids, "gate2": g2, "identity": ids[min(pick, len(ids) - 1)], "sheet": str(sh)}
+    def _preview_piece(self, wid, p, tag):
+        """One preview piece: made by the medium-routed craft (heroes marked high potential get the cross-family tournament), presented as the art director or curator chose, then read blind."""
+        S = self.store; tile = f"{wid}.{tag}.{p.get('id', 'p')}"; aid = "pv_" + tile.replace(".", "_"); pres = dict(p.get("presentation") or {})
+        dept = p.get("department") or "photography"; brief = {**(p.get("brief") or {}), "potential": p.get("potential", "normal")}
+        S.put_asset(aid, "mood", {**brief, "presentation": pres, "purpose": p.get("purpose"), "if_removed": p.get("if_removed")}, department=dept)
+        try:
+            with llm.tag(edition=self.id, department="preview", asset=aid):
+                if pres.get("mode") == "typographic" or dept == "typographic":
+                    post = present.present(None, S.root / aid / "_post.jpg", {**pres, "mode": "typographic"}); fam = None; model = "code"
+                else:
+                    self.budget.check(0.3 if brief["potential"] == "high" else 0.1, "preview piece")
+                    craft = disciplines.ImageCraft(dept if dept in ("photography", "illustration", "graphic") else "photography"); ctx = {"store": S, "aid": aid, "budget": self.budget, "tried": []}
+                    c = craft.make(brief, 0, ctx); S.add_version(aid, src=c["path"], ext=".png", model=c.get("model", ""), cost=c.get("cost", 0), estimated=True, notes=c.get("notes", ""), make_head=True)
+                    post = present.present(c["path"], S.root / aid / "_post.jpg", pres); fam = craft.family; model = c.get("model")
+                blind = {}
+                try:
+                    self.budget.check(0.03, "blind read"); b = self.crit.blind_read(post, edition=self.id, avoid_family=fam); blind = {k: b.get(k) for k in ("caption", "happening", "stop_scroll", "cliche", "comprehension", "confusing")}
+                except BudgetExhausted: pass
+        except (BudgetExhausted, llm.OutOfCredits): raise
+        except Exception as ex:
+            self.log("preview piece failed", aid, str(ex)[:120]); return None
+        return {**p, "tile": tile, "aid": aid, "file": str(post), "model": model, "blind": blind, "edition": wid}
+
+    def _season(self, prev):
+        """The curator (with authority) and the independent profile critic, over the REAL profile: these previews among the owner's reference editions. At most two rounds."""
+        from . import curator, profile
+        eds = {x["world"]["id"]: x for x in prev}; refs = profile.reference_editions(); note = ""; verdict = {}; out = self.dir / "profile"; cur = {}
+        def tiles():
+            t = {p["tile"]: p["file"] for e in eds.values() for p in e["pieces"]}
+            for r in refs: t.update({x["id"]: x["file"] for x in r["tiles"]})
+            return t
+        def info(): return {eid: {"name": e["world"]["name"], "premise": e["world"]["bible"].get("premise"), "art_direction": {k: e["identity"].get(k) for k in ("name", "argument", "traditions")}, "redirected": e["redirected"]} for eid, e in eds.items()}
+        for rnd in (1, 2):
+            try:
+                self.budget.check(0.4, "curator")
+                pieces = {p["tile"]: {**{k: p.get(k) for k in ("edition", "purpose", "if_removed", "presentation", "blind")}, "medium": (p.get("brief") or {}).get("medium"), "tradition": (p.get("brief") or {}).get("tradition")} for e in eds.values() for p in e["pieces"]}
+                cur = curator.ask("proposals", pieces, tiles(), out, self.id, editions=info(), round_no=rnd, critic_note=note)
+            except BudgetExhausted: break
+            self.decide("season", f"curator_round{rnd}", cur.get("profile", ""), editions=cur.get("editions"), pieces={k: v.get("verdict") for k, v in cur["pieces"].items()}, commissions=len(cur["commission"]))
+            self._apply_curation(eds, cur, rnd)
+            if not eds: return []
+            try:
+                self.budget.check(0.3, "profile critic"); verdict = curator.judge(cur["arrangements"], tiles(), out, self.id, context="Edition ids are the prefix of each tile id before the first dot. Editions: " + json.dumps(info())[:3000])
+            except BudgetExhausted: break
+            self.decide("season", f"profile_gate{rnd}", verdict.get("why", ""), verdict=verdict.get("verdict"), keep=verdict.get("keep"), reject_all=verdict.get("reject_all"))
+            if rnd == 2 or not (verdict.get("reject_all") or verdict.get("verdict") == "neither" or not verdict.get("keep") or verdict.get("undermine")): break
+            note = verdict.get("for_curator", "") + " Undermining tiles: " + json.dumps(verdict.get("undermine"))[:1500]
+        rec = {"curator": {k: v for k, v in cur.items() if k != "views"}, "critic": {k: v for k, v in verdict.items() if k != "views"}, "views": verdict.get("views"), "editions": {eid: {"name": e["world"]["name"], "identity": e["identity"], "pieces": e["pieces"]} for eid, e in eds.items()}}
+        out.mkdir(parents=True, exist_ok=True); (out / "season.json").write_text(json.dumps(rec, indent=1, default=str))
+        if not verdict or verdict.get("reject_all"): return []
+        win = 1 if verdict.get("verdict") == "b" else 0; vw = (verdict.get("views") or [{}])[win]
+        keep = [e for e in verdict.get("keep", []) if e in eds][:3]
+        return [{"world": eds[e]["world"], "identity": eds[e]["identity"], "gate2": {"decision": "go", "why": str((verdict.get("editions") or {}).get(e, "")) + " | curator: " + str(((cur.get("editions") or {}).get(e) or {}).get("why", ""))},
+                 "sheet": vw.get("phone", ""), "profile": vw, "preview": eds[e]["pieces"]} for e in keep]
+
+    def _apply_curation(self, eds, cur, rnd):
+        """Execute the curator's decisions: omit, re-present, replace via new commissions, redirect an edition's art direction once, reject editions."""
+        for e in eds.values():
+            keep = []
+            for p in e["pieces"]:
+                d = cur["pieces"].get(p["tile"]) or {}
+                if d.get("verdict") in ("omit", "replace"): continue
+                if d.get("presentation") and p.get("model") != "code":
+                    S = self.store; base = S.path(p["aid"])
+                    if base: p["presentation"] = d["presentation"]; p["file"] = str(present.present(base, S.root / p["aid"] / f"_post_r{rnd}.jpg", d["presentation"]))
+                keep.append(p)
+            e["pieces"] = keep
+        for k, c in enumerate(cur["commission"]):
+            eid = c.get("edition") or (str(c.get("replaces") or "").split(".")[0])
+            if eid in eds:
+                try: np = self._preview_piece(eid, {**c, "id": f"c{k + 1}"}, f"r{rnd}")
+                except BudgetExhausted: break
+                if np: eds[eid]["pieces"].append(np)
+        for eid, d in list((cur.get("editions") or {}).items()):
+            if eid not in eds: continue
+            if d["verdict"] == "reject": self.decide(f"world:{eid}", "curator_reject", d.get("why", "")); eds.pop(eid); continue
+            if d["verdict"] == "redirect" and not eds[eid]["redirected"] and d.get("redirect_note"):
+                try: self.budget.check(0.6, "redirect"); eds[eid] = self._preview(eds[eid]["world"], note=d["redirect_note"], previous={"identity": eds[eid]["identity"], "pieces": [{k: p.get(k) for k in ("assignment", "purpose", "brief")} for p in eds[eid]["pieces"]]}, tag=f"d{rnd}")
+                except BudgetExhausted: pass
 
     def _proposals_manifest(self, props, premises, g0):
         rng = random.Random(self.seed); culled = [p for p in premises if p["id"] not in g0["selected"]]; audit = rng.sample(culled, min(4, len(culled)))
         ed = {"schema": 2, "kind": "proposals", "id": self.id, "title": "Edition proposals", "status": "awaiting owner choice",
-              "proposals": [{"id": p["world"]["id"], "name": p["world"]["name"], "premise": p["world"]["bible"].get("premise"), "identity": p["identity"], "why_this_identity": p["gate2"].get("why", ""), "mood_sheet": str(Path(p["sheet"]).relative_to(self.dir)),
+              "proposals": [{"id": p["world"]["id"], "name": p["world"]["name"], "premise": p["world"]["bible"].get("premise"), "identity": p["identity"], "why_this_identity": p["gate2"].get("why", ""), "mood_sheet": str(Path(p["sheet"]).relative_to(self.dir)) if p.get("sheet") else "", "profile": {k: str(Path(v).relative_to(self.dir)) for k, v in (p.get("profile") or {}).items()},
+                             "preview": [{k: (str(Path(x[k]).relative_to(self.dir)) if k == "file" else x.get(k)) for k in ("tile", "file", "purpose", "if_removed", "presentation", "model")} for x in p.get("preview", [])],
                              "gate1": p["world"]["gate1"], "beats": p["world"]["beats"], "apparel_hints": p["world"]["apparel_hints"], "barrier": p["world"]["barrier"]} for p in props],
               "audit_sample": [{"id": a["id"], "premise": a["stranger"], "image": a.get("image")} for a in audit], "costs": self._costs()}
         (self.dir / "edition.json").write_text(json.dumps(ed, indent=1)); return {"path": "edition.json"}
@@ -136,6 +197,8 @@ class Engine:
         if not self._apparel_stage(pl, prop): return self.finish()          # awaiting the real supplier catalogue: a partial edition is presented honestly
         self.step("choices", lambda: self._record_choices(pl))
         self.step("department_review", self._department_review)
+        cur = self.step("curation_pass", lambda: self._curate(pl, prop))
+        if (cur or {}).get("reject"): self.decide("edition", "curator_reject", cur.get("why", ""))
         self.step("copy", lambda: self._write_copy(pl, prop))
         report = self.step("report", self._report)
         fresh4 = "gate4" not in self.st["done"]; g4 = self.step("gate4", lambda: (self.budget.check(0.1, "gate 4"), ecd.gate4(report, self.id))[1])
@@ -169,8 +232,11 @@ class Engine:
         for b in pl.get("bible", []):
             S.put_asset(f"bible_{b['id']}", "bible", {"prompt": b["prompt"], "medium": b.get("medium", "editorial fashion photograph"), "subject_kind": b.get("subject_kind"), "aspect": "4:5", "potential": "normal", "name": b.get("name")}, soft_parents=["identity"], department="photography")
         for s in pl["stills"]:
+            pres = s.get("presentation") or {}
+            if pres.get("mode") == "typographic" or s.get("department") == "typographic":      # a typographic post is set by code from the art director's words: no image model
+                S.put_asset(s["id"], "typepost", {"presentation": {**pres, "mode": "typographic"}, "assignment": s.get("assignment"), "slot": s.get("slot"), "purpose": s.get("purpose"), "if_removed": s.get("if_removed"), "potential": "normal"}, soft_parents=["identity"], department="typographic"); continue
             cont = [f"bible_{c}" for c in (s["brief"].get("continuity") or []) if f"bible_{c}" in S.ids()]
-            S.put_asset(s["id"], "still", {**s["brief"], "continuity": cont, "assignment": s.get("assignment"), "slot": s.get("slot"), "potential": s.get("potential", "normal")}, parents=cont, soft_parents=["identity"], department=s.get("department", "photography"))
+            S.put_asset(s["id"], "still", {**s["brief"], "continuity": cont, "assignment": s.get("assignment"), "slot": s.get("slot"), "potential": s.get("potential", "normal"), "purpose": s.get("purpose"), "if_removed": s.get("if_removed"), "presentation": pres}, parents=cont, soft_parents=["identity"], department=s.get("department", "photography"))
         S.put_asset("barrier_pano", "still", {**pl["barrier"], "prompt": pl["barrier"]["prompt"], "aspect": "21:9", "potential": "high"}, soft_parents=["identity"], department="graphic")
         S.put_asset("barrier_final", "barrier", {"title": pl["barrier"].get("title", ""), "edition_label": pl["barrier"].get("edition_label", "")}, parents=["barrier_pano"], department="graphic")
         for f in pl["films"][:3]:
@@ -229,6 +295,9 @@ class Engine:
 
     def _derived(self, aid, a):
         S = self.store; kind = a["kind"]; b = a["brief"]
+        if kind == "typepost":
+            out = S.root / aid / "_t.jpg"; present.present(None, out, b["presentation"])
+            S.add_version(aid, src=out, ext=".jpg", tool="present.typographic", provenance={"lettering": "code"}, make_head=True); S.set_status(aid, "accepted", "deterministic typographic post; words by the art director, set by code"); return {"state": "accepted"}
         if kind == "barrier":
             pano = S.path(a["parents"][0])
             if pano is None: S.set_status(aid, "incomplete", "no panorama"); return {"state": "incomplete"}
@@ -282,6 +351,61 @@ class Engine:
             return {"verdict": ed.get("verdict")}
         except BudgetExhausted: return {"verdict": "incomplete"}
 
+    def _curate(self, pl, prop):
+        """Edition-level and profile-level curation with authority: the curator sees the edition as a follower would (real profile, Barrier row, the owner's reference editions as neighbours),
+        then omits, re-presents, commissions replacements, or has the plan rewritten once; the independent profile critic compares two arrangements. At most two rounds."""
+        from . import assemble, curator, profile
+        S = self.store; cs = self.st.setdefault("curation", {"omit": [], "presentation": {}}); out = self.dir / "profile"; note = ""; verdict = {}; cur = {}; replanned = False; n_comm = 0
+        def mine(): return [i for i in S.ids() if S.asset(i)["kind"] in ("still", "typepost") and i != "barrier_pano" and S.asset(i)["status"] in ("accepted", "held") and S.path(i) and i not in cs["omit"]]
+        def bar_panels():
+            v = S.head("barrier_final") if "barrier_final" in S.ids() else None; return ((v or {}).get("provenance") or {}).get("panels") or []
+        def tiles():
+            t = {i: (present.present(S.path(i), S.root / i / "_curated.jpg", assemble.presentation_for(self, i)) if S.asset(i)["kind"] == "still" else str(S.path(i))) for i in mine()}
+            t.update({f"barrier{k + 1}": p for k, p in enumerate(bar_panels())})
+            for r in profile.reference_editions(): t.update({x["id"]: x["file"] for x in r["tiles"]})
+            return t
+        def last(aid, action): return next((d for d in reversed(S.decisions(aid)) if d["action"] == action), None) if aid in S.ids() else None
+        for rnd in (1, 2):
+            try:
+                self.budget.check(0.4, "curator")
+                pieces = {}
+                for i in mine():
+                    b = S.asset(i)["brief"]; v = next((d for d in reversed(S.decisions()) if d["target"].startswith(i + "@") and d["action"] == "verdict"), None)
+                    pieces[i] = {"edition": self.id, "purpose": b.get("purpose"), "if_removed": b.get("if_removed"), "presentation": assemble.presentation_for(self, i), "medium": b.get("medium"), "tradition": b.get("tradition"),
+                                 "level": (v or {}).get("level"), "blind": (v or {}).get("why", "")[:300], "status": S.asset(i)["status"]}
+                cur = curator.ask("edition", pieces, tiles(), out, self.id, context=f"This edition: {prop['world']['name']}: {prop['world']['bible'].get('premise')}. Its art direction: {json.dumps({k: prop['identity'].get(k) for k in ('name', 'argument')})[:800]}. "
+                                  "Tiles 'barrier1..3' are this edition's Chapter Barrier (its signature format; you may not change it, only place it). ", round_no=rnd, critic_note=note)
+            except BudgetExhausted: break
+            self.decide("edition", f"curator_round{rnd}", cur.get("edition", ""), pieces={k: v.get("verdict") for k, v in cur["pieces"].items()}, commissions=len(cur["commission"]), replan=bool(cur.get("replan")))
+            if cur.get("reject"): return {"reject": True, "why": cur.get("edition", ""), "round": rnd}
+            for aid, d in cur["pieces"].items():
+                if d["verdict"] in ("omit", "replace") and aid not in cs["omit"]: cs["omit"].append(aid); self.decide(aid, f"curator_{d['verdict']}", d.get("why", ""))
+                if d.get("presentation"): cs["presentation"][aid] = d["presentation"]
+            for k, c in enumerate(cur["commission"]):
+                nid = f"{c.get('replaces') or 'c'}_r{rnd}{k + 1}".replace(".", "_"); b = c["brief"]; pres = c.get("presentation") or {}
+                if pres.get("mode") == "typographic" or c.get("department") == "typographic": S.put_asset(nid, "typepost", {"presentation": {**pres, "mode": "typographic"}, "purpose": c.get("purpose"), "if_removed": c.get("if_removed"), "potential": "normal"}, soft_parents=["identity"], department="typographic")
+                else: S.put_asset(nid, "still", {**b, "potential": b.get("potential", "normal"), "purpose": c.get("purpose"), "if_removed": c.get("if_removed"), "presentation": pres, "assignment": c.get("purpose")}, soft_parents=["identity"], department=c.get("department") or "photography")
+                self.decide(nid, "curator_commission", c.get("purpose", ""), replaces=c.get("replaces")); n_comm += 1
+            if cur.get("replan") and not replanned:
+                try:
+                    self.budget.check(0.2, "replan"); replanned = True; pl2 = worlds.plan(prop["world"], prop["identity"], self.id, note=cur["replan"]); self.decide("edition", "curator_replan", cur["replan"])
+                    keep_ids = {x["id"] for x in pl2.get("stills", [])}; cs["omit"] += [i for i in mine() if S.asset(i)["kind"] in ("still", "typepost") and i not in keep_ids and not i.startswith(("c_", "bible_"))]
+                    pl2["barrier"] = pl["barrier"]; pl2["films"] = []; self._create_assets(pl2, prop)
+                except BudgetExhausted: pass
+            self._save(); self._build_all()
+            try:
+                self.budget.check(0.3, "profile critic"); verdict = curator.judge(cur["arrangements"], tiles(), out, self.id, barrier_ids=("barrier1", "barrier2", "barrier3"),
+                                                                                context=f"Wonder's new edition '{prop['world']['name']}' sits among the owner's reference editions (ids 'ref-'). Its Chapter Barrier is barrier1..3. Judge the edition and the whole profile.")
+            except BudgetExhausted: break
+            self.decide("edition", f"profile_gate{rnd}", verdict.get("why", ""), verdict=verdict.get("verdict"), reject_all=verdict.get("reject_all"))
+            if rnd == 2 or not (verdict.get("reject_all") or verdict.get("verdict") == "neither" or verdict.get("undermine")): break
+            note = verdict.get("for_curator", "") + " Undermining tiles: " + json.dumps(verdict.get("undermine"))[:1500]
+        win = 1 if verdict.get("verdict") == "b" else 0; arr = (verdict.get("arrangements") or [[]])[win] if verdict else []
+        cs["arrangement"] = [i for i in arr if not str(i).startswith("ref-")]; self._save()
+        pub = self.dir / "publication"; pub.mkdir(parents=True, exist_ok=True)
+        (pub / "curation.json").write_text(json.dumps({"arrangement": cs["arrangement"], "omit": cs["omit"], "presentation": cs["presentation"], "curator": {k: v for k, v in cur.items() if k != "views"}, "critic": {k: v for k, v in verdict.items() if k != "views"}}, indent=1, default=str))
+        return {"rounds": rnd if cur else 0, "omitted": list(cs["omit"]), "commissioned": n_comm, "replanned": replanned, "profile_verdict": verdict.get("verdict"), "reject_all": verdict.get("reject_all"), "views": verdict.get("views")}
+
     def _report(self):
         S = self.store; held = [i for i in S.ids() if S.asset(i)["status"] in ("held", "incomplete", "killed")]
         mag = {}
@@ -289,7 +413,9 @@ class Engine:
             self.budget.check(0.05, "magazine test"); items = [(i, S.path(i)) for i in S.ids() if S.asset(i)["kind"] in ("still", "mockup", "barrier") and S.path(i)]
             with llm.tag(edition=self.id, department="edition"): mag = self.crit.magazine_test(items[:16], self.dir / "assets" / "magazine.jpg", edition=self.id)
         except BudgetExhausted: mag = {"note": "budget exhausted before the magazine test"}
-        return {"magazine_test": mag, "departments": self.st.get("department_review"), "held_or_incomplete": {i: S.asset(i)["status"] for i in held}, "costs": self._costs(), "outcomes": {k: v.get("state") for k, v in self.st.get("outcomes", {}).items()}}
+        return {"levels": {"asset": "per-piece blind read + idea verdicts (see outcomes)", "edition": "department review + curator", "profile": "curator arrangements judged by the independent profile critic"},
+                "curation": {**{k: (self.st.get("curation") or {}).get(k) for k in ("omit", "arrangement")}, **{k: v for k, v in (self.st.get("curation_pass") or {}).items() if k != "views"}},
+                "magazine_test": mag, "departments": self.st.get("department_review"), "held_or_incomplete": {i: S.asset(i)["status"] for i in held}, "costs": self._costs(), "outcomes": {k: v.get("state") for k, v in self.st.get("outcomes", {}).items()}}
 
     def _commission(self, commissions):
         S = self.store

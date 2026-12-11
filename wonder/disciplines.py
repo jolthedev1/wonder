@@ -34,7 +34,8 @@ class ImageCraft(Craft):
 
     def _gen(self, brief, ctx, tier, tag, refs=(), exclude=(), avoid_family=None, extra="", model=None):
         model = model or router.pick(brief.get("medium", ""), tier, avoid_family, exclude)
-        sty = taste.style_refs(self.ref_kind, 2) if (self.STYLE_REFS and self.ref_kind and brief.get("use_refs") is not False and not llm.mock()) else []
+        want = brief.get("owner_refs", self.ref_kind == "apparel")      # owner-reference conditioning is the art director's per-piece choice (forced, it pulls every image toward one finish)
+        sty = taste.style_refs(self.ref_kind, 2) if (self.STYLE_REFS and self.ref_kind and want and brief.get("use_refs") is not False and not llm.mock()) else []
         if sty and not any(str(s) in map(str, refs) for s in sty): refs = list(refs) + sty; extra = extra + taste.STYLE_NOTE
         cont = [ctx["store"].path(i) for i in (brief.get("continuity") or []) if ctx["store"].path(i)][:3]       # cast/place/object reference sheets keep recurring subjects consistent
         refs = list(cont) + [r for r in refs if r not in cont]
@@ -71,7 +72,7 @@ class ImageCraft(Craft):
         if len(cands) < 2: return cands[0] if cands else self._gen(brief, ctx, "draft", "d0", refs=refs)
         try:
             v = critique.compare(cands[0]["path"], cands[1]["path"], discipline=self.name, edition=ctx["budget"].edition, orders=2,
-                                 focus="the one a stranger understands in one second, with one clear subject, clean confident light and the finish of a real film photograph or physical print (not AI gloss): the more Wonder one")
+                                 focus="the one with the stronger idea, the more deliberate composition and the more convincing premium finish FOR ITS CHOSEN MEDIUM AND TRADITION (not AI gloss), judged as a piece in a curated publication")
             win = 1 if v == "b" else 0
         except llm.BudgetExceeded: raise
         except Exception: win = 0

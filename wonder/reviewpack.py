@@ -248,6 +248,23 @@ def world_sections(ed):
     return S
 
 
+def proposal_sections(ed):
+    """Proposals (kind='proposals'): the strongest 1-3 editions as they would sit on the REAL profile (phone size first, then full size), each preview piece with its editorial purpose,
+    the art direction and the curator's and profile critic's reasons; then spend. The owner judges the publication as a whole, not isolated mood sheets."""
+    c = ed.get("costs", {}); S = [("Overview", [("note", ed.get("status", "") + f". Spend ${c.get('spent_usd', 0):.2f} of ${c.get('cap_usd', 0):.2f} for this run.")])]
+    for p in ed.get("proposals", []):
+        pr = p.get("profile") or {}; idn = p.get("identity") or {}
+        b = [("target", f"world:{safe_name(p['id'])}", p.get("name", p["id"]), "proposal"), ("p", str(p.get("premise", "")))]
+        if pr.get("phone"): b.append(("img", pr["phone"], "The profile at phone size, with the other proposals and the owner's reference editions as neighbours"))
+        if pr.get("full"): b.append(("img", pr["full"], "The same profile at full size"))
+        b += [("h", f"Art direction: {idn.get('name', '')}"), ("p", str(idn.get("argument", ""))), ("h", "Why it was chosen"), ("p", str(p.get("why_this_identity", "")))]
+        for x in p.get("preview", []):
+            if x.get("file"): b.append(("img", x["file"], f"{x.get('tile')}: {x.get('purpose', '')}. Without it: {x.get('if_removed', '')}. Presentation: {(x.get('presentation') or {}).get('mode', '')}"))
+        S.append((f"{p['id']}: {p.get('name', '')}", b))
+    if ed.get("audit_sample"): S.append(("Audit sample (premises not selected)", [("list", [f"{a['id']}: {a.get('premise', '')}" for a in ed["audit_sample"]])]))
+    return S
+
+
 def ideas_sections(ed):
     b = [("note", ed.get("status", ""))]
     for i in ed.get("ideas", []):
@@ -261,6 +278,7 @@ SLUGS = ["edition", "apparel", "artwork", "barrier", "media", "grid", "schedule"
 def sections(ed):
     try:
         if ed.get("kind") == "worlds": return world_sections(ed)
+        if ed.get("kind") == "proposals": return proposal_sections(ed)
         if ed.get("kind") == "ideas": return ideas_sections(ed)
         if ed.get("kind") == "pitches": return pitch_sections(ed)
         out = []

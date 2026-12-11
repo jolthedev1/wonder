@@ -5,7 +5,7 @@ import json, shutil, zipfile
 from pathlib import Path
 from PIL import Image
 from . import llm, mfg
-from .tools import artwork, barrier, brand, grid, media
+from .tools import present, artwork, barrier, brand, grid, media
 
 CONFIRM = "needs confirmation"
 LEVEL = {"exceptional": 4, "strong": 3, "competent": 2, "weak": 1}
@@ -15,6 +15,12 @@ def _out(eng, aid, name=None):
     S = eng.store; p = S.path(aid)
     if not p: return None
     d = eng.dir / "assets" / "out"; d.mkdir(parents=True, exist_ok=True); dst = d / (name or f"{aid}{p.suffix}"); shutil.copyfile(p, dst); return str(dst.relative_to(eng.dir))
+
+
+def presentation_for(eng, aid):
+    """The curator's choice for this piece, else the art director's, else full bleed with no signature (presentation is a per-piece decision, never a house stamp)."""
+    a = eng.store.asset(aid); cur = ((eng.st.get("curation") or {}).get("presentation") or {}).get(aid)
+    return dict(cur or a["brief"].get("presentation") or {"mode": "full_bleed", "signature": "none"})
 
 
 def build(eng):
@@ -29,11 +35,13 @@ def build(eng):
     photos = []
     for aid in S.ids():
         a = S.asset(aid)
-        if a["kind"] == "still" and aid != "barrier_pano" and a["status"] in ("accepted", "held") and not S.is_stale(aid):
+        if a["kind"] in ("still", "typepost") and aid != "barrier_pano" and a["status"] in ("accepted", "held") and not S.is_stale(aid) and aid not in (st.get("curation") or {}).get("omit", []):
             cardf = None
             try:
                 if S.path(aid):
-                    cd = eng.dir / "assets" / "out"; cd.mkdir(parents=True, exist_ok=True); cardf = str(Path(brand.house_card(S.path(aid), cd / f"{aid}_card.jpg", str((copy.get("card_lines") or {}).get(aid, "") or ""))).relative_to(eng.dir))
+                    cd = eng.dir / "assets" / "out"; cd.mkdir(parents=True, exist_ok=True); spec = presentation_for(eng, aid)
+                    if spec.get("mode") == "framed" and not spec.get("caption"): spec["caption"] = str((copy.get("card_lines") or {}).get(aid, "") or "")
+                    cardf = str(Path(present.present(S.path(aid), cd / f"{aid}_post.jpg", spec) if a["kind"] == "still" else S.path(aid)).relative_to(eng.dir))
             except Exception: cardf = None
             photos.append({"id": aid, "file": _out(eng, aid), "card": cardf, "caption": caps.get(aid, ""), "state": S.state_of(aid), "department": a.get("department"), "level": (verd[aid] or {}).get("level"), "slot": a["brief"].get("slot")})
     products = []

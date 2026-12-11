@@ -20,8 +20,13 @@ def gap(edition, images, note=""):
 
 
 def house(images=(), edition=None, context=""):
-    r = crew.call("house_stylist", "HOUSE LOOK. Write Wonder's permanent visual constitution from the owner's references (attached) " + context + " Return JSON {\"house\": {\"summary\": \"one paragraph: what makes a stranger say 'that's Wonder' before reading the wordmark\", "
-                  "\"card\": {\"paper_hex\": \"#...\", \"ink_hex\": \"#...\", \"border_pct\": 0.045, \"bottom_band_pct\": 0.13, \"caption_font\": \"a font slug from the library (italic)\", \"caption_size_pct\": 0.35, \"caption_placement\": \"left|centre\", \"wordmark_placement\": \"bottom-right|bottom-left|top-left\", \"wordmark_height_pct\": 0.5, \"corner_radius_px\": 0, \"inner_hairline\": true}, "
+    import time, shutil
+    for n in ("house_look.json", "house_look.md"):                       # the previous constitution is kept for comparison, never overwritten silently
+        p = ROOT / "knowledge" / n
+        if p.exists(): (ROOT / "knowledge" / "archive").mkdir(exist_ok=True); shutil.copy(p, ROOT / "knowledge" / "archive" / f"{time.strftime('%Y%m%d-%H%M%S')}_{n}")
+    r = crew.call("house_stylist", "HOUSE LOOK. Write Wonder's permanent visual constitution from the owner's references (attached) and the OWNER MANDATE in your context (it outranks the references: the constant layer is quality of judgment, curation, "
+                  "the brand mark and the Chapter Barrier, NOT a uniform treatment; presentation is chosen per piece: full bleed, thin border, framed or typographic, with an optional small signature; the card below is only the spec for pieces that ARE framed). " + context + " Return JSON {\"house\": {\"summary\": \"one paragraph: what makes a stranger say 'that's Wonder' before reading the wordmark\", "
+                  "\"card\": {\"paper_hex\": \"#...\", \"ink_hex\": \"#...\", \"border_pct\": 0.02, \"bottom_band_pct\": 0.08, \"caption_font\": \"a font slug from the library (italic)\", \"caption_size_pct\": 0.35, \"caption_placement\": \"left|centre\", \"wordmark_placement\": \"bottom-right|bottom-left|top-left\", \"wordmark_height_pct\": 0.35, \"corner_radius_px\": 0, \"inner_hairline\": true}, "
                   "\"photography\": {\"light\": \"\", \"colour\": \"\", \"composition\": \"\", \"finish\": \"\", \"never\": [\"\"]}, \"illustration\": {\"finish\": \"\", \"never\": [\"\"]}, \"product\": {\"presentation\": \"\", \"never\": [\"\"]}, \"barrier\": \"how it relates to the rest\", \"grid\": \"how editions sit together on the profile\", \"constant\": [\"what never changes between editions\"], \"edition_owns\": [\"what each edition decides\"], \"testable_rules\": [\"short rules a critic can check from a single image\"]}}",
                   images=[str(i) for i in images], edition=edition)
     h = r["house"] if "house" in r else r; (ROOT / "knowledge" / "house_look.json").write_text(json.dumps(h, indent=1))

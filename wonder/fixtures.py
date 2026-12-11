@@ -56,6 +56,11 @@ def _ad_default(u):
         import re as _re; m = _re.search(r'ASSET BRIEFS: \{"([^"]+)"', u)
         return {"targets": [{"asset": m.group(1), "brief_patch": {"constraints": ["[FIXTURE] owner wants it changed"]}, "reason": "fixture"}] if m else [], "preserve": ["everything else"], "question": None}
     if "apparel products for this edition" in u: a = _plan(u, [], "")["approach"]["apparel"]; return {"approach": {"apparel": a}}
+    if "EXPLORATORY PREVIEW" in u:
+        return {"approach": {"identity": {"name": "[FIXTURE] direction", "argument": "fixture", "traditions": ["x"], "palette": ["#223344"]},
+                             "pieces": [{"id": f"p{k}", "department": "photography" if k < 3 else "typographic", "assignment": f"[FIXTURE] piece {k}", "purpose": ["reveal", "deepen", "surprise", "connect"][k], "if_removed": "fixture",
+                                         "presentation": {"mode": ["full_bleed", "thin_border", "framed", "typographic"][k], "signature": "small" if k == 1 else "none", "text": "Fixture words." if k == 3 else ""},
+                                         "brief": {"prompt": f"[FIXTURE] preview {k}", "medium": "analogue colour photograph", "aspect": "4:5"}} for k in range(4)]}}
     if "production plan" in u: return _plan(u, [], "")
     if "DISTINCT art-direction identities" in u: return {"approach": [{"name": f"Identity {k}", "argument": "fixture", "traditions": ["x"], "palette": ["#111111"], "frame_prompts": [f"[FIXTURE] frame {k}{j}" for j in range(2)]} for k in range(3)]}
     return {"approach": {"medium": "fixture"}, "brief": {"prompt": "[FIXTURE] fresh brief", "medium": "analogue colour photograph"}}
@@ -87,6 +92,24 @@ def _premises(u, im, s):
 def _world_bible(u, im, s):
     return {"bible": {"name": "Fixture World", "premise": "[FIXTURE] a world", "familiar": "f", "extraordinary": "e", "cast": ["a"], "places": ["p"], "rituals": ["r"], "objects": ["o"], "sounds": ["s"], "palette_and_light": "pl", "tone": "t", "commercial_identity": "c"},
             "beats": [f"[FIXTURE] beat {i}" for i in range(10)], "thin": "fixture: rich enough", "apparel_hints": ["h1", "h2", "h3", "h4"], "barrier": "[FIXTURE] barrier idea"}
+
+
+def _curator_default(u):
+    import re as _re
+    tiles = list(dict.fromkeys(_re.findall(r'"(P\d+\.[a-z0-9]+\.[a-z0-9]+)"', u))); eds = list(dict.fromkeys(t.split(".")[0] for t in tiles))
+    if "MODE: edition" in u:
+        ids = list(dict.fromkeys(_re.findall(r'"(s\d+[a-z0-9_]*)": \{"edition"', u)))
+        return {"edition": "fixture", "pieces": ({ids[-1]: {"verdict": "omit", "why": "fixture filler"}, ids[0]: {"verdict": "keep", "why": "fixture", "presentation": {"mode": "thin_border", "signature": "small"}}} if len(ids) > 1 else {}),
+                "commission": [], "replan": "", "reject": False, "arrangements": [ids, list(reversed(ids))]}
+    return {"profile": "fixture", "pieces": ({tiles[0]: {"verdict": "keep", "why": "fixture", "presentation": {"mode": "full_bleed", "signature": "small"}}, tiles[-1]: {"verdict": "omit", "why": "fixture filler"}} if tiles else {}),
+            "commission": ([{"edition": eds[0], "replaces": None, "purpose": "contrast", "if_removed": "fixture", "department": "photography", "presentation": {"mode": "full_bleed"}, "brief": {"prompt": "[FIXTURE] commissioned", "medium": "analogue colour photograph"}}] if eds else []),
+            "editions": {e: {"verdict": "shortlist", "why": "fixture"} for e in eds}, "arrangements": [tiles, list(reversed(tiles))]}
+
+
+def _profile_critic_default(u):
+    import re as _re
+    eds = list(dict.fromkeys(_re.findall(r'"(P\d+)": \{"name"', u))) or list(dict.fromkeys(_re.findall(r'"(P\d+)"', u)))
+    return {"verdict": "a", "why": "fixture", "memorable": [], "undermine": [], "editions": {e: "fixture" for e in eds}, "keep": eds[:2], "reject_all": False, "for_curator": ""}
 
 
 def _pub_default(u):
@@ -130,6 +153,8 @@ DEFAULTS = {
     "change_planner": lambda u, im, s: _ad_default(u),
     "publication_director": lambda u, im, s: _pub_default(u),
     "rollout_critic": lambda u, im, s: {"verdict": "approve", "grid": "fixture", "arc": "fixture", "captions": "fixture", "problems": [], "protect": [], "overall": "fixture"},
+    "curator": lambda u, im, s: _curator_default(u),
+    "profile_critic": lambda u, im, s: _profile_critic_default(u),
     "season_editor": lambda u, im, s: {"editions": [{"id": i, "title": f"Mock {i}", "gag": f"a mock gag {i}", "one_second": "mock", "draw_status": "kept", "draw_note": "", "hero_prompt": "a mock hero", "second_prompt": "a mock second", "product": "washed cotton cap", "emblem_prompt": "a tiny mock emblem", "caption": "Mock.", "style": "crisp high-key daylight colour photograph", "palette": ["navy", "cream"], "why_it_belongs": "mock"} for i in __import__("re").findall(r'"id": "(M\d+)"', u)], "mosaic_note": "mock"},
     "mosaic_critic": lambda u, im, s: {"verdict": "present", "mosaic": "fixture", "editions": {}, "keep": ["M1"], "redo": [], "cut": [], "against_reference": "fixture"},
     "cinematographer": lambda u, im, s: {"shots": [{"id": "s1", "technique": "ken_burns", "seconds": 3}]},

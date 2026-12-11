@@ -738,7 +738,7 @@ def test_review_regressions_owner_pick_mode_stale_and_phantom_video(tmp_path, mo
     _mock_env(monkeypatch)
     e = engine.Engine("r1", root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl")
     r = e.run(through="complete")                                                           # no explicit pick: must NOT start production
-    assert r["state"] == "awaiting_owner_choice" and not [i for i in e.store.ids() if not i.startswith("mood_")]
+    assert r["state"] == "awaiting_owner_choice" and not [i for i in e.store.ids() if not i.startswith(("mood_", "pv_"))]
     monkeypatch.setattr(hq, "EDITIONS", tmp_path); hq.proposals_pick("r1", r["proposals"][0])
     e2 = engine.Engine("r1", root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e2.run(through="complete")
     assert "s01" in e2.store.ids() and sum(1 for d in e2.store.decisions("edition") if d["action"] == "owner_pick") == 1
@@ -932,19 +932,58 @@ def test_house_card_is_deterministic_and_assembly_makes_cards(tmp_path, monkeypa
     ed = json.loads((tmp_path / "hc1/edition.json").read_text()); assert any(m.get("card") and (tmp_path / "hc1" / m["card"]).exists() for m in ed["media"] if m["type"] == "image")
 
 
-def test_mosaic_lottery_bounds_and_mock_run(tmp_path, monkeypatch):
-    from wonder import mosaic, research
-    _mock_env(monkeypatch); monkeypatch.setattr(research, "CACHE", tmp_path / "wiki_cache")
-    for seed in range(40):
-        ds = mosaic.draw(6, seed)
-        assert len(ds) == 6 and sum(d["subject_class"] == "animal" for d in ds) <= 3 and any(d["subject_class"] != "animal" for d in ds)
-        assert len({d["subject"] for d in ds}) == 6 and len({d["setting"] for d in ds}) == 6 and len({d["palette"] for d in ds}) == 6
-        V = mosaic.lottery(); assert 3 <= sum(d["style"] in V["style"]["photographic"] for d in ds) and sum(d["style"] in V["style"]["illustrated"] for d in ds) <= 3
-    assert mosaic.draw(6, 5) == mosaic.draw(6, 5)
-    r = mosaic.run("mz1", cap=3.0, n=6, seed=3, root=tmp_path, log=lambda *a: None)
-    assert r["state"] == "awaiting_owner_choice" and len(r["editions"]) == 6 and Path(r["profile"]).exists() and len(r["sheets"]) == 2
-    rec = json.loads((tmp_path / "mz1" / "mosaic.json").read_text()); assert all(e["files"].get("hero") and e["files"].get("product") for e in rec["editions"])
-    ps, g0 = mosaic.premises_for(tmp_path / "mz1", ["M1", "M3"]); assert [p["id"] for p in ps] == ["P001", "P002"] and g0["selected"] == ["P001", "P002"]
-    from wonder import engine
-    e = engine.Engine("mz2", cap_usd=6.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.adopt_premises(ps, g0, note="mz1")
-    out = e.run(through="proposals"); assert out["state"] in ("awaiting_owner_choice", "stopped")
+def test_bounded_randomisation_draws_differ_on_every_axis():
+    from wonder import mosaic
+    for seed in range(30):
+        ds = mosaic.premise_draws(6, seed)
+        assert len({d["premise_form"] for d in ds}) == 6 and len({d["emotional_register"] for d in ds}) == 6
+        ar = mosaic.art_draws(4, seed)
+        for ax in ("medium_family", "period", "composition", "texture", "palette", "presentation"): assert len({a[ax] for a in ar}) == 4, ax
+    assert mosaic.premise_draws(5, 3) == mosaic.premise_draws(5, 3)
+
+
+def test_presentation_variants_and_profile_render(tmp_path):
+    from wonder.tools import present
+    from wonder import profile, curator
+    src = tmp_path / "a.png"; Image.new("RGB", (1000, 1250), (40, 90, 160)).save(src)
+    sizes = {m: Image.open(present.present(src, tmp_path / f"{m}.jpg", {"mode": m, "signature": "none", "text": "Words set by code."})).size for m in present.MODES}
+    assert sizes["full_bleed"] == (1000, 1250) and sizes["thin_border"][0] <= 1000 * 1.06 and sizes["framed"][1] > sizes["thin_border"][1]
+    a = Image.open(present.present(src, tmp_path / "s.jpg", {"mode": "full_bleed", "signature": "small"})); b = Image.open(tmp_path / "full_bleed.jpg")
+    assert list(a.getdata())[:100] == list(b.getdata())[:100]                       # the signature is small and in a corner; the picture is untouched elsewhere
+    t = {f"x{i}": str(src) for i in range(5)} | {"B1": str(src), "B2": str(src), "B3": str(src)}
+    order = [x["id"] for x in curator.arrange(["x0", "B2", "x1", "B1", "x2", "B3", "zzz"], t, ("B1", "B2", "B3"))]
+    k = order.index("B1"); assert order[k:k + 3] == ["B1", "B2", "B3"] and k % 3 == 0 and "zzz" not in order and len(order) == 8
+    v = profile.views([{"id": i, "file": f} for i, f in t.items()], tmp_path, "p"); assert Image.open(v["phone"]).size[0] == 390 and Image.open(v["full"]).size[0] == 1170
+
+
+def test_proposals_are_previews_curated_on_the_real_profile(tmp_path, monkeypatch):
+    from wonder import engine, research
+    _mock_env(monkeypatch); monkeypatch.setattr(research, "CACHE", tmp_path / "wc")
+    e = engine.Engine("cp1", cap_usd=6.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl")
+    r = e.run(through="proposals"); assert r["state"] == "awaiting_owner_choice" and 1 <= len(r["proposals"]) <= 3
+    ed = json.loads((tmp_path / "cp1" / "edition.json").read_text()); p = ed["proposals"][0]
+    assert p["profile"]["phone"] and (tmp_path / "cp1" / p["profile"]["phone"]).exists() and p["preview"]
+    acts = [d["action"] for d in e.store.decisions()]; assert "curator_round1" in acts and "profile_gate1" in acts
+    assert any(x["tile"].split(".")[1].startswith("r") for x in p["preview"]) or any(x["tile"].split(".")[1].startswith("r") for q in ed["proposals"] for x in q["preview"])   # the curator commissioned new work
+    season = json.loads((tmp_path / "cp1" / "profile" / "season.json").read_text()); assert season["critic"]["verdict"] in ("a", "b")
+    from wonder import reviewpack
+    secs = reviewpack.sections(ed); assert secs[1][0].startswith(p["id"]) and any(b[0] == "img" and "phone" in b[1] for b in secs[1][1])
+
+
+def test_production_curator_omits_represents_and_arranges(tmp_path, monkeypatch):
+    from wonder import engine, research, assemble
+    _mock_env(monkeypatch); monkeypatch.setattr(research, "CACHE", tmp_path / "wc")
+    e = engine.Engine("cu1", cap_usd=14.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete", pick="first")
+    cur = json.loads((tmp_path / "cu1" / "publication" / "curation.json").read_text())
+    assert cur["omit"] and cur["arrangement"] and cur["critic"].get("verdict") in ("a", "b")
+    m = json.loads((tmp_path / "cu1" / "edition.json").read_text())
+    ids = {x["id"] for x in m.get("media", [])}; assert not (set(cur["omit"]) & ids)                       # omitted pieces never reach the publication
+    kept = [i for i in cur["presentation"] if i in ids]; assert all(assemble.presentation_for(e, i)["mode"] == cur["presentation"][i]["mode"] for i in kept)
+
+
+def test_router_matches_free_form_media_and_ignores_account_failures(monkeypatch):
+    from wonder import router, llm as L
+    R = router.routes()["media"]
+    assert router._match("1950s Kodachrome travel photograph", R) == "analogue colour photograph" and router._match("chiaroscuro woodcut", R) == "woodcut or linocut" and router._match("zzz", R) is None
+    rows = [{"model": "m/x", "kind": "image", "failed": True, "error": "OutOfCredits"}] * 9 + [{"model": "m/x", "kind": "image", "failed": True, "error": "ProviderRejected"}] * 3 + [{"model": "m/x", "kind": "image"}] * 8
+    monkeypatch.setattr(L, "ledger_rows", lambda *a, **k: rows); assert router.reliability("m/x") == 0.0

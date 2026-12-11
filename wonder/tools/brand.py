@@ -85,7 +85,7 @@ def house_card_spec():
     d = {"paper_hex": "#F5F0E6", "ink_hex": "#1C2B22", "border_pct": 0.045, "bottom_band_pct": 0.13, "caption_font": "playfairdisplay", "caption_size_pct": 0.35, "caption_placement": "left", "wordmark_placement": "bottom-right", "wordmark_height_pct": 0.5, "inner_hairline": True}
     try: d.update({k: v for k, v in (json.loads(HOUSE.read_text()).get("card") or {}).items() if v is not None})
     except (OSError, ValueError): pass
-    d["border_pct"] = min(max(float(d["border_pct"]), 0.015), 0.09); d["bottom_band_pct"] = min(max(float(d["bottom_band_pct"]), 0.07), 0.2); d["wordmark_height_pct"] = min(max(float(d["wordmark_height_pct"]), 0.3), 0.8); d["caption_size_pct"] = min(max(float(d["caption_size_pct"]), 0.2), 0.6)
+    d["border_pct"] = min(max(float(d["border_pct"]), 0.008), 0.03); d["bottom_band_pct"] = min(max(float(d["bottom_band_pct"]), 0.05), 0.1); d["wordmark_height_pct"] = min(max(float(d["wordmark_height_pct"]), 0.25), 0.45)   # owner: thinner borders, smaller signature; d["caption_size_pct"] = min(max(float(d["caption_size_pct"]), 0.2), 0.6)
     return d
 
 

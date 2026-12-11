@@ -93,6 +93,10 @@ def plan(eid, root=None, voice=""):
     except Exception: perf = []
     brief = (("PERFORMANCE FACTS FROM EARLIER RELEASES (small samples, no causal claims; use as evidence, not rules): " + json.dumps(perf)[:1500] + "\n") if perf and len(perf) > 1 else "") + (f"Programme the release of this edition. WORLD: {json.dumps(world)}\nCATALOGUE (accepted work only; use these tokens): {json.dumps(cat)[:9000]}\nBRAND VOICE: {voice or 'dry, specific, warm, deadpan; extraordinary imagination presented with complete seriousness'}\n"
              "Prices, links, drop dates and availability are NOT confirmed for any product. Timezone is the owner's local time.")
+    cur = edir / "publication" / "curation.json"
+    if cur.exists():
+        c = json.loads(cur.read_text()); brief += ("\nTHE CURATOR'S PREFERRED PROFILE ARRANGEMENT (top-left first, i.e. newest first; it was judged against an alternative by an independent critic). Respect it unless you have a strong editorial reason, and say why: "
+                                              + json.dumps(c.get("arrangement"))[:1500] + "\nThe curator's view of the edition: " + str((c.get("curator") or {}).get("edition", ""))[:800])
     magazine = edir / "assets" / "magazine.jpg"; imgs = [str(magazine)] if magazine.exists() else []
     with llm.tag(edition=eid, department="publication"):
         pl = crew.call("publication_director", brief, images=imgs, edition=eid)
