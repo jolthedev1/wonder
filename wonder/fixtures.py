@@ -130,6 +130,8 @@ DEFAULTS = {
     "change_planner": lambda u, im, s: _ad_default(u),
     "publication_director": lambda u, im, s: _pub_default(u),
     "rollout_critic": lambda u, im, s: {"verdict": "approve", "grid": "fixture", "arc": "fixture", "captions": "fixture", "problems": [], "protect": [], "overall": "fixture"},
+    "season_editor": lambda u, im, s: {"editions": [{"id": i, "title": f"Mock {i}", "gag": f"a mock gag {i}", "one_second": "mock", "draw_status": "kept", "draw_note": "", "hero_prompt": "a mock hero", "second_prompt": "a mock second", "product": "washed cotton cap", "emblem_prompt": "a tiny mock emblem", "caption": "Mock.", "style": "crisp high-key daylight colour photograph", "palette": ["navy", "cream"], "why_it_belongs": "mock"} for i in __import__("re").findall(r'"id": "(M\d+)"', u)], "mosaic_note": "mock"},
+    "mosaic_critic": lambda u, im, s: {"verdict": "present", "mosaic": "fixture", "editions": {}, "keep": ["M1"], "redo": [], "cut": [], "against_reference": "fixture"},
     "cinematographer": lambda u, im, s: {"shots": [{"id": "s1", "technique": "ken_burns", "seconds": 3}]},
     "sound_designer": lambda u, im, s: {"bed": {"kind": "room"}, "hits": [{"t": 1.0, "what": "tap", "source": "procedural", "gain": 0.5}], "music": {}, "mix": {}, "notes": ""},
 }

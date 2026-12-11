@@ -56,13 +56,13 @@ def idea_verdict(images, discipline, *, edition=None, avoid_family=None, note=""
     return v
 
 
-def compare(a_path, b_path, *, discipline, protect=(), focus="", edition=None, avoid_family=None, orders=2):
+def compare(a_path, b_path, *, discipline, protect=(), focus="", edition=None, avoid_family=None, orders=2, model=None):
     """Holistic pairwise. Returns 'a' | 'b' | 'tie'. Both orders must agree for a winner (orders=1 for cheap tournaments)."""
     extra = guide(discipline)
     ask = ("Which is the better piece overall (originality, charm, beauty, appeal, execution)? " + (f"A specific change was intended: {blind_text(focus)}. Judge it as part of the whole, not alone. " if focus else "")
            + (f"These qualities are the piece's distinctive strengths and must survive: {'; '.join(protect)}. If the better-executed one lost them, say neither." if protect else ""))
     def one(x, y):
-        r = crew.call("pairwise_judge", f"{ask}\nA is the first image, B the second.", images=[_img(x, "cmp"), _img(y, "cmp")], edition=edition, extra=extra, avoid_family=avoid_family)
+        r = crew.call("pairwise_judge", f"{ask}\nA is the first image, B the second.", images=[_img(x, "cmp"), _img(y, "cmp")], edition=edition, extra=extra, avoid_family=avoid_family, model=model)
         v = r.get("verdict"); return v if v in ("a", "b") else "neither"
     v1 = one(a_path, b_path)
     if orders == 1: return {"a": "a", "b": "b"}.get(v1, "tie")

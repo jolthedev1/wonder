@@ -42,6 +42,12 @@ class Engine:
             if s in src["done"] and s not in self.st["done"]: self.st[s] = src[s]; self.st["done"].append(s)
         self.st["reused"] = {"from": other_id, "steps": list(steps)}; self._save()
 
+    def adopt_premises(self, premises, gate0, note="mosaic"):
+        """Start production development from premises chosen elsewhere (the season mosaic): the origination and gate-0 steps are replaced by the owner's own selection."""
+        for k, v in (("premises", premises), ("gate0", gate0)):
+            if k not in self.st["done"]: self.st[k] = v; self.st["done"].append(k)
+        self.st["adopted"] = {"from": note}; self._save()
+
     def decide(self, target, action, why, **extra): self.store.decide(target, action, why, by="ecd", **extra)
 
     # ------------------------------------------------------------------ phase 1: proposals
@@ -132,7 +138,7 @@ class Engine:
         self.step("department_review", self._department_review)
         self.step("copy", lambda: self._write_copy(pl, prop))
         report = self.step("report", self._report)
-        fresh4 = "gate4" not in self.st["done"]; g4 = self.step("gate4", lambda: ecd.gate4(report, self.id))
+        fresh4 = "gate4" not in self.st["done"]; g4 = self.step("gate4", lambda: (self.budget.check(0.1, "gate 4"), ecd.gate4(report, self.id))[1])
         if fresh4: self.decide("edition", "gate4", g4.get("why", ""), decision=g4["decision"])
         if g4["decision"] == "revise" and not self.st.get("revised"):
             self.st["revised"] = True; self._commission(g4.get("commissions", [])[:3]); self._build_all(); self._save()
@@ -153,7 +159,7 @@ class Engine:
         if self.require_catalogue and not apliiq.live_catalogue():
             self.st["awaiting_catalogue"] = True; self._save(); return False
         self.st.pop("awaiting_catalogue", None)
-        apl = self.step("apparel_plan", lambda: worlds.plan_apparel(prop["world"], prop["identity"], pl, self.id))
+        apl = self.step("apparel_plan", lambda: self.budget.check(0.15, "apparel plan") or worlds.plan_apparel(prop["world"], prop["identity"], pl, self.id))
         self.st["apparel_plan"] = apl; self._save()
         self.step("apparel_assets", lambda: self._create_apparel(apl)); self._build_all(); return True
 

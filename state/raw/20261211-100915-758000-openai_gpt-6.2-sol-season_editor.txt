@@ -1,0 +1,103 @@
+finish_reason=stop
+---
+{
+  "editions": [
+    {
+      "id": "M1",
+      "title": "The Harbour Portrait",
+      "gag": "A giant octopus rises out of Monaco harbour to take a holiday photo with a pocket camera.",
+      "one_second": "A red octopus squints into a little silver camera above a marina.",
+      "draw_status": "bent",
+      "draw_note": "Swapped the chef for an octopus and put the camera on the viewer’s side of the family portrait so the photographer gets the whole frame. Keep the harbour, red-led lithograph and tote. The feature can turn the camera around for the family portrait, then visit the contact sheets and souvenir photo counter.",
+      "hero_prompt": "Real three-colour station-poster lithograph on oatmeal stock, with enamel-sign red and visible ink grain. Monaco marina from quay level, a 50mm-equivalent view, as seen by the people posing. A giant pillar-box-red octopus takes up two-thirds of the frame, one curled arm holding a silver compact camera to one eye, another braced on the quay. Leave the other arms below water. A few white yacht hulls establish the marina against flat denim-blue water. Hard midday sun, clean silhouettes, generous sky. No text, no lettering and no logos anywhere.",
+      "second_prompt": "Real three-colour lithograph on oatmeal stock, close overhead view of the quay in direct sun. One red sucker-lined arm fills the lower half of the frame as it holds a single glossy holiday snapshot by the corner. In the snapshot, three small figures in summer clothes pose arm in arm against the blue harbour. One sharp shadow, no other props. No text, no lettering and no logos anywhere.",
+      "product": "Boxy natural canvas tote with denim-blue webbing handles and a reinforced base, photographed upright in raking studio light on a warm oatmeal seamless.",
+      "emblem_prompt": "An 8 cm screenprinted badge just below one handle: a pillar-red sucker-lined curl wrapped around a denim-blue compact camera, with natural canvas showing through the lens. Two solid inks, crisp edges and visible canvas weave. No text, no lettering and no logos anywhere.",
+      "caption": "*Let’s take one more.*",
+      "style": "Three-colour enamel-bright station lithograph",
+      "palette": ["pillar-box red", "oatmeal", "denim blue"],
+      "why_it_belongs": "The big red silhouette opens the season with a broad smile and a print texture distinct from the photographs."
+    },
+    {
+      "id": "M2",
+      "title": "Just the Mane",
+      "gag": "A lion gets his mane trimmed in a barber chair on a Greek island lane.",
+      "one_second": "A lion sits bolt upright under a striped barber cape, scissors poised at his mane.",
+      "draw_status": "bent",
+      "draw_note": "Replaced the conductor with a lion so the haircut itself becomes the joke. Kept the lane, daylight film and crewneck. The barbershop gives the feature its waiting bench, mirror portraits, swept clippings and a finished cut.",
+      "hero_prompt": "Real 35mm colour film photograph in a sunlit whitewashed Greek island lane, eye-level 50mm lens. A full-grown tawny lion sits upright in a vintage chrome barber chair, filling two-thirds of the frame. A sky-blue striped cape leaves his mane entirely visible. Only the barber’s hand and open scissors enter at the edge, poised at a neat tuft by the cheek. Terracotta doorstep, open blue sky above the wall, crisp bounced sunlight, visible fur and restrained film grain. No text, no lettering and no logos anywhere.",
+      "second_prompt": "Real 35mm colour film photograph, low 85mm detail in the same bright lane. A single dense curl of tawny mane lies on one terracotta tile beside the curved chrome footrest. The blue-striped cape falls softly out of focus above it. Strong white wall bounce and one clean chair shadow. No text, no lettering and no logos anywhere.",
+      "product": "Sky-blue brushed-fleece crewneck with a generous rib collar and relaxed fit, photographed slightly off-axis on a warm plaster-ivory studio seamless.",
+      "emblem_prompt": "A 7 cm left-chest embroidery of a lion’s mane in profile, shaped like a swept barber’s quiff, with one ivory scissor blade tucked into the curve. Terracotta chain stitch and small areas of dense tawny satin stitch. No text, no lettering and no logos anywhere.",
+      "caption": "*Keep the length at the back.*",
+      "style": "Crisp high-key 35mm daylight photography",
+      "palette": ["terracotta", "sky blue", "chalk white", "tawny gold"],
+      "why_it_belongs": "It follows the harbour’s graphic spectacle with a warm character portrait and a much closer, more tactile second frame."
+    },
+    {
+      "id": "M3",
+      "title": "The Morning Local",
+      "gag": "An entire lighthouse rides the morning train through a village like a regular commuter.",
+      "one_second": "A full-sized lighthouse stands upright on a green train car rolling past a village green.",
+      "draw_status": "bent",
+      "draw_note": "Kept the lighthouse, train, village green and colours, but made its ride unmistakable with a dedicated carriage and a clear side view. Swapped the second tote for a railway-green cap. Station stops, platform portraits, carriage fittings and the evening return give the feature somewhere to go.",
+      "hero_prompt": "Real mid-century lithographic print from gouache separations on toothy ivory paper. Broadside, 50mm-equivalent view in clear morning sun. A tall ivory lighthouse with a brass lantern room stands upright on a low bottle-green railway carriage; the tower takes up two-thirds of the image height. Show the carriage wheels firmly on the rails and the front of a small green locomotive at the edge. A flat village lawn and one distant roof give scale. Strong silhouettes and slight ink registration, no smoke. No text, no lettering and no logos anywhere.",
+      "second_prompt": "Real gouache-separation lithograph on ivory paper, 35mm-equivalent view looking steeply up from a village platform. The lighthouse lantern room and its brass mullions dominate the upper half. A simple scalloped station canopy cuts across the bottom, with a narrow strip of green carriage beyond. Warm sun glances off the glass; keep the rest of the sky empty. No text, no lettering and no logos anywhere.",
+      "product": "Bottle-green brushed-twill five-panel cap with a short curved brim and brass slider, photographed three-quarter on a warm ecru studio seamless.",
+      "emblem_prompt": "Front-centre 5 cm railway badge: an ivory lighthouse upright over two clean wheel circles, with a brass-gold lantern and a dark green stitched border. Raised satin stitch for the tower and flat stitching for the wheels. No text, no lettering and no logos anywhere.",
+      "caption": "*Same train tomorrow.*",
+      "style": "Textured mid-century gouache lithography",
+      "palette": ["bottle green", "ivory", "brass"],
+      "why_it_belongs": "The tall tower gives the grid a strong vertical shape, and the railway world makes room for objects and architecture rather than another character portrait."
+    },
+    {
+      "id": "M4",
+      "title": "Above the Board",
+      "gag": "A mountaineer stops for a game of park chess on a summit above the clouds.",
+      "one_second": "A climber reaches for a chess piece at a green park table surrounded by a sea of cloud.",
+      "draw_status": "bent",
+      "draw_note": "Kept the climber, chess and altitude; made the public park visible through its fixed bench and checkerboard table on a bare summit. Replaced overcast with clear summit sun. The outdoor chess club can support player portraits, packed lunches, a weather delay and an empty table at closing.",
+      "hero_prompt": "Real medium-format colour film photograph, 55mm lens, seated eye level. A lone mountaineer in a lilac shell leans forward at a sea-green cast-iron park chess table bolted to a small bare summit, gloved fingers lifting an ivory knight. Climber and table fill the central two-thirds; show the fixed park bench and the rock edge, then uninterrupted white cloud below the horizon. Bright side sunlight, clean shadows, textured stone and fabric. No text, no lettering and no logos anywhere.",
+      "second_prompt": "Real medium-format film photograph with an 80mm lens, just above chessboard height. A sea-green chess clock with two blank ivory faces sits alone at the board’s far edge, sharp against a drop into sunlit white cloud. A corner of the checkerboard and one granite edge anchor the foreground. Clear side sunlight, fine grain. No text, no lettering and no logos anywhere.",
+      "product": "Boxy heavyweight sea-green tee with a dry hand and a wide rib collar, folded once to show the sleeve and photographed on a warm ivory studio ground.",
+      "emblem_prompt": "An 8 cm two-ink print on the outer sleeve: a bold ivory knight on a stepped base that doubles as a summit profile, with a single lilac cloud contour. Matte water-based ink, sturdy shapes and no fine outlines. No text, no lettering and no logos anywhere.",
+      "caption": "*No hurry.*",
+      "style": "Sunlit medium-format alpine photography",
+      "palette": ["lilac", "sea green", "cloud white", "granite grey"],
+      "why_it_belongs": "The cloud horizon creates a pause in the grid without losing the instant read of a familiar public pastime."
+    },
+    {
+      "id": "M5",
+      "title": "Bathtub Sailing Club",
+      "gag": "Full-sized bathtubs race under sail off the Amalfi coast.",
+      "one_second": "A claw-foot bathtub heels under a red sail, leaving a wake like a racing dinghy.",
+      "draw_status": "bent",
+      "draw_note": "Swapped the ordinary sailing ship for an unmistakable bathtub and kept the regatta, coast, palette and threadwork. Replaced the repeated tee with a sailcloth jacket. The race has launch ramps, deck portraits, bath-plug details, a finish line and a clubhouse.",
+      "hero_prompt": "Real hand-embroidered sampler on taut cream linen, photographed square-on with an 80mm lens and bright raking studio daylight. The stitched scene is a low waterline view: one broadside cream roll-top bathtub under a tall signal-red sail fills two-thirds of the design, heeling enough to show one curled foot. A single small sailor leans windward. Cobalt split-stitch wake and two tiny distant sails suggest a race; a narrow strip of Amalfi terraces anchors the horizon. Visible stitch direction and linen tooth. No text, no lettering and no logos anywhere.",
+      "second_prompt": "Real hand-embroidered linen panel, photographed with a 90mm macro lens in clean angled daylight. Overhead composition inside a cream roll-top racing tub: one round brass drain plug attached to a signal-red cord beside a neat coil of cobalt rope. The plug and its chain are the unmistakable focal point. Leave the linen field open, with a thin stripe of cobalt water beyond the curved rim. No text, no lettering and no logos anywhere.",
+      "product": "Cream cotton sailcloth deck jacket with a boxy cut and cobalt collar lining, photographed open at the neck on a warm sand studio seamless.",
+      "emblem_prompt": "A 6 cm woven pennant on the lower patch pocket: a signal-red triangular sail above a cream roll-top tub with one unmistakable curved foot, on a cobalt field. Dense jacquard weave and a neat cream bound edge. No text, no lettering and no logos anywhere.",
+      "caption": "*First across, plug still in.*",
+      "style": "Hand-embroidered nautical sampler",
+      "palette": ["cobalt", "cream", "signal red", "brass"],
+      "why_it_belongs": "Amalfi brings back the waterfront in a completely different medium, with a sporting scene and a bolder blue than the Monaco portrait."
+    },
+    {
+      "id": "M6",
+      "title": "The Last Piece",
+      "gag": "A holidaymaker slots the last piece into a giant jigsaw of the Swiss meadow she’s standing in.",
+      "one_second": "A woman holds a doormat-sized puzzle piece over the last gap in an enormous picture of the mountain behind her.",
+      "draw_status": "bent",
+      "draw_note": "Dropped the centurion so the scale of the jigsaw can carry the idea. Kept the meadow, sunlit holiday film, palette and sweatshirt, but made the puzzle depict the actual view. The meadow becomes an outdoor puzzle meet, with pieces arriving by handcart, sorting blankets, work in progress and a final overhead reveal.",
+      "hero_prompt": "Real saturated 35mm holiday film photograph from a low rise, 40mm lens, angled down just enough to see a garden-sized jigsaw on short Swiss meadow grass and the real mountain beyond. A single woman in a coral holiday shirt kneels at the near edge, holding a doormat-sized piece by both sides just above the only open gap. The puzzle fills the lower two-thirds; make the tabs and seams bold enough to read, and repeat the real mountain’s distinctive shape in the puzzle. Clear afternoon sun, bright grass, fine grain. No text, no lettering and no logos anywhere.",
+      "second_prompt": "Real saturated 35mm holiday film photograph, close overhead with a 50mm lens. One oversized teal-and-sand puzzle piece rides alone on the worn planks of a little red handcart, filling half the frame; a metal wheel and the edge of the handle establish the cart. Close-cut meadow grass beneath, clean afternoon shadow and grain in the painted wood. No text, no lettering and no logos anywhere.",
+      "product": "Sand loopback crewneck with a close rib collar and raglan sleeves, photographed flat with one sleeve bent on a warm ivory studio ground.",
+      "emblem_prompt": "A 9 cm two-tone chenille appliqué just above the left hem: one teal jigsaw piece with a sand alpine peak cut into it, finished in coral edge stitching. Broad shapes, visible loop pile and no enclosing border. No text, no lettering and no logos anywhere.",
+      "caption": "*It was under the picnic rug.*",
+      "style": "Saturated sunlit holiday film photography",
+      "palette": ["teal", "coral", "sand", "meadow green"],
+      "why_it_belongs": "It closes with human warmth and a satisfying gesture, trading the alpine chess edition’s solitary height for a sunny meadow at ground level."
+    }
+  ],
+  "mosaic_note": "Run the editions in draw order: red harbour lithograph, bright barber portrait, green railway print, open cloud horizon, cobalt needlework and sunlit meadow. Each hero earns its tile with a different silhouette, and each second frame changes the viewing distance rather than repeating the pose. The tote, fleece, cap, tee, deck jacket and raglan have distinct shapes and decoration, even at thumbnail size. Use the same ivory margins and code-set identity throughout; give each Chapter Barrier its own continuous panorama so the village platform, cliffside racecourse and meadow puzzle meet feel like places the magazine has actually visited."
+}

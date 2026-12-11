@@ -1,0 +1,116 @@
+{
+ "edition": "season-001",
+ "seed": 11,
+ "draws": [
+  {
+   "id": "M1",
+   "subject": "chef in whites",
+   "subject_class": "figure",
+   "activity": "taking a family photograph",
+   "setting": "Monaco harbour",
+   "palette": "pillar-box red, oatmeal and denim",
+   "style": "enamel-sign and station-poster lithograph",
+   "garment": "canvas tote"
+  },
+  {
+   "id": "M2",
+   "subject": "brass-band conductor",
+   "subject_class": "figure",
+   "activity": "getting a haircut",
+   "setting": "a Greek island whitewashed lane",
+   "palette": "terracotta, sky blue and white",
+   "style": "crisp high-key daylight colour photograph, real film finish",
+   "garment": "crewneck sweatshirt"
+  },
+  {
+   "id": "M3",
+   "subject": "a lighthouse",
+   "subject_class": "object",
+   "activity": "commuting by train",
+   "setting": "a village green",
+   "palette": "bottle green, ivory and brass",
+   "style": "mid-century travel-poster gouache, flat shapes and visible texture",
+   "garment": "canvas tote"
+  },
+  {
+   "id": "M4",
+   "subject": "mountaineer",
+   "subject_class": "figure",
+   "activity": "playing chess in the park",
+   "setting": "above the clouds",
+   "palette": "lilac, sea green and white",
+   "style": "soft overcast colour photograph, medium format",
+   "garment": "heavyweight t-shirt"
+  },
+  {
+   "id": "M5",
+   "subject": "a sailing ship",
+   "subject_class": "object",
+   "activity": "racing in a regatta",
+   "setting": "the Amalfi coast",
+   "palette": "cobalt, cream and signal red",
+   "style": "embroidered sampler, thread-level texture",
+   "garment": "heavyweight t-shirt"
+  },
+  {
+   "id": "M6",
+   "subject": "Roman centurion",
+   "subject_class": "figure",
+   "activity": "doing a jigsaw",
+   "setting": "a Swiss meadow",
+   "palette": "teal, coral and sand",
+   "style": "Kodachrome-era holiday photograph, saturated and sunlit",
+   "garment": "crewneck sweatshirt"
+  }
+ ],
+ "mosaic_note": "Run the editions in draw order: red harbour lithograph, bright barber portrait, green railway print, open cloud horizon, cobalt needlework and sunlit meadow. Each hero earns its tile with a different silhouette, and each second frame changes the viewing distance rather than repeating the pose. The tote, fleece, cap, tee, deck jacket and raglan have distinct shapes and decoration, even at thumbnail size. Use the same ivory margins and code-set identity throughout; give each Chapter Barrier its own continuous panorama so the village platform, cliffside racecourse and meadow puzzle meet feel like places the magazine has actually visited.",
+ "editions": [
+  {
+   "id": "M1",
+   "title": "The Harbour Portrait",
+   "gag": "A giant octopus rises out of Monaco harbour to take a holiday photo with a pocket camera.",
+   "one_second": "A red octopus squints into a little silver camera above a marina.",
+   "draw_status": "bent",
+   "draw_note": "Swapped the chef for an octopus and put the camera on the viewer\u2019s side of the family portrait so the photographer gets the whole frame. Keep the harbour, red-led lithograph and tote. The feature can turn the camera around for the family portrait, then visit the contact sheets and souvenir photo counter.",
+   "hero_prompt": "Real three-colour station-poster lithograph on oatmeal stock, with enamel-sign red and visible ink grain. Monaco marina from quay level, a 50mm-equivalent view, as seen by the people posing. A giant pillar-box-red octopus takes up two-thirds of the frame, one curled arm holding a silver compact camera to one eye, another braced on the quay. Leave the other arms below water. A few white yacht hulls establish the marina against flat denim-blue water. Hard midday sun, clean silhouettes, generous sky. No text, no lettering and no logos anywhere.",
+   "second_prompt": "Real three-colour lithograph on oatmeal stock, close overhead view of the quay in direct sun. One red sucker-lined arm fills the lower half of the frame as it holds a single glossy holiday snapshot by the corner. In the snapshot, three small figures in summer clothes pose arm in arm against the blue harbour. One sharp shadow, no other props. No text, no lettering and no logos anywhere.",
+   "product": "Boxy natural canvas tote with denim-blue webbing handles and a reinforced base, photographed upright in raking studio light on a warm oatmeal seamless.",
+   "emblem_prompt": "An 8 cm screenprinted badge just below one handle: a pillar-red sucker-lined curl wrapped around a denim-blue compact camera, with natural canvas showing through the lens. Two solid inks, crisp edges and visible canvas weave. No text, no lettering and no logos anywhere.",
+   "caption": "*Let\u2019s take one more.*",
+   "style": "Three-colour enamel-bright station lithograph",
+   "palette": [
+    "pillar-box red",
+    "oatmeal",
+    "denim blue"
+   ],
+   "why_it_belongs": "The big red silhouette opens the season with a broad smile and a print texture distinct from the photographs.",
+   "draw": {
+    "id": "M1",
+    "subject": "chef in whites",
+    "subject_class": "figure",
+    "activity": "taking a family photograph",
+    "setting": "Monaco harbour",
+    "palette": "pillar-box red, oatmeal and denim",
+    "style": "enamel-sign and station-poster lithograph",
+    "garment": "canvas tote"
+   },
+   "files": {
+    "hero": "/Users/james/Desktop/ClaudeStuff/Wonder/editions/season-001/mosaic/M1_hero_gpt-image-2..png",
+    "hero_model": "openai/gpt-image-2.6-sunburst",
+    "hero_choice": "pairwise by anthropic: a",
+    "hero_candidates": {
+     "openai/gpt-image-2.6-sunburst": "/Users/james/Desktop/ClaudeStuff/Wonder/editions/season-001/mosaic/M1_hero_gpt-image-2..png",
+     "google/gemini-nano-banana-3": "/Users/james/Desktop/ClaudeStuff/Wonder/editions/season-001/mosaic/M1_hero_gemini-nano-.jpg"
+    },
+    "second": "/Users/james/Desktop/ClaudeStuff/Wonder/editions/season-001/mosaic/M1_second.png"
+   },
+   "label": "Edition No. 001 \u2014 The Harbour Portrait"
+  }
+ ],
+ "profile": "/Users/james/Desktop/ClaudeStuff/Wonder/editions/season-001/mosaic/profile.jpg",
+ "sheets": [
+  "/Users/james/Desktop/ClaudeStuff/Wonder/editions/season-001/mosaic/sheet_1.jpg"
+ ],
+ "critic": {},
+ "spent": 3.189388
+}

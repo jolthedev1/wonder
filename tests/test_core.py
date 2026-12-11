@@ -930,3 +930,21 @@ def test_house_card_is_deterministic_and_assembly_makes_cards(tmp_path, monkeypa
     _mock_env(monkeypatch)
     e = engine.Engine("hc1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete", pick="first")
     ed = json.loads((tmp_path / "hc1/edition.json").read_text()); assert any(m.get("card") and (tmp_path / "hc1" / m["card"]).exists() for m in ed["media"] if m["type"] == "image")
+
+
+def test_mosaic_lottery_bounds_and_mock_run(tmp_path, monkeypatch):
+    from wonder import mosaic, research
+    _mock_env(monkeypatch); monkeypatch.setattr(research, "CACHE", tmp_path / "wiki_cache")
+    for seed in range(40):
+        ds = mosaic.draw(6, seed)
+        assert len(ds) == 6 and sum(d["subject_class"] == "animal" for d in ds) <= 3 and any(d["subject_class"] != "animal" for d in ds)
+        assert len({d["subject"] for d in ds}) == 6 and len({d["setting"] for d in ds}) == 6 and len({d["palette"] for d in ds}) == 6
+        V = mosaic.lottery(); assert 3 <= sum(d["style"] in V["style"]["photographic"] for d in ds) and sum(d["style"] in V["style"]["illustrated"] for d in ds) <= 3
+    assert mosaic.draw(6, 5) == mosaic.draw(6, 5)
+    r = mosaic.run("mz1", cap=3.0, n=6, seed=3, root=tmp_path, log=lambda *a: None)
+    assert r["state"] == "awaiting_owner_choice" and len(r["editions"]) == 6 and Path(r["profile"]).exists() and len(r["sheets"]) == 2
+    rec = json.loads((tmp_path / "mz1" / "mosaic.json").read_text()); assert all(e["files"].get("hero") and e["files"].get("product") for e in rec["editions"])
+    ps, g0 = mosaic.premises_for(tmp_path / "mz1", ["M1", "M3"]); assert [p["id"] for p in ps] == ["P001", "P002"] and g0["selected"] == ["P001", "P002"]
+    from wonder import engine
+    e = engine.Engine("mz2", cap_usd=6.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.adopt_premises(ps, g0, note="mz1")
+    out = e.run(through="proposals"); assert out["state"] in ("awaiting_owner_choice", "stopped")

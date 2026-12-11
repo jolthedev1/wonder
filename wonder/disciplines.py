@@ -2,6 +2,7 @@
 technique-aware apparel, a free-to-paid film technique ladder, procedural sound. The art director writes the approach (medium, tradition, palette, light, composition, references, finishing,
 model class) INSIDE the brief; these classes execute it and expose only interventions they can truly perform. Code suggests variety elsewhere; nothing here overrides the art director."""
 import shutil
+from .build import BudgetExhausted
 from pathlib import Path
 from PIL import Image, ImageOps
 from . import agents, checks, crew, critique, llm, router, taste
@@ -60,6 +61,8 @@ class ImageCraft(Craft):
         R = router.routes(); order = (R["media"].get(brief.get("medium", ""), {}).get("draft")) or R["default"]["draft"]; models = []
         for m in order + R["default"]["draft"]:
             if m not in models and m.split("/")[0] not in {x.split("/")[0] for x in models}: models.append(m)
+        try: ctx["budget"].check(2 * self.est_attempt + 0.08, "hero tournament")            # two drafts + two judge calls must ALL fit under the hard cap, else a single draft
+        except BudgetExhausted: return self._gen(brief, ctx, "draft", "d0", refs=refs)
         cands = []
         for m in models[:2]:
             try: cands.append(self._gen(brief, ctx, "draft", f"t{len(cands)}", refs=refs, model=m))

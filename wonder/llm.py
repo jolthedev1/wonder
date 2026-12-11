@@ -245,11 +245,16 @@ def _post(path, body, timeout=300):
             return json.loads(r.read())
     except urllib.error.HTTPError as e:  # never include headers (they hold the key)
         msg = f"OpenRouter {e.code}: {e.read()[:500]!r}".replace(key, "***")
-        raise (ProviderRejected(msg) if 400 <= e.code < 500 and e.code not in (408, 429) else RuntimeError(msg)) from None
+        raise (OutOfCredits(msg) if e.code == 402 else ProviderRejected(msg) if 400 <= e.code < 500 and e.code not in (408, 429) else RuntimeError(msg)) from None
 
 
 class ProviderRejected(RuntimeError):
     """HTTP 4xx (validation, auth, not found): the provider refused the request, so nothing was billed."""
+
+
+class OutOfCredits(ProviderRejected):
+    """HTTP 402: the provider account has no credit. Refused before any work (not billed); every later call would fail too, so runs stop at once."""
+
 
 
 def _get(url_or_path, timeout=120):
@@ -320,7 +325,7 @@ def chat(model, system, user, images=(), *, discipline, est_cost=0.05, edition=N
         return text
     except Exception as e:
         trace("chat", model, discipline, edition, system=system, user=user, images=[str(i) for i in images], error=f"{type(e).__name__}: {str(e)[:300]}", response=getattr(e, "text", None) if isinstance(e, Truncated) else None)
-        log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, Truncated) else w, error=type(e).__name__)
+        log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, (Truncated, ProviderRejected)) else w, error=type(e).__name__)
         raise
     finally:
         release(ticket)
@@ -383,7 +388,7 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
         return res
     except Exception as e:
         trace("image", model, discipline, edition, prompt=prompt, refs=[str(r) for r in refs], params=params, error=f"{type(e).__name__}: {str(e)[:300]}")
-        log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)
+        log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, ProviderRejected) else w, error=type(e).__name__)
         raise
     finally:
         release(ticket)
