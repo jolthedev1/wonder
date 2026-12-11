@@ -3,7 +3,7 @@ schedule, per-product readiness (supplier facts are 'needs confirmation' until t
 is listed, never hidden and never counted as accepted."""
 import json, shutil, zipfile
 from pathlib import Path
-from . import llm
+from . import llm, mfg
 from .tools import artwork, barrier, grid, media
 
 CONFIRM = "needs confirmation"
@@ -35,17 +35,23 @@ def build(eng):
         a = S.asset(aid)
         if a["kind"] != "mockup": continue
         b = a["brief"]; plate = b["plate_asset"]; pfile = _out(eng, plate, f"{plate}.png"); mfile = _out(eng, aid)
-        dl = None
-        if pfile and a["status"] == "accepted" and S.asset(plate)["status"] == "accepted":      # packages only for accepted work
-            z = eng.dir / "assets" / "out" / f"{aid}_package.zip"
-            spec = {"product": b.get("name"), "garment": b.get("garment"), "placement": b.get("placement"), "technique": b.get("technique"), "supplier": CONFIRM, "blank_sku": CONFIRM, "print_area": CONFIRM,
-                    "min_resolution": CONFIRM, "artwork_status": "conceptual (experimental generated art; not commercially cleared)", "provenance": S.head(plate)["model"] if S.head(plate) else None}
-            artwork.spec_zip(z, [eng.dir / pfile], spec); dl = str(z.relative_to(eng.dir))
-        products.append({"key": aid.replace("_mockup", ""), "name": b.get("name", aid), "category": b.get("garment"), "rationale": b.get("rationale", ""), "state": S.state_of(aid),
-                         "mockups": [{"file": mfile, "caption": "INDICATIVE flat-lay (not the supplier blank)"}] if mfile else [], "colorway": b.get("colour"),
-                         "supplier": {"name": None, "garment": None, "sku": None}, "decoration": {"method": b.get("technique"), "placement": b.get("placement"), "size": None},
-                         "artwork": {"png": pfile, "package": dl, "status": "conceptual: experimental artwork, not commercially cleared"} if pfile else {}, "pricing": {"retail": None, "cost": None},
-                         "verdict": str((verd[aid] or {}).get("why", "")) or None, "readiness": {k: CONFIRM for k in ("blank and SKU", "available colours", "print area", "decoration method pricing", "minimum artwork resolution", "retail price")}})
+        ob = aid.replace("_mockup", "_onbody"); obf = _out(eng, ob) if ob in S.ids() and S.asset(ob)["status"] in ("accepted", "held") else None
+        pkg = None
+        if pfile and a["status"] == "accepted" and S.asset(plate)["status"] == "accepted" and S.path(plate):
+            meta = ((S.head(plate) or {}).get("provenance") or {}).get("meta") or {}
+            key = aid.replace("_mockup", "")
+            try: pkg = mfg.package(eng.dir, key, b, S.path(plate), S.path(aid), plate_meta=meta, onbody_path=S.path(ob) if obf else None)
+            except Exception as ex: pkg = {"error": f"{type(ex).__name__}: {str(ex)[:200]}"}
+        P = (pkg or {}).get("package") or {}
+        products.append({"key": aid.replace("_mockup", ""), "name": b.get("name", aid), "category": b.get("garment"), "rationale": b.get("rationale", ""), "state": S.state_of(aid), "package_ready": bool((pkg or {}).get("ready")),
+                         "mockups": ([{"file": obf, "caption": "ON-BODY composite (not a supplier render; placement not pixel-exact)"}] if obf else []) + ([{"file": mfile, "caption": "INDICATIVE flat-lay (not the supplier blank)"}] if mfile else []), "colorway": b.get("colour"),
+                         "supplier": {"name": "Apliiq", "garment": (P.get("blank") or {}).get("name"), "sku": (P.get("blank") or {}).get("style_number"), "fabric": (P.get("blank") or {}).get("fabric"), "sizes": P.get("sizes") if isinstance(P.get("sizes"), str) else ", ".join(P.get("sizes") or []) or None, "url": None},
+                         "decoration": {"method": (P.get("decoration") or {}).get("apliiq_service") or b.get("technique"), "placement": b.get("placement"), "size": ("%.1f x %.1f in" % tuple((P.get("decoration") or {}).get("print_size_in"))) if (P.get("decoration") or {}).get("print_size_in") else None},
+                         "artwork": ({"png": f"manufacturing/{aid.replace('_mockup', '')}/{P['files']['png']}", "svg": (f"manufacturing/{aid.replace('_mockup', '')}/{P['files']['svg']}" if "svg" in P.get("files", {}) else None), "package": str(Path(pkg["zip"]).relative_to(eng.dir)),
+                                      "status": P.get("artwork_status")} if P else {}),
+                         "pricing": {"retail": b.get("retail_usd"), "cost": ((P.get("pricing") or {}).get("cost_build_up") or {}).get("total"), "cost_is_estimate": False, "margin": ((P.get("pricing") or {}).get("margin") or {}).get("margin_usd")},
+                         "preflight": P.get("preflight"), "verdict": str((verd[aid] or {}).get("why", "")) or None,
+                         "readiness": {k: CONFIRM for k in ("available colours", "decoration method pricing", "retail price") if not (k == "retail price" and b.get("retail_usd"))}})
     bar = {}
     if S.head("barrier_final"):
         h = S.head("barrier_final"); panels = []
@@ -69,7 +75,7 @@ def build(eng):
     mine = [r for r in rows if r.get("edition") == eng.id]
     est = round(sum(float(r.get("cost") or 0) for r in mine if r.get("estimated")), 4); meas = round(sum(float(r.get("cost") or 0) for r in mine if not r.get("estimated")), 4)
     fails = sum(1 for r in mine if r.get("failed"))
-    unfinished = {i: S.state_of(i) for i in S.ids() if S.state_of(i) in ("held", "incomplete", "killed", "pending", "built", "stale")}
+    unfinished = {i: S.state_of(i) for i in S.ids() if S.asset(i)["kind"] not in ("identity", "mood") and S.state_of(i) in ("held", "incomplete", "killed", "pending", "built", "stale")}
     if not S.head("copy"): unfinished["copy"] = "missing"
     held_ok = [i for i in S.ids() if S.asset(i)["status"] == "held" and S.approval_valid(i, "creative")]
     lead_bad = [i for i in unfinished if i in ("barrier_final",) or i.startswith("s0")][:99]

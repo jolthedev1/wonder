@@ -148,6 +148,53 @@ def crt(a, strength=1.0, seed=1):
     return a + (np.clip(out, 0, 1) - a) * strength
 
 
+def _hexrgb(h): h = h.lstrip("#"); return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)], np.float32)
+
+
+def linocut(a, strength=1.0, inks=("#1b1a1a", "#b8392b"), paper="#efe6d2", seed=1):
+    """Block-print look from ANY image: luminance posterised to carved shapes (a hard threshold with gouge-like edge roughness), one or two flat inks, paper tone, slight registration offset and ink dropout. Honest woodcut/linocut finish for models that return soft gradients."""
+    h, w = a.shape[:2]; s = max(h, w) / 2000; rng = np.random.default_rng(seed); l = _blur(_luma(a)[..., None], 1.2 * s)[..., 0]
+    rough = np.asarray(Image.fromarray((rng.random((h // 6 + 1, w // 6 + 1)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255 - .5
+    dark = (l + rough * .18 < .42).astype(np.float32); mid = ((l + rough * .18 >= .42) & (l + rough * .18 < .62)).astype(np.float32)
+    drop = (np.asarray(Image.fromarray((rng.random((h // 9 + 1, w // 9 + 1)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255 > .06).astype(np.float32)
+    out = np.ones(a.shape, np.float32) * _hexrgb(paper)
+    layers = [(mid, inks[1] if len(inks) > 1 else inks[0], (2 * s, -1.5 * s)), (dark, inks[0], (0, 0))]
+    for m, ink, (dx, dy) in layers:
+        q = _shift(m, dx, dy) * drop * .94; out = out * (1 - q[..., None] * (1 - _hexrgb(ink)))
+    out = _grain(out, .02, .8, seed)
+    return a + (np.clip(out, 0, 1) - a) * strength
+
+
+def engraving(a, strength=1.0, ink="#1c1a17", paper="#efe8d8", lines_per_in=None, seed=1):
+    """Copperplate/banknote look: luminance becomes parallel line thickness (cross-hatch in the darkest tones), no halftone dots."""
+    h, w = a.shape[:2]; pitch = max(4.0, 7 * max(h, w) / 2000); l = np.clip(_luma(a), 0, 1); y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    def lines(angle, pitch, gain):
+        t = np.deg2rad(angle); u = (x * np.cos(t) + y * np.sin(t)) / pitch; tri = np.abs((u % 1) - .5) * 2
+        return (tri < np.clip((1 - l) * gain, 0, 1)).astype(np.float32)
+    ink_m = np.maximum(lines(35, pitch, 1.25), lines(-35, pitch, 1.6) * (l < .32))
+    out = np.ones(a.shape, np.float32) * _hexrgb(paper); out = out * (1 - ink_m[..., None] * (1 - _hexrgb(ink)) * .95)
+    out = _grain(out, .015, .8, seed)
+    return a + (np.clip(out, 0, 1) - a) * strength
+
+
+def ink_set(a, strength=1.0, inks=("#101820", "#e4572e", "#f2c14e"), paper="#f1ead9", seed=1):
+    """Screenprint/riso-style separation into the art director's OWN ink set (any 2-5 hex inks): nearest-ink flat fills, slight per-ink registration offset, paper tone, dropout."""
+    h, w = a.shape[:2]; s = max(h, w) / 2000; rng = np.random.default_rng(seed); P = np.stack([_hexrgb(i) for i in inks] + [_hexrgb(paper)])
+    d = ((a[:, :, None, :] - P[None, None, :, :]) ** 2).sum(-1); idx = d.argmin(-1); out = np.ones(a.shape, np.float32) * P[-1]
+    for k in range(len(inks)):
+        m = _shift((idx == k).astype(np.float32), (k % 2 * 2 - 1) * 1.5 * s * (k > 0), (k % 3 - 1) * 1.2 * s * (k > 0))
+        out = out * (1 - m[..., None] * (1 - P[k]) * .96) if k else out * (1 - m[..., None] * (1 - P[k]) * .96)
+    out = _grain(out, .02, .8, seed)
+    return a + (np.clip(out, 0, 1) - a) * strength
+
+
+def bloom(a, strength=1.0, seed=1):
+    """Colour-photo glow: highlight halation plus fine grain and a gentle vignette, the lens/film softness that removes digital edge crispness. Subtle by design."""
+    h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype(np.float32); v = 1 - .22 * (((x / w - .5) ** 2 + (y / h - .5) ** 2) * 2)
+    out = _halation(a, .72, .35, 6 * max(h, w) / 2000) * v[..., None]; out = _grain(out, .035, 1.0, seed)
+    return a + (np.clip(out, 0, 1) - a) * strength
+
+
 RECIPES = {
     "kodachrome": (kodachrome, "saturated warm slide film: strong reds/yellows, deep contrast, fine grain, slight halation"),
     "portra": (portra, "soft low-contrast colour negative: lifted blacks, gentle skin, yellow-teal greens"),
@@ -158,6 +205,10 @@ RECIPES = {
     "offset_litho": (offset_litho, "four-colour halftone with plate misregistration"),
     "riso": (riso, "two-ink risograph overprint with dropout and offset"),
     "gouache": (gouache, "flat posterised gouache with paper tooth, no gradients"),
+    "linocut": (linocut, "carved-block print: posterised shapes with gouge roughness, flat inks, paper tone, registration offset"),
+    "engraving": (engraving, "copperplate line engraving: parallel and cross-hatch lines instead of tone"),
+    "ink_set": (ink_set, "separation into the art director's own 2-5 hex inks with registration offset (pass inks=[...])"),
+    "bloom": (bloom, "subtle colour-photo halation, vignette and grain"),
     "crt": (crt, "television still: curvature, scanlines, aperture grille, bloom"),
 }
 

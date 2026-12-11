@@ -40,7 +40,7 @@ def mock() -> bool:
 
 
 def _ledger_path():
-    return (ROOT / "state" / "mock_ledger.jsonl") if mock() else LEDGER
+    return MOCK_LEDGER if mock() else LEDGER
 
 
 @contextlib.contextmanager
@@ -272,7 +272,7 @@ def chat(model, system, user, images=(), *, discipline, est_cost=0.05, edition=N
     ticket = reserve(w, f"{discipline}:{model}")
     try:
         if mock():
-            return _mock_chat(model, system, user, images, discipline, edition, json_mode, w)
+            return _mock_chat(model, system, user, images, discipline, edition, json_mode, min(w, est_cost) if est_cost else w * 0.3)
         return _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort, w)
     except Exception as e:
         log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, Truncated) else w, error=type(e).__name__)
@@ -290,7 +290,7 @@ def _mock_chat(model, system, user, images, discipline, edition, json_mode, w):
         from . import fixtures; fixtures.install()
     h = MOCK_HANDLERS.get(discipline)
     text = h(user, images, system) if h else (json.dumps({"mock": True, "note": f"mock reply from {model}"}) if json_mode else f"[mock {model} reply]")
-    log(kind="chat", model=model, discipline=discipline, edition=edition, cost=round(w * 0.3, 6), estimated=True, mock=True)
+    log(kind="chat", model=model, discipline=discipline, edition=edition, cost=round(w, 6), estimated=True, mock=True)      # w = the caller's expected cost (est_cost), so mock budgets behave like realistic ones
     return text
 
 
@@ -333,7 +333,7 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
     ticket = reserve(w, f"{discipline}:{model}")
     try:
         if mock():
-            return _mock_media("image", model, prompt, out, discipline, edition, w, refs)
+            return _mock_media("image", model, prompt, out, discipline, edition, w, refs, exp=est_cost)
         return _image(model, prompt, out, discipline, w, refs, edition, params)
     except Exception as e:
         log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)
@@ -345,14 +345,14 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
 MOCK_MEDIA = {}      # kind -> fn(prompt, out, refs, model) -> path ; installed by wonder.fixtures
 
 
-def _mock_media(kind, model, prompt, out, discipline, edition, w, refs, **kw):
+def _mock_media(kind, model, prompt, out, discipline, edition, w, refs, exp=None, **kw):
     _fault(f"{kind}:{discipline}")
     h = MOCK_MEDIA.get(kind)
     if h is None:
         from . import fixtures; fixtures.install()
         h = MOCK_MEDIA[kind]
     path = h(prompt, out, refs, model, **kw)
-    cost = round(w * 0.3, 6)
+    cost = round(min(w, exp) if exp else w * 0.3, 6)
     log(kind=kind, model=model, discipline=discipline, edition=edition, cost=cost, estimated=True, mock=True, file=str(path))
     return {"path": str(path), "cost": cost, "media_type": {"image": "image/png", "video": "video/mp4", "audio": "audio/wav"}[kind]}
 
@@ -370,7 +370,7 @@ def video(model, prompt, out, *, discipline, seconds=5, image=None, last_image=N
     ticket = reserve(w, f"{discipline}:{model}")
     try:
         if mock():
-            return _mock_media("video", model, prompt, out, discipline, edition, w, [x for x in (image, last_image) if x], seconds=seconds)
+            return _mock_media("video", model, prompt, out, discipline, edition, w, [x for x in (image, last_image) if x], exp=0.04 * seconds, seconds=seconds)
         raise NotImplementedError("Real video provider adapter is not wired until the request shape is verified in an authorised probe.")
     except Exception as e:
         log(kind="video", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)

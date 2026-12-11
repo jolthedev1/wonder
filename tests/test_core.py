@@ -552,7 +552,8 @@ def test_refine_intervention_replaces_head_only_on_holistic_win_and_protects(tmp
                    {"idea": "KEEP", "level": "strong", "evidence": ["x y z", "a b c"], "protect": [], "defects": []})
     fixtures.queue("pairwise_judge", {"verdict": "a"}, {"verdict": "b"}, {"verdict": "a"}, {"verdict": "b"})   # finalist compare (consistent), then new image wins in both orders
     s = Store(tmp_path); s.put_asset("p1", "still", {"shot": "x"}, department="photography")
-    out = build.refine(s, "p1", _still_craft(), build.Budget("e1", 5.0), crit=None)
+    from wonder import ecd
+    out = build.refine(s, "p1", _still_craft(), build.Budget("e1", 5.0), ecd.Allowance(critic_ratio=50), crit=None)      # ratio gating is tested separately
     assert out["state"] == "accepted" and out["interventions"] == ["edit"] and s.head("p1")["tool"] == "edit"
 
 
@@ -584,7 +585,7 @@ def test_refine_replace_idea_redraws_then_kill_drops_slot(tmp_path, monkeypatch)
     fixtures.queue("idea_critic", rep, {"idea": "KILL", "level": "weak", "evidence": [], "protect": [], "defects": [], "recommend": "slot cannot work"})
     craft = _still_craft(); craft.rebrief = lambda brief, v, ctx: {"shot": "new idea"}
     s = Store(tmp_path); s.put_asset("p1", "still", {"shot": "x"}, department="photography")
-    out = build.refine(s, "p1", craft, build.Budget("e1", 5.0), ecd.Allowance(finalists=1, redraws=1))
+    out = build.refine(s, "p1", craft, build.Budget("e1", 5.0), ecd.Allowance(finalists=1, redraws=1, critic_ratio=50))
     assert out["state"] == "killed" and out["redraws"] == 1 and s.asset("p1")["brief"]["shot"] == "new idea"
 
 
@@ -666,7 +667,7 @@ def test_engine_end_to_end_on_mocks_resumes_and_stays_within_cap(tmp_path, monke
     final = json.loads((e2.dir / "edition.json").read_text())
     assert final["kind"] == "normal" and final["products"] and final["barrier"]["tiles"] and final["grid"]["file"] and final["production"]["states"]
     assert final["costs"]["total_usd"] <= 12.0 and final["costs"]["estimated_usd"] > 0
-    assert all(p["readiness"]["blank and SKU"] == "needs confirmation" for p in final["products"])
+    assert all(p["readiness"].get("available colours") == "needs confirmation" for p in final["products"]) and any(p["artwork"].get("package") for p in final["products"])
     assert any(m["type"] == "video" for m in final["media"])
 
 

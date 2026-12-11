@@ -29,7 +29,7 @@ class Engine:
 
     def step(self, name, fn):
         if name in self.st["done"]: return self.st[name]
-        with llm.tag(edition=self.id):
+        with llm.tag(edition=self.id, department=name):
             out = fn()
         empty = out in (None, [], {}) or (isinstance(out, dict) and out.get("verdict") == "incomplete")
         if empty: self.log("step produced nothing; not cached", name); return out      # an empty/incomplete result must be retried after the owner authorises more, never frozen as done
@@ -118,13 +118,22 @@ class Engine:
     def _create_assets(self, pl, prop):
         S = self.store; S.put_asset("identity", "identity", prop["identity"], department="art_direction")
         if not S.head("identity"): S.add_version("identity", data=json.dumps(prop["identity"], indent=1).encode(), ext=".json", make_head=True)
+        for b in pl.get("bible", []):
+            S.put_asset(f"bible_{b['id']}", "bible", {"prompt": b["prompt"], "medium": b.get("medium", "editorial fashion photograph"), "subject_kind": b.get("subject_kind"), "aspect": "4:5", "potential": "normal", "name": b.get("name")}, soft_parents=["identity"], department="photography")
         for s in pl["stills"]:
-            S.put_asset(s["id"], "still", {**s["brief"], "assignment": s.get("assignment"), "slot": s.get("slot"), "potential": s.get("potential", "normal")}, soft_parents=["identity"], department=s.get("department", "photography"))
+            cont = [f"bible_{c}" for c in (s["brief"].get("continuity") or []) if f"bible_{c}" in S.ids()]
+            S.put_asset(s["id"], "still", {**s["brief"], "continuity": cont, "assignment": s.get("assignment"), "slot": s.get("slot"), "potential": s.get("potential", "normal")}, parents=cont, soft_parents=["identity"], department=s.get("department", "photography"))
         S.put_asset("barrier_pano", "still", {**pl["barrier"], "prompt": pl["barrier"]["prompt"], "aspect": "21:9", "potential": "high"}, soft_parents=["identity"], department="graphic")
         S.put_asset("barrier_final", "barrier", {"title": pl["barrier"].get("title", ""), "edition_label": pl["barrier"].get("edition_label", "")}, parents=["barrier_pano"], department="graphic")
         for a in pl["apparel"][:6]:
-            S.put_asset(f"{a['id']}_plate", "plate", {"prompt": a["plate_prompt"], "medium": a.get("medium", "vector emblem"), "technique": a.get("technique"), "aspect": "1:1", "potential": "normal"}, soft_parents=["identity"], department="apparel")
-            S.put_asset(f"{a['id']}_mockup", "mockup", {**{k: a.get(k) for k in ("name", "garment", "colour", "placement", "technique", "content", "rationale", "variants")}, "plate_asset": f"{a['id']}_plate"}, parents=[f"{a['id']}_plate"], department="apparel")
+            typed = bool(a.get("type_specs"))
+            S.put_asset(f"{a['id']}_plate", "typeplate" if typed else "plate", {"prompt": a.get("plate_prompt", ""), "medium": a.get("medium", "vector emblem"), "technique": a.get("technique"), "aspect": "1:1", "potential": "normal", "assignment": a.get("rationale"),
+                                                                                  **({"type_specs": a["type_specs"]} if typed else {}), "flat_art": bool(a.get("flat_art"))}, soft_parents=["identity"], department="apparel")
+            mk = {k: a.get(k) for k in ("name", "garment", "colour", "colour_name", "blank", "placement", "technique", "content", "rationale", "variants", "print_width_in", "retail_usd")}
+            S.put_asset(f"{a['id']}_mockup", "mockup", {**mk, "plate_asset": f"{a['id']}_plate"}, parents=[f"{a['id']}_plate"], department="apparel")
+            if a.get("onbody"):
+                S.put_asset(f"{a['id']}_onbody", "onbody", {"scene": a["onbody"].get("scene") if isinstance(a["onbody"], dict) else None, "plate_asset": f"{a['id']}_plate", "flat_asset": f"{a['id']}_mockup", "potential": "normal", "aspect": "4:5", "medium": "editorial fashion photograph"},
+                           parents=[f"{a['id']}_plate", f"{a['id']}_mockup"], department="apparel")
         for f in pl["films"][:3]:
             S.put_asset(f["id"], "clip", {"still_asset": f["still"], "seconds": f.get("seconds", 4), "technique": f.get("technique"), "motion_prompt": f.get("motion_prompt", "")}, parents=[f["still"]], department="film")
             S.put_asset(f"{f['id']}_sound", "sound", {"plan": f.get("sound", {}), "seconds": f.get("seconds", 4)}, parents=[f["id"]], department="sound")
@@ -138,7 +147,8 @@ class Engine:
         for a in pl["apparel"]: ledger.record(self.id, "apparel", {"garment": a.get("garment"), "technique": a.get("technique"), "content": a.get("content"), "colour": a.get("colour")}, a["id"], path=self.ledger_path)
         return {"recorded": len(pl["stills"]) + len(pl["apparel"])}
 
-    CRAFTS = {"still": lambda d: disciplines.ImageCraft(d), "plate": lambda d: disciplines.PlateCraft(), "mockup": lambda d: disciplines.MockupCraft(), "clip": lambda d: disciplines.FilmCraft()}
+    CRAFTS = {"still": lambda d: disciplines.ImageCraft(d), "plate": lambda d: disciplines.PlateCraft(), "typeplate": lambda d: disciplines.TypePlateCraft(), "mockup": lambda d: disciplines.MockupCraft(), "clip": lambda d: disciplines.FilmCraft(),
+              "bible": lambda d: disciplines.BibleCraft(), "onbody": lambda d: disciplines.OnBodyCraft()}
 
     def _build_all(self):
         S = self.store; outcomes = self.st.setdefault("outcomes", {})
@@ -154,6 +164,8 @@ class Engine:
                     if kind in self.CRAFTS:
                         craft = self.CRAFTS[kind](a.get("department") or "photography")
                         al = ecd.allocate(a["brief"].get("potential", "normal"), self.budget.remaining(), craft.est_attempt)
+                        nv = len(a["brief"].get("type_specs") or []) if kind == "typeplate" else (len(a["brief"].get("variants") or []) if kind == "mockup" else 0)
+                        if nv: al.drafts = max(1, min(al.drafts, nv))          # deterministic crafts draw only the art director's own variants: no identical duplicates
                         outcomes[aid] = build.refine(S, aid, craft, self.budget, al, crit=self.crit)
                     else:
                         outcomes[aid] = self._derived(aid, a)
@@ -185,7 +197,7 @@ class Engine:
     def _department_review(self):
         S = self.store; out = {}
         for dep in ("photography", "illustration", "graphic", "apparel"):
-            items = [(i, S.path(i)) for i in S.ids() if (S.asset(i).get("department") == dep) and S.asset(i)["kind"] in ("still", "mockup") and S.path(i)]
+            items = [(i, S.path(i)) for i in S.ids() if (S.asset(i).get("department") == dep) and S.asset(i)["kind"] in ("still", "mockup", "onbody") and S.path(i)]
             if len(items) < 2: continue
             try:
                 self.budget.check(0.05, f"{dep} review"); fn = self.crit.fashion_review if dep == "apparel" else self.crit.contact_review

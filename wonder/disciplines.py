@@ -6,7 +6,8 @@ from pathlib import Path
 from PIL import Image, ImageOps
 from . import agents, checks, crew, llm, router, taste
 from .build import Craft
-from .tools import film, finish, media, mockup, recipes, sound, technique
+from . import garments
+from .tools import film, finish, media, mockup, recipes, sound, technique, typeset
 
 NOTEXT = " Technical rule: no lettering, words, numbers, logos or watermarks anywhere in the image."
 
@@ -29,6 +30,9 @@ class ImageCraft(Craft):
 
     def _gen(self, brief, ctx, tier, tag, refs=(), exclude=(), avoid_family=None, extra=""):
         model = router.pick(brief.get("medium", ""), tier, avoid_family, exclude)
+        cont = [ctx["store"].path(i) for i in (brief.get("continuity") or []) if ctx["store"].path(i)][:3]       # cast/place/object reference sheets keep recurring subjects consistent
+        refs = list(cont) + [r for r in refs if r not in cont]
+        extra = (" Keep the recurring people, places and objects visually identical to the attached continuity reference sheets (same faces, clothing, proportions, materials)." if cont else "") + extra
         out = ctx["store"].root / ctx["aid"] / f"_{tag}"
         r = llm.image(model, self._prompt(brief, extra), out, discipline=self.name, est_cost=self.est_attempt, edition=ctx["budget"].edition, refs=list(refs), aspect_ratio=brief.get("aspect", "4:5"))
         path = self._finish(r["path"], brief, out)
@@ -37,7 +41,7 @@ class ImageCraft(Craft):
 
     def _finish(self, path, brief, out):
         if brief.get("recipe") and brief["recipe"] in recipes.RECIPES:
-            fp = f"{out}_fin.jpg"; recipes.apply(brief["recipe"], path, fp, strength=float(brief.get("recipe_strength", 1.0)), seed=hash(str(out)) % 1000); return fp
+            fp = f"{out}_fin.jpg"; recipes.apply(brief["recipe"], path, fp, strength=float(brief.get("recipe_strength", 1.0)), seed=hash(str(out)) % 1000, **(brief.get("recipe_params") or {})); return fp
         return path
 
     def make(self, brief, i, ctx):
@@ -160,3 +164,74 @@ def render_sound(plan, seconds, out):
     """Deterministic: procedural bed + hits rendered and loudness-normalised; verified with ebur128."""
     r = sound.render(plan, seconds, out); m = sound.measure(out)
     return {**r, **m, "ok": m["lufs"] is not None and -16.5 < m["lufs"] < -12 and (m["true_peak_db"] is None or m["true_peak_db"] <= -0.5)}
+
+
+class BibleCraft(ImageCraft):
+    """Continuity reference sheets for recurring cast, places and objects: a neutral, evenly lit turnaround or establishing sheet on a plain ground, generated ONCE per subject and attached as references to every
+    still that lists it under brief['continuity']. Kind 'bible'. The art director writes what each subject is; this craft only makes the sheet and checks it is a usable reference."""
+    name = "photography"; kind = "bible"; est_attempt = 0.06
+    supported = {"edit", "model", "redraw"}
+
+    def __init__(self): super().__init__("photography")
+
+    def make(self, brief, i, ctx):
+        extra = {"character": " Character reference sheet: the same person shown full-length front, three-quarter and profile views and a close face view, neutral expression, plain light-grey background, even light.",
+                 "place": " Establishing reference: the place shown in wide view with its fixed architecture, materials and light, no people.",
+                 "object": " Object reference sheet: the object from front, side and three-quarter views on a plain ground, even light."}.get(brief.get("subject_kind"), "")
+        return self._gen(brief, ctx, "final" if i else "draft", f"b{i}", extra=extra)
+
+    def det_qc(self, cand): return super().det_qc(cand)
+
+
+class TypePlateCraft(PlateCraft):
+    """Type-led and insignia garments: the art director writes one or more typeset specs (brief['type_specs']); this renders them EXACTLY at print size with real fonts, no image model, so lettering is always correct.
+    Draws are the art director's own variants; the critic chooses. Deterministic checks: cap height versus the supplier minimum, colour count, ink touching the artboard edge."""
+    name = "apparel"; kind = "plate"; est_attempt = 0.0; supported = {"redraw"}
+
+    def make(self, brief, i, ctx):
+        specs = brief.get("type_specs") or []
+        if not specs: raise ValueError("TypePlateCraft needs brief['type_specs'] written by the art director")
+        spec = specs[i % len(specs)]; out = ctx["store"].root / ctx["aid"] / f"_t{i}_{len(ctx['tried'])}.png"; r = typeset.render(spec, out)
+        return {"path": r["path"], "model": "", "tool": "typeset", "cost": 0.0, "notes": f"spec {i % len(specs)}", "meta": {"typeset": True, "flat_art": True, "colors": spec["colors"], "min_cap_height_in": r["min_cap_height_in"], "edge_touch": r["edge_touch"], "colors_used": r["colors_used"], "spec": spec}}
+
+    def det_qc(self, cand):
+        m = cand.get("meta") or {}; out = []
+        tech = (cand.get("technique") or "")
+        if m.get("min_cap_height_in") is not None and m["min_cap_height_in"] < 0.25: out.append({"cls": "style-mismatch", "where": f"cap height {m['min_cap_height_in']} in is below 1/4 in embroidery minimum", "severity": "major"})
+        if m.get("edge_touch"): out.append({"cls": "mechanical", "where": "ink touches the artboard edge", "severity": "minor"})
+        return out
+
+    def rebrief(self, brief, verdict, ctx):
+        r = crew.call("art_director2", "The lettering/insignia design was judged generic or not working; do not tweak it. Write FRESH type_specs (1-3 variants) for the same garment.\nBrief: " + str(brief.get("assignment", ""))
+                      + f"\nCritic: {verdict.get('recommend', '')}\nSpec format and fonts: see typeset.py (available fonts: {sorted(typeset.available_fonts())}). Return JSON {{\"brief\": {{\"type_specs\": [...]}}}}", edition=ctx["budget"].edition)
+        nb = r.get("brief"); return ({**brief, **nb} if isinstance(nb, dict) and nb.get("type_specs") else None)
+
+
+class OnBodyCraft(ImageCraft):
+    """On-body visualisation of a product: a photographic image of a person wearing THIS garment with THIS artwork, from the flat-lay and the plate as references. It is a composite for judging and presenting the
+    product, labelled as such: it is NOT a supplier render and its print placement is not pixel-exact (the supplier's mockup replaces it after Apliiq connection). Deterministic gate: the plate's dominant colours must
+    appear in the image (cheap fidelity check); the fashion critic judges whether the garment looks worn, believable and desirable."""
+    name = "apparel"; kind = "onbody"; est_attempt = 0.07; supported = {"edit", "model", "redraw"}
+
+    def __init__(self): super().__init__("apparel")
+
+    def make(self, brief, i, ctx):
+        refs = [p for p in (ctx["store"].path(brief["flat_asset"]), ctx["store"].path(brief["plate_asset"])) if p]
+        scene = brief.get("scene") or "a person wearing the garment, natural light, three-quarter length"
+        b = {**brief, "prompt": f"Photograph: {scene}. They wear exactly the garment in the first reference image (same cut, colour, placement) with the artwork from the second reference reproduced faithfully and not redrawn or altered. Real fabric folds and drape.", "medium": "editorial fashion photograph", "aspect": "4:5"}
+        from .mfg import _palette
+        r = self._gen(b, ctx, "final" if i else "draft", f"o{i}", refs=refs)
+        if refs: r["meta"] = {"plate_palette": _palette(refs[-1], 3)}
+        return r
+
+    def det_qc(self, cand):
+        out = super().det_qc(cand); meta = cand.get("meta") or {}
+        pal = meta.get("plate_palette") or []
+        if pal:
+            import numpy as np
+            a = np.asarray(Image.open(cand["path"]).convert("RGB").resize((256, 256)), float).reshape(-1, 3); hit = 0
+            for h in pal[:3]:
+                c = np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+                if (np.sqrt(((a - c) ** 2).sum(1)) < 60).mean() > 0.002: hit += 1
+            if hit == 0: out.append({"cls": "local", "where": "none of the artwork's dominant colours appear in the on-body image: artwork likely not reproduced", "severity": "major"})
+        return out

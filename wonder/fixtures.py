@@ -88,10 +88,14 @@ def _world_bible(u, im, s):
 def _plan(u, im, s):
     stills = [{"id": f"s{i:02d}", "department": ["photography", "illustration", "graphic"][i % 3], "slot": f"slot {i}", "assignment": f"moment {i}", "potential": "high" if i == 0 else "normal",
                "brief": {"prompt": f"[FIXTURE] moment {i}", "medium": ["analogue colour photograph", "woodcut or linocut", "mid-century poster illustration"][i % 3], "aspect": "4:5", "recipe": ["kodachrome", "none", "riso"][i % 3], "ref_terms": ["poster"], "use_refs": False}} for i in range(1, 7)]
-    apparel = [{"id": f"a{i}", "name": f"[FIXTURE] garment {i}", "garment": g, "colour": c, "placement": pl, "technique": t, "content": ct, "plate_prompt": f"[FIXTURE] plate {i}", "rationale": "fixture", "variants": [{"colour": c, "placement": pl, "scale": 1.0}, {"colour": "#222222", "placement": pl, "scale": 0.9}]}
-               for i, (g, c, pl, t, ct) in enumerate([("tee", "#1d3b2f", "chest", "screenprint", "image"), ("hoodie", "#223355", "left_chest", "embroidery", "insignia"), ("crewneck", "#8a2b2b", "chest", "screenprint", "type-led"), ("cap", "#e8dfc8", "front", "embroidery", "no image")], 1)]
+    spec = {"w_in": 8, "h_in": 8, "colors": ["#1e2c22", "#c9a227"], "items": [{"type": "circle", "cx": .5, "cy": .5, "r_in": 3.6, "width_in": .08}, {"type": "text", "text": "FIXTURE", "font": "playfair", "size_in": 1.0, "x": .5, "y": .5, "color": 1}]}
+    apparel = [{"id": f"a{i}", "name": f"[FIXTURE] garment {i}", "garment": g, "blank": bl, "colour": c, "colour_name": None, "placement": pl, "technique": t, "content": ct, "plate_prompt": f"[FIXTURE] plate {i}", "rationale": "fixture", "print_width_in": 8, "retail_usd": 48,
+                "flat_art": i == 2, **({"type_specs": [spec]} if ct == "type-led" else {}), **({"onbody": {"scene": "[FIXTURE] a person wearing it"}} if i == 1 else {}), "variants": [{"colour": c, "placement": pl, "scale": 1.0}, {"colour": "#222222", "placement": pl, "scale": 0.9}]}
+               for i, (g, bl, c, pl, t, ct) in enumerate([("tee", "Comfort Colors Heavyweight Tee", "#1d3b2f", "chest", "dtg", "image"), ("hoodie", "Unisex Premium Pullover Hoodie", "#223355", "left_chest", "embroidery", "insignia"), ("crewneck", "Heavyweight Crewneck Sweatshirt", "#8a2b2b", "chest", "dtg", "type-led"), ("cap", "Classic Dad Hat", "#e8dfc8", "front", "embroidery", "no image")], 1)]
+    bible = [{"id": "b1", "subject_kind": "character", "name": "[FIXTURE] the ferryman", "prompt": "[FIXTURE] a ferryman", "medium": "editorial fashion photograph"}]
+    for s_ in stills[:2]: s_["brief"]["continuity"] = ["b1"]
     films = [{"id": "f1", "still": "s01", "seconds": 3, "technique": "ken_burns", "motion_prompt": "fixture", "sound": {"bed": {"kind": "room", "gain": 0.4}, "hits": [{"t": 1.0, "what": "tap", "gain": 0.7}]}}]
-    return {"approach": {"identity": {"name": "Fixture identity", "palette": ["#1e2c22", "#f4efe4"]}, "stills": stills, "barrier": {"prompt": "[FIXTURE] barrier", "medium": "mid-century poster illustration", "title": "Fixture Chapter", "edition_label": "No. 001"}, "apparel": apparel, "films": films}}
+    return {"approach": {"identity": {"name": "Fixture identity", "palette": ["#1e2c22", "#f4efe4"]}, "stills": stills, "bible": bible, "barrier": {"prompt": "[FIXTURE] barrier", "medium": "mid-century poster illustration", "title": "Fixture Chapter", "edition_label": "No. 001"}, "apparel": apparel, "films": films}}
 
 
 DEFAULTS = {

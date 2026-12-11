@@ -63,7 +63,7 @@ def refine(store, aid, craft, budget, allowance=None, crit=None):
                     budget.check(craft.est_attempt, f"{aid} draft {i + 1}")
                     c = craft.make(brief, i, ctx)
                     v = store.add_version(aid, src=c["path"], ext=craft.ext, model=c.get("model", ""), tool=c.get("tool", ""), cost=c.get("cost", 0), estimated=c.get("estimated", False),
-                                          notes=c.get("notes", ""), provenance={"phase": "draft", "i": i})
+                                          notes=c.get("notes", ""), provenance={"phase": "draft", "i": i, **({"meta": c["meta"]} if c.get("meta") else {})})
                     c.update(n=v["n"], defects=craft.det_qc(c)); pool.append(c)
                 alive = [c for c in pool if not any(d.get("severity") == "fatal" for d in c["defects"])] or pool
                 for c in alive:
@@ -107,7 +107,7 @@ def refine(store, aid, craft, budget, allowance=None, crit=None):
                 new = craft.fix(ch["kind"], inc, brief, inc["verdict"], ctx)
                 if not new: continue
                 nv = store.add_version(aid, src=new["path"], ext=craft.ext, model=new.get("model", ""), tool=new.get("tool", ""), cost=new.get("cost", 0), estimated=new.get("estimated", False),
-                                       notes=f"intervention {ch['kind']}: {ch['why']}", provenance={"phase": "intervention", "kind": ch["kind"], "from": inc["n"]})
+                                       notes=f"intervention {ch['kind']}: {ch['why']}", provenance={"phase": "intervention", "kind": ch["kind"], "from": inc["n"], **({"meta": new["meta"]} if new.get("meta") else {})})
                 new.update(n=nv["n"], defects=craft.det_qc(new)); out["interventions"].append(ch["kind"])
                 budget.check(0.1, "compare")
                 w = crit.compare(craft.preview(new), craft.preview(inc), discipline=craft.name, protect=inc["verdict"].get("protect", ()), focus=ch["why"], edition=budget.edition, avoid_family=fam, orders=allowance.compare_orders)
@@ -131,7 +131,8 @@ def _meets_bar(v, craft):
 def _critic_over_ratio(aid, allowance):
     k = llm.spent_kinds(asset=aid)
     gen = sum(k.get(x, 0.0) for x in ("image", "video", "audio"))
-    return k.get("chat", 0.0) > allowance.critic_ratio * gen + 0.04
+    floor = 0.5 if gen == 0 else 0.04          # deterministic crafts (type, mockups) have no generation spend: the critic still gets a fixed allowance
+    return k.get("chat", 0.0) > allowance.critic_ratio * gen + floor
 
 
 def _end(store, aid, out, state, level, reason, cand, head=True):

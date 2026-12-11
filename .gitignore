@@ -10,3 +10,7 @@ ledger.jsonl.bak
 .DS_Store
 dist/
 state/tmp/
+state/mock_ledger.jsonl*
+state/reservations_mock.json*
+state/*.lock
+state/integration_log.jsonl

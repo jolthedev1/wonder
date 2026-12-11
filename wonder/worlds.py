@@ -1,13 +1,14 @@
 """Editorial world development: research pack -> world bible (premise, logic, tone, inhabitants, places, objects, rituals, 8-16 piece opportunities, apparel opportunities, Barrier idea)
 -> art-direction identities (several DISTINCT interpretations of one premise) -> the production plan the art director writes (pieces, apparel, films) with variety SUGGESTIONS from code."""
 import json
-from . import crew, research, variety
+from . import crew, garments, research, variety
+from .tools import recipes
 
 PIECE_SCHEMA = ('{"identity": {"name":..., "emotional_register":..., "palette":[hex...], "type_pairing":..., "motifs":[...], "photographic_vocabulary":..., "illustration_vocabulary":..., "constraints":[...]}, '
                 '"stills": [{"id":"s01", "department": "photography|illustration|graphic", "slot": "what this piece is in the edition", "assignment": "the moment/subject", "potential": "high|normal|low", '
-                '"brief": {"prompt":..., "medium":..., "tradition":..., "aspect":"4:5", "recipe":"none or a finishing recipe", "recipe_strength":1.0, "ref_terms":[...], "use_refs":false, "constraints":[...]}}], '
+                '"brief": {"prompt":..., "medium":..., "tradition":..., "aspect":"4:5", "recipe":"none or a finishing recipe", "recipe_strength":1.0, "recipe_params":{}, "continuity":["bible ids of recurring cast/places/objects shown"], "ref_terms":[...], "use_refs":false, "constraints":[...]}}], '
                 '"barrier": {"prompt":..., "medium":..., "title":..., "edition_label":...}, '
-                '"apparel": [{"id":"a1", "name":..., "garment":"tee|hoodie|crewneck|cap", "colour":"#hex", "placement":"...", "technique":"embroidery|screenprint|dtg|patch", "content":"image|type-led|insignia|no image", '
+                '"bible": [{"id":"b1", "subject_kind":"character|place|object", "name":..., "prompt": "what this recurring subject is, concretely", "medium":"editorial fashion photograph"}], "apparel": [{"id":"a1", "name":..., "garment":"tee|hoodie|crewneck|cap", "blank":"EXACT blank name or style code from the CATALOGUE list", "colour":"#hex (rendering)", "colour_name":"an Apliiq colour name if known else null", "placement":"...", "technique":"embroidery|dtg|patch|label (screenprint cannot be dropshipped)", "print_width_in": 8, "retail_usd": 48, "flat_art": false, "content":"image|type-led|insignia|no image", "type_specs":[{"w_in":8,"h_in":8,"colors":["#hex"],"items":["see typeset.py: text/rule/circle/star/rect items"]}], "onbody": {"scene": "who wears it, where, light"}, '
                 '"plate_prompt": "art plate on a flat plain background, no lettering", "rationale": "why a person would want to WEAR this", "variants":[{"colour":..., "placement":..., "scale":1.0}]}], '
                 '"films": [{"id":"f1", "still": "s01", "seconds": 4, "technique": "ken_burns|i2v_draft_480p", "motion_prompt":..., "sound": {"bed": {"kind": "room|wind|rain", "gain": 0.4}, "hits": [{"t": 1.0, "what": "tap|thunk|whoosh|chime|footstep", "gain": 0.7}]}}], '
                 '"captions": "to be written separately"}')
@@ -43,5 +44,7 @@ def plan(world, identity, edition, n_stills=10):
     r = crew.call("art_director2", f"Write the production plan for this edition inside the chosen identity. {n_stills} stills across photography/illustration/graphic (varied medium, scale, mood: one world, different artistic experiences; "
                   f"never one house look), one Chapter Barrier, FOUR apparel products designed garment-first (people must want to wear them; type-led or no-image garments are welcome; not souvenirs), two short films with sound plans. "
                   f"Variety SUGGESTIONS from code (optional provocations, you have full discretion and may overrule them): {json.dumps(sugg)}. Known defaults to challenge: {json.dumps(variety.vocab()['defaults_to_challenge'])}. "
+                  f"FINISHING RECIPES (tools you may specify per piece, or none; recipe_params e.g. {{\"inks\": [hex...]}} for ink_set/linocut): {', '.join(recipes.RECIPES)}. Models do not honour print media (woodcut, linocut, engraving, risograph): choose those recipes to make the medium true. "
+                  f"Recurring cast, places or objects need a 'bible' entry and 'continuity' ids on every still that shows them. CATALOGUE (choose each garment's blank EXACTLY from this list; unknown fields mean needs confirmation):\n" + "\n".join(garments.menu(["tee", "hoodie", "crewneck", "cap"], 40)) + "\n"
                   f"Return JSON {{\"approach\": {PIECE_SCHEMA}}}\n\nWORLD: {json.dumps(world)[:4500]}\nIDENTITY: {json.dumps(identity)[:2500]}", edition=edition)
     return r["approach"]
