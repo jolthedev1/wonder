@@ -326,8 +326,24 @@ def test_ideation_bench_pool_is_anonymous_and_reveal_joins(tmp_path, monkeypatch
     ed = json.loads((tmp_path / "ed" / "edition.json").read_text())
     assert all("_m" not in i and "model" not in i for i in ed["ideas"])
     key = json.loads((tmp_path / "b" / "key.json").read_text()); assert len(key) == 12
-    monkeypatch.setattr(hq, "state", lambda eid: {"decisions": {"idea:I001": {"verdict": "approve"}, "idea:I002": {"verdict": "reject"}}})
-    r = bench.reveal(); assert sum(v["n"] for v in r["by_model"].values()) == 2
+    monkeypatch.setattr(hq, "state", lambda eid: {"decisions": {"idea:I001": {"verdict": "love"}, "idea:I002": {"verdict": "reject"}}})
+    (tmp_path / "b" / "roster.json").write_text(json.dumps({"models": [{"id": "m1", "vision": True}, {"id": "m2", "vision": False}]}))
+    r = bench.reveal(); assert sum(v["n"] for v in r["by_model"].values()) == 2 and set(r["by_input_group"]) <= {"with reference images", "text-only"}
     for a in bench.ARMS:
         t, _ = bench.assignment(a, 4, __import__("random").Random(1))
         assert "ideas" in t
+
+
+def test_finish_steps_are_valid_and_shape_preserving(tmp_path):
+    import numpy as np
+    from wonder.tools import finish
+    a = np.random.default_rng(1).random((120, 160, 3)).astype(np.float32)
+    steps = [("tone_curve", {"contrast": .3}), ("split_tone", {"shadow": (0, 0, .03), "highlight": (.03, .01, 0)}), ("saturation", {"k": .9}),
+             ("halation", {"amount": .1, "radius": 4}), ("grain", {"amount": .03}), ("vignette", {"strength": .2})]
+    out = finish.finish(a, steps)
+    assert out.shape == a.shape and out.min() >= 0 and out.max() <= 1 and not np.allclose(out, a)
+    assert finish.crop_to(a, 1.0).shape[:2] == (120, 120)
+    try:
+        finish.finish(a, [("os_system", {})]); assert False
+    except ValueError:
+        pass

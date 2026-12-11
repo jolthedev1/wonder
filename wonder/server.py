@@ -50,6 +50,12 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/editions":
             ids = sorted(p.parent.name for p in EDITIONS.glob("*/edition.json"))
             return self._send(200, ids)
+        if path == "/api/ideation/reveal":
+            try:
+                from . import bench
+                return self._send(200, bench.reveal())
+            except (OSError, ValueError, KeyError):
+                return self._send(404, {"error": "no benchmark results yet"})
         if path == "/api/overview":
             return self._send(200, hq.overview())
         if path.startswith("/api/state/"):

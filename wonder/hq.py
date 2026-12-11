@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 EDITIONS = ROOT / "editions"
-VERDICTS = ("approve", "reject", "refine", "note")
+VERDICTS = ("approve", "reject", "refine", "note", "love", "like", "potential")
 
 
 def _edir(eid):

@@ -12,6 +12,7 @@ KNOW = ROOT / "knowledge"
 FEEDBACK = ROOT / "taste" / "feedback.jsonl"
 
 ROLE_TAGS = {  # which reference tags matter most per role
+    "ideator": ["variety", "territories", "charm", "comprehension", "photography"],
     "director": ["variety", "territories", "charm", "comprehension", "photography"],
     "critic": ["comprehension", "charm", "brand", "variety", "apparel"],
     "art_director": ["apparel", "brand", "photography"],

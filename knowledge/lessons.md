@@ -19,3 +19,10 @@
 - **Critics too enthusiastic**, and they were shown the premise alongside the image. Critic role now compares against a blind description and is told praise is rare.
 - **Apparel repeated twice**: the developer copies the batch's last instruction literally. Collections must be designed as a set, per product, from the world (not the hero), in the director/art-director/editor roles.
 - **Economics, Stage 2 (verified):** critics $0.544 (41%), images $0.300 (23%), triage $0.140, refinement $0.112, development $0.110, seeds $0.110. The expensive thing was critiquing large batches that were misaligned. New funnel moves judgment earlier and cheaper (text-only editor on 8 worlds, ~$0.07) and spends on pictures for at most 3 worlds; one critic call, Gemini not Claude (~$0.12 vs ~$0.25); blind read by a cheap vision model (~$0.02 each); free deterministic gates in code first. Expected ~$0.55-0.70 for a funnel that outputs storyboards and range scenes, proposed cap $0.90.
+
+## Ideation benchmark (stage "ideation", cap $0.80; actual spend $0.885, an overshoot of $0.085)
+- Only 18 of 40 (model x method) cells completed; 90 ideas generated, 54 shown. DeepSeek and Mistral produced no usable cell; association produced none.
+- Cause 1: `max_tokens=3000` was too low for reasoning-heavy models (finish_reason=length); 10 failed calls still cost about $0.28 (32% of the budget) and their replies were not kept. Should have smoke-tested one cell per model first.
+- Cause 2: my per-call cost estimates ran low (Gemini ~$0.07 vs 0.045 est; Opus ~$0.08 vs 0.05), and calls in flight finished after the guard let them start, so the cap was exceeded by ~11%. Guard now reserves 1.5x the estimate. A hard guarantee would need a per-call max_tokens-based worst-case cost.
+- Fable 5.2 was replaced by Opus 5.5 to fit the cap.
+- Interpretation caution: the grid is incomplete and unbalanced, so by-model comparisons are provisional; association is untested; Gemini, Kimi, Opus have missing cells.

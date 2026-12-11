@@ -10,7 +10,7 @@
 
 | # | Workstream | Status now | Validation (benchmark, owner sees) | Est. cost | No-spend work |
 |---|---|---|---|---|---|
-| 1 | Creative ideation | Harness built (`wonder/bench.py`, `bench/ideation/`), 5 methods (unrestricted, lens, research, blend, association) x 8 models, roster set; unrun | anonymous unfiltered premises in HQ; owner marks; reveal per model/method | ~$0.6, proposed cap $0.80 | lens/seed decks; discovered-lens log |
+| 1 | Creative ideation | Benchmark RAN (partial: 18 of 40 cells, $0.885 of $0.80 cap, overshoot disclosed); 54 anonymous premises await owner marks in HQ (/ideas.html) | owner marks, then reveal | top-up needs new authorisation | lens/seed decks |
 | 2 | Editorial world-building | Roles + 12-beat bibles proven in Stage 3 | develop only owner-approved premises | ~$0.2 per world | depth gate |
 | 3 | Art direction | Role exists; 48-file style library written (`knowledge/style_library/`) | same premise, 3 interpretations, shown as images | ~$0.5 | deepen thin style files |
 | 4 | Photography | Stage 3 photos clean but "AI look"; finishing not built | 4 briefs x 5 models x 2 direction styles, raw vs finished | $1.5-4 (cap ~$3) | finishing module, contact sheets, owner labels on existing photos |

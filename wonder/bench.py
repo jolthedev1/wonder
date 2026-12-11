@@ -4,7 +4,7 @@ Arms (methods) x models, each given the SAME Wonder context (+ reference images 
 Files: bench/ideation/roster.json (models), key.json (secret mapping, never served), results.jsonl (raw), editions/ideation-bench/edition.json (anonymous pool)."""
 import json, random, time, concurrent.futures as cf
 from pathlib import Path
-from . import agents, seeds, research, hq
+from . import agents, seeds, research, hq, taste, llm
 
 ROOT = Path(__file__).resolve().parent.parent
 B = ROOT / "bench" / "ideation"
@@ -43,17 +43,19 @@ def assignment(arm, n, rng, data=None):
 def run_cell(model, arm, n=6, seed=0, edition="ideation-bench", est=0.03, vision=False):
     rng = random.Random(f"{model}|{arm}|{seed}")
     task, meta = assignment(arm, n, rng)
-    text = agents.ask("ideator", task, model, discipline=f"ideation:{arm}", est_cost=est, edition=edition, json_mode=True, max_tokens=4000,
-                      refs=vision, k_pos=5, k_neg=3)
+    refs = taste.visual_refs("ideator", None, 3, 2) if vision else []
+    text = agents.ask("ideator", task, model, discipline=f"ideation:{arm}", est_cost=est, edition=edition, json_mode=True, max_tokens=3000,
+                      refs=vision, k_pos=3, k_neg=2)
     ideas = agents.parse_json(text)["ideas"]
-    return {"model": model, "arm": arm, "meta": meta, "ideas": [i for i in ideas if isinstance(i, dict) and i.get("premise")][:n], "ts": time.time()}
+    return {"model": model, "arm": arm, "meta": meta, "task": task, "context": {"visual_refs": vision, "ref_captions": [c for _, c in refs], "text_context_chars": len(taste.context("ideator"))},
+            "raw_reply": text, "ideas": [i for i in ideas if isinstance(i, dict) and i.get("premise")][:n], "ts": time.time()}
 
 
-def run(arms=ARMS, per_cell=6, seed=0, workers=4):
+def run(arms=ARMS, per_cell=5, seed=0, workers=4):
     roster = json.loads((B / "roster.json").read_text())["models"]
     B.mkdir(parents=True, exist_ok=True)
     done = {(r["model"], r["arm"]) for r in _results()}
-    jobs = [(m, a) for m in roster for a in arms if (m["id"], a) not in done]
+    jobs = [(m, a) for a in arms for m in roster if (m["id"], a) not in done]  # arm-major: if the cap stops us, whole arms are complete
 
     def one(j):
         m, a = j
@@ -90,14 +92,40 @@ def build_pool(per_cell_shown=3, seed=1):
     return len(pool)
 
 
+MARKS = ("love", "like", "potential", "reject")
+
+
+def cell_costs():
+    """Exact per (model, arm) cost from the ledger (one call per cell)."""
+    out = {}
+    for r in llm.ledger_rows("ideation"):
+        d = r.get("discipline", "")
+        if d.startswith("ideation:"):
+            k = (r["model"], d.split(":", 1)[1]); out[k] = out.get(k, 0.0) + float(r.get("cost") or 0)
+    return out
+
+
 def reveal(eid="ideation-bench"):
-    """Join the owner's marks to the hidden key: per model and per arm, the share of premises marked excites / something here / no."""
+    """Join the owner's marks to the hidden key. Per model, per method, per model x method, and vision-vs-text-only groups, with cost per Love/Like.
+    Reading guide: models with reference images and text-only models differ in input, so compare within each group first."""
     key = json.loads((B / "key.json").read_text()); st = hq.state(eid)["decisions"]
-    def blank(): return {"approve": 0, "refine": 0, "reject": 0, "n": 0}
-    by_m, by_a = {}, {}
+    roster = {m["id"]: m for m in json.loads((B / "roster.json").read_text())["models"]}
+    cost = cell_costs(); results = _results()
+    shown = {}
+    for k in key.values(): shown[(k["model"], k["arm"])] = shown.get((k["model"], k["arm"]), 0) + 1
+    def blank(): return {m: 0 for m in MARKS} | {"n": 0, "usd": 0.0}
+    by_m, by_a, by_c, by_g = {}, {}, {}, {}
     for iid, v in st.items():
         k = key.get(iid.split(":", 1)[-1])
-        if not k or v["verdict"] not in ("approve", "refine", "reject"): continue
-        for tab, name in ((by_m, k["model"]), (by_a, k["arm"])):
+        if not k or v["verdict"] not in MARKS: continue
+        grp = "with reference images" if roster.get(k["model"], {}).get("vision") else "text-only"
+        for tab, name in ((by_m, k["model"]), (by_a, k["arm"]), (by_c, f"{k['model']} | {k['arm']}"), (by_g, grp)):
             c = tab.setdefault(name, blank()); c[v["verdict"]] += 1; c["n"] += 1
-    return {"by_model": by_m, "by_arm": by_a}
+    for name, c in by_m.items(): c["usd"] = round(sum(u for (m, a), u in cost.items() if m == name), 4)
+    for name, c in by_a.items(): c["usd"] = round(sum(u for (m, a), u in cost.items() if a == name), 4)
+    for tab in (by_m, by_a):
+        for c in tab.values():
+            good = c["love"] + c["like"]; c["love_like_rate"] = round(good / c["n"], 2) if c["n"] else None
+            c["usd_per_love_or_like"] = round(c["usd"] / good, 4) if good else None
+    return {"by_model": by_m, "by_method": by_a, "by_model_and_method": by_c, "by_input_group": by_g,
+            "generated": sum(len(r["ideas"]) for r in results), "shown": len(key), "total_usd": round(sum(cost.values()), 4)}

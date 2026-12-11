@@ -75,7 +75,7 @@ def authorized_caps():
 
 def reserve(est_cost: float):
     """Refuse the call unless its stage is authorised and stage cap + global ceiling hold, counting in-flight calls. Returns a ticket."""
-    est = max(float(est_cost), 0.0)
+    est = max(float(est_cost), 0.0) * 1.5  # estimates run low (ideation overshot its cap by 11%): reserve with a margin
     stage = os.environ.get("WONDER_STAGE", "none")
     caps = authorized_caps()
     cap = caps.get(stage, 0.0)
