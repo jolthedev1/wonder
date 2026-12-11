@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_0_0",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796984138.016011,
+ "rights": {},
+ "brief": {
+  "prompt": "Wide photograph from a camera boat at water level, mid-afternoon, cloudless sky: a midnight-blue enamel locomotive and six sleeper carriages travel left to right across open turquoise sea on two rails visible just under the clear surface, a thin white seam of spray at each wheel, no bridge, no land anywhere on the horizon. Hard high sun from the right, crisp shadow of the train on the water. Shot on a 4x5 view camera with a 150mm lens, Kodachrome colour, fine grain, deep focus. No lettering on the train.",
+  "identity": 0
+ },
+ "brief_hash": "bac6d4b26bb081b5",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

@@ -1,0 +1,62 @@
+finish_reason=stop
+---
+{
+  "bible": {
+    "name": "The Club Sleeper",
+    "premise": "A model railway club runs an overnight passenger train through its miniature countryside, but the train and everyone aboard are full size.",
+    "familiar": "A Saturday model railway exhibition: trestle tables, a painted backscene, cardigans behind the fascia and visitors waiting for a train to come round.",
+    "extraordinary": "One working sleeper and its passengers are full size; the layout, including its rails, stays British OO. The sleeper simply runs on them. Never add a hidden full-size line or explain the engineering. Show a carriage window with a passenger at it, a cottage no taller than the carriage step, and a modeller handling the cottage in the same frame.",
+    "cast": [
+      {"name": "Jean Mercer", "age": 62, "role": "Scenic modeller and recurring lead", "character": "Keeps a good sable brush in the breast pocket of her best cardigan. We follow her from the final cottage repair to the platform farewell and the morning reset.", "flaw": "Cannot leave a finished job alone."},
+      {"name": "Owen Price", "age": 24, "role": "Layout operator", "character": "Can recognise a locomotive by its motor note and is determined to get through his first public running session without a rescue.", "flaw": "Waits too long to ask for help."},
+      {"name": "Mina Shah", "age": 38, "role": "Sleeper host", "character": "Remembers which passenger wanted tea before bed and which wanted to be left alone.", "flaw": "Answers a question before the other person has finished asking it."},
+      {"name": "Leon Bell", "age": 11, "role": "Overnight passenger", "character": "Has negotiated the upper berth and intends to stay awake for every signal box.", "flaw": "Treats any suggested bedtime as the opening bid."}
+    ],
+    "places": [
+      "A municipal exhibition hall with varnished parquet, cream brick and a waist-high viewing barrier; leave its illuminated high windows in the opener so the landscape reads as a layout, not forced perspective.",
+      "A fictional West Country branch modelled on British Railways Western Region circa 1958: chocolate-and-cream station furniture, a brick signal box, slate cottages and allotments. The period applies to the scenery, not the visiting sleeper.",
+      "Behind the blue fascia: raw plywood, paper labels, an ordinary OO fiddle yard and a biscuit tin for small tools.",
+      "A full-size boarding platform just beyond the end of the public layout; inside the train, a narrow corridor and snug cabins with reading lamps."
+    ],
+    "rituals": [
+      "Before doors open, crawl a little test locomotive through the points and watch it from rail height.",
+      "If a model stalls in public, give it a second before reaching in. Owen always gives it three.",
+      "At departure, Mina checks the last passenger off her list while Jean makes one unnecessary adjustment to the scenery.",
+      "At bedtime, stow the ladder after the upper-berth passenger climbs in; leave the reading light within reach.",
+      "At first light, Jean sweeps stray ballast back from the layout edge before anyone puts the kettle on."
+    ],
+    "objects": [
+      "A track-cleaning rubber worn to a bevel, a handheld controller with a polished thumbwheel, and Jean's sable brush.",
+      "A dropper of diluted PVA, cork underlay and loose ballast on a folded envelope.",
+      "A bedside reading lamp, a ladder latch, a thick cream berth sheet and a glass of water in its recessed holder."
+    ],
+    "sounds": [
+      "The fine buzz of the test locomotive, followed at departure by the long soft rush of full-size coaches.",
+      "A teaspoon against a club mug; the cabin blind clicking into its catch; the hall kettle switching off in the morning."
+    ],
+    "palette_and_light": "Royal-blue fascia, lacquered oxblood coaches, pear-green fields and amber windows. Keep the hall bright enough at departure to read the edge of the layout and the cardigan sleeves; save the deepest blues for the cabin sequence. In close-up, distinguish fuzzy static grass, gritty ballast, satin carriage paint and the soft nap of the berth blanket. Fine film grain, not miniature-effect blur.",
+    "tone": "An overnight journey worth dressing for, hosted by people who take their Saturdays seriously. Affectionate about expertise; never a joke at the club's expense.",
+    "commercial_identity": "Railway leisurewear with the colour confidence of old club kit: substantial embroidery, handsome lettering and warm, useful fabrics. Lead with a cap that reads across a room, not a miniature train scene that needs to be inspected. Art-direct each piece separately; apply all exact lettering and canonical marks deterministically."
+  },
+  "beats": [
+    "01 — The curve: a wide, crisp photograph catches an oxblood sleeper rounding the layout, a passenger in the lit window and Jean straightening a thumb-high cottage beside the visible blue fascia.",
+    "02 — The repair: in a close, sunlit portrait before opening, Jean pins a cottage gutter in place with one fingernail, her tea cooling untouched in the foreground.",
+    "03 — Before the doors: a rail-height macro catches a little test locomotive's first wheelset crossing the points, with ballast sharp enough to count.",
+    "04 — Three seconds: a short locked-off film holds on Owen's stalled OO locomotive in front of the first visitors until his hand finally enters, nudges it and withdraws to precisely no applause.",
+    "05 — Boarding: a low platform photograph catches Mina holding the bright carriage door for Leon, who has brought a pillow under one arm and dressed for departure in his best coat.",
+    "06 — The last adjustment: from the corridor, catch Mina's half-raised farewell through the glass as Jean, eyes down below the window, puts a fallen model garden wall back in place.",
+    "07 — Not asleep: a tight cabin photograph catches Leon's empty spectacles on the shelf under the reading lamp and two open eyes reflected in the little mirror above his berth.",
+    "08 — The work side: a cutaway illustration freezes the instant a club member slides the fiddle-yard traverser sideways, revealing the plain plywood and rows of waiting model stock that visitors never see.",
+    "09 — The night list: a straight-down still life catches Mina's pencil resting on the final tick beside a cabin key and a tea ring; reproduce the short handwritten service list as typeset editorial material, not generated lettering.",
+    "10 — First light: Jean sweeps loose ballast into her palm at the empty curve, with two mugs set out on the plywood and sun from the high windows warming the bare track.",
+    "11 — The cap: a three-quarter studio photograph catches raking light across the blue twill and raised butter-yellow lettering, with the visor shadow falling across warm ivory paper."
+  ],
+  "thin": "Rich enough for eleven pieces, but only if it has a before, a departure and a morning after. The scale joke gets two frames: the opener sells the world and the farewell gives it feeling. Do not commission a second grand pass or a catalogue of giant coaches beside tiny buildings. The opener is not bankable from the premise alone: test it without text at phone size. If people see a normal model train or a real railway shot with a tilt-shift effect, tighten the composition around the passenger, Jean's hand and the fascia. If that still doesn't read as a full-size train on a model layout, drop the edition. The night list is the weakest beat; cut it before padding it with faux ephemera.",
+  "apparel_hints": [
+    "Washed royal-blue six-panel twill cap with broad butter-yellow SATURDAY CLUB lettering in a softly arched, condensed serif; no train graphic.",
+    "Tobacco corduroy cap with a deep green visor and a bold cream-and-red enamel-style lozenge in flat embroidery; keep the face graphic free of lettering.",
+    "Heavyweight ecru tee with a large oxblood back print of a carriage reading lamp and its angular pool of light, drawn in two screenprint tones; leave the front blank.",
+    "Oxblood brushed-fleece crewneck with an oversized cream W. in dense embroidery at the left chest and tonal thread at the cuffs."
+  ],
+  "barrier": "One continuous three-panel lithographic poster: at left, Jean's hand sets a bright cream cottage against a pear-green field; the middle carries the oxblood sleeper broadside, with one upright passenger in a glowing window; at right, the bend disappears behind a blue-painted backscene whose edge exposes the warm brick hall. Carry the blue fascia and rail curve through all three panels so they join as one landscape. Use five confident inks, visible paper tooth and clipped, poster-bold shadows. Reserve clean sky for the canonical Wonder. masthead, assigned edition number and exact title, all applied deterministically."
+}

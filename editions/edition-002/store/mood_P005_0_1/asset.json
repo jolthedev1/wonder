@@ -1,0 +1,16 @@
+{
+ "id": "mood_P005_0_1",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796983860.607785,
+ "rights": {},
+ "brief": {
+  "prompt": "Camera at baseboard height looking along the track: in the foreground a living, thumb-high woman in an oxblood sleeper host uniform with a blue name tab checks a clipboard at the coach step, beside her the royal-blue baseboard edge, and above her an enormous human hand holding a pointed sable brush touching up a slate cottage roof that is the same height as the coach roof, hard flash, 28mm lens stopped down to f/16, Fujicolor Superia 400",
+  "identity": 0
+ },
+ "brief_hash": "4c29e9a1095b8c52",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

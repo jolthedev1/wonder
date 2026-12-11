@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_0_1",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796984158.84402,
+ "rights": {},
+ "brief": {
+  "prompt": "Interior of a train dining car, eye level from the aisle with a 50mm lens: a silver-haired steward in a white jacket lays a heavy silver fork on starched white linen; through the picture window beside the table the turquoise sea runs at table height and a dolphin is mid-leap just outside the glass. Afternoon sun through the window lights the linen and a small shaded brass lamp. Kodachrome colour, fine grain, varnished timber panelling, no text.",
+  "identity": 0
+ },
+ "brief_hash": "229a935970be8ade",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

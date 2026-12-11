@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_0_2",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796984179.478795,
+ "rights": {},
+ "brief": {
+  "prompt": "Medium-wide photograph, 35mm lens, bright midday: two small chalk-white stone piers stand in open turquoise sea, each with a red-and-white striped level-crossing barrier lowered; between them submerged rails run through clear water. In the foreground a small wooden sailing dinghy waits, jib slack, a sailor in a faded smock leaning on the tiller looking down the line. No land in sight. Kodachrome saturation, hard sun, sharp shadows, no signage text.",
+  "identity": 0
+ },
+ "brief_hash": "66bf85cba5680790",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

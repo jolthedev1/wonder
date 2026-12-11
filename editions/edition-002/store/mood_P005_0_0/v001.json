@@ -1,0 +1,17 @@
+{
+ "asset": "mood_P005_0_0",
+ "n": 1,
+ "file": "v001.png",
+ "sha": "d24392896fd939607e2bfaf1d6ab5eca2a718ff183e9177f789a9906d83b7609",
+ "ts": 1796983860.487166,
+ "brief_hash": "f074717958f616cf",
+ "parent_stamp": {},
+ "soft_stamp": {},
+ "model": "mood",
+ "tool": "",
+ "cost": 0.01,
+ "estimated": true,
+ "verdict": null,
+ "notes": "",
+ "provenance": {}
+}

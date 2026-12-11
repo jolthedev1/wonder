@@ -1,0 +1,16 @@
+{
+ "id": "mood_P003_1_2",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796983668.727478,
+ "rights": {},
+ "brief": {
+  "prompt": "Detail photograph of a flour-dusted wooden ladder with wheels leaning against a wall of pale coiled cane basket ribs each as thick as an arm, flour packed between the ribs, a young baker's hand brushing flour from his apron onto the clean rung, hard side sunlight, 150mm lens on 4x5, Portra 160, crisp texture of cane and cotton",
+  "identity": 1
+ },
+ "brief_hash": "2de20ad931dd39f6",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

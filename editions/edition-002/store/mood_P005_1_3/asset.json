@@ -1,0 +1,16 @@
+{
+ "id": "mood_P005_1_3",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796983971.3420002,
+ "rights": {},
+ "brief": {
+  "prompt": "Close detail at rail level of a brick model signal box with one lit window, a tiny signalman inside pulling a lever, the oxblood coach side sliding past in sharp focus, and a giant thumb resting on a polished controller thumbwheel at the edge of frame, single tungsten desk lamp from the left, 90mm macro lens at f/22, Fujichrome Velvia 50",
+  "identity": 1
+ },
+ "brief_hash": "e5fa8d139cd050bb",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

@@ -1,0 +1,16 @@
+{
+ "id": "mood_P003_0_2",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796983583.135682,
+ "rights": {},
+ "brief": {
+  "prompt": "Close photograph at a long shop counter, a woman of sixty in a butter-yellow cardigan and white apron placing a slab of sourdough crumb as large as a suitcase onto a cream enamel dial scale with a tomato-red needle, brown paper bags stacked beside it, behind her through the open double doors a wall of dark chestnut crust taller than the doorway, direct morning sun on the counter, 35mm lens at f/8, Kodachrome colour, visible paper and crust texture",
+  "identity": 0
+ },
+ "brief_hash": "f20f98504327f29c",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

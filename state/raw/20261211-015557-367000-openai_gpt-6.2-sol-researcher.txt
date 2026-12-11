@@ -1,0 +1,49 @@
+finish_reason=stop
+---
+{
+  "territory": "A town bakery begins each morning by baking one loaf large enough to feed everyone.",
+  "specifics": {
+    "terms": [
+      "Boule — a round loaf; the French word means ball.",
+      "Levain — a portion of sourdough culture built up with flour and water for a bake.",
+      "Bulk fermentation — the rise before the dough is divided and shaped; proof — the final rise after shaping.",
+      "Oven spring — the rapid expansion of dough early in the bake.",
+      "Crumb — the loaf's interior, including the pattern of its air pockets; ear — the raised lip of crust that can form along a score."
+    ],
+    "roles": [
+      "Mixer — weighs the ingredients and mixes the dough.",
+      "Bench baker — divides and shapes dough at the workbench.",
+      "Oven baker — scores and loads the loaves, judges when they're done and unloads them. In a small bakery one person may do all three jobs.",
+      "Counter hand — takes orders, weighs portions sold by weight and wraps them."
+    ],
+    "objects": [
+      "Bench scraper — a flat steel blade for dividing dough and clearing sticky scraps off the bench.",
+      "Banneton — a proofing basket, often made of coiled cane; an unlined basket can leave rings of flour on a loaf.",
+      "Lame — a razor holder used to score dough just before baking.",
+      "Peel — a flat paddle for slipping dough onto the oven hearth and lifting baked loaves out.",
+      "Wire cooling rack, long serrated bread knife, counter scale, brown paper bags."
+    ],
+    "rituals": [
+      "Feed the starter; mix and ferment the dough; shape it; set it seam-up in a floured banneton; turn it out and score it just before loading.",
+      "Let the bread cool before slicing: a hot loaf can be fully baked and still have a gummy crumb if cut too soon.",
+      "Unsure — fiction only: whether the town queues for the first cut, sends someone to collect each household's share or reserves the heel for the baker."
+    ],
+    "places": [
+      "Bakehouse — flour sacks by the mixing area, a broad workbench for shaping and racks between the oven and the shop.",
+      "Deck oven — a shallow baking chamber with a heated floor, often one of several stacked behind separate doors.",
+      "Communal bakeoven — a historical village facility where households could bring dough to be baked in a shared oven; not evidence of a single shared loaf."
+    ],
+    "visual_traditions": [
+      "Concentric white flour rings on a chestnut crust; a curved score that opens to a pale seam with one lifted edge.",
+      "Dough streaks on the steel scraper, flour caught in apron seams, the crust going darkest at the tips of the scores.",
+      "Country loaves on slatted racks; a cut loaf turned crumb-out so customers can see the interior; weight and price written on a counter card."
+    ],
+    "details": [
+      "The supplied extracts are about food-truck television and film credits; neither documents baking. The craft material is general baking knowledge. The town and its daily giant loaf are unsure as real-world practice and treated here as fiction.",
+      "Dinner fact 1: In parts of rural France, a seigneurial four banal was a communal oven that residents could be obliged to use for a fee. Sharing an oven wasn't always neighborliness.",
+      "Dinner fact 2: The first British bread-slicing machine went into use at the Wonderloaf bakery in Tottenham in 1930 — unsure.",
+      "Dinner fact 3: A loaf can keep making noise after it leaves the oven: as the crust cools and contracts, it can crackle audibly. Bakers call it singing.",
+      "Human drama: A loaf left too long in proof can slump when turned out. The customer asking for the first hot slice and the baker protecting the crumb both have a point. Unsure — fiction only: a strict equal-weight rule still leaves somebody with much more crust."
+    ]
+  }
+}

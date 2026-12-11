@@ -1,0 +1,16 @@
+{
+ "id": "mood_P003_2_1",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796983720.9842088,
+ "rights": {},
+ "brief": {
+  "prompt": "Photograph of a twelve-year-old boy in school uniform walking along a sunny pavement carrying one slice of sourdough bread as tall and wide as a door under his arm like a surfboard, a small corner torn off, a brown paper bag in his other hand, cobalt blue shopfront and bus stop behind, fill flash in sunlight, 28mm lens, Fujicolor 200, slight motion in his stride",
+  "identity": 2
+ },
+ "brief_hash": "f511c58185cdbfe3",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_2_3",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796984397.103014,
+ "rights": {},
+ "brief": {
+  "prompt": "Aerial three-quarter view from 40 metres, bright mid-afternoon: a midnight-blue sleeper carriage stopped on submerged rails in open turquoise water, a wooden rowing boat alongside the carriage door, a boatman lifting a leather trunk up to a uniformed attendant leaning out with one hand extended, oars shipped, clear water showing the rails and the boat's shadow on the sandy bottom. Velvia saturation, 90mm lens, fine grain, no lettering.",
+  "identity": 2
+ },
+ "brief_hash": "391c74f5bc9d8d4d",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

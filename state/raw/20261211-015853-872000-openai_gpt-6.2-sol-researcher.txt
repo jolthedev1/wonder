@@ -1,0 +1,52 @@
+finish_reason=stop
+---
+{
+  "territory": "A model railway club runs a full-size sleeper train through its meticulously landscaped miniature countryside.",
+  "specifics": {
+    "terms": [
+      "Layout: the model railway as a whole, including track and scenery.",
+      "Scale: the size ratio of model to prototype. Gauge: the distance between the rails. British OO pairs 4 mm to the foot with 16.5 mm track gauge.",
+      "Prototype: the real railway, vehicle or structure a model represents.",
+      "Fiddle yard: off-scene tracks where trains are stored, rearranged or sent back into view.",
+      "Points: movable rails that route a train from one track to another.",
+      "Static grass: fine scenic fibres made to stand upright with an electrostatic applicator.",
+      "Berth: a bed on a sleeper train; a cabin is the compartment containing it."
+    ],
+    "roles": [
+      "Layout operator: drives the model trains and times their appearances on the visible section.",
+      "Fiddle-yard operator: stages the next departure behind the backscene while the public watches the station.",
+      "Scenic modeller: builds the embankments, hedges, gardens and buildings that establish the scale of the countryside.",
+      "Sleeper host: welcomes passengers and helps them settle into their cabins; the exact job title varies by service."
+    ],
+    "objects": [
+      "A hinged or slotted uncoupling tool, depending on the coupling system; a handheld controller; a track-cleaning rubber.",
+      "Cork underlay, loose ballast granules and diluted PVA adhesive for fixing the ballast.",
+      "A painted backscene, a dark tunnel mouth and a removable section of scenery for reaching derailed stock.",
+      "Sleeper cabin fittings: reading light, fold-down upper berth where fitted, and a ladder that can be stowed away."
+    ],
+    "rituals": [
+      "Run a test train slowly through the points before opening a layout to the public.",
+      "Recover a stalled locomotive by hand, momentarily putting a full-size finger into a miniature street scene.",
+      "At bedtime, make up the berth and close the cabin blind; the bedside light stays within reach."
+    ],
+    "places": [
+      "A clubroom or exhibition hall: trestles and modular baseboards behind a viewing barrier.",
+      "The public side of the layout: station forecourt, goods yard, allotments and hedged fields; the working side: bare boards and parallel storage tracks.",
+      "A real sleeper platform after dark: pools of light at carriage doors and passengers looking for their coach."
+    ],
+    "visual_traditions": [
+      "Period-specific station nameboards, enamel advertising signs, platform benches and signal-box lettering; choose a real railway and era before combining them.",
+      "A fascia along the front edge of an exhibition layout hides the thickness of the baseboards; a painted backscene closes off the horizon.",
+      "Fine ballast, upright grass fibres, sponge-textured hedges and dry-brushed brickwork give nearby surfaces visibly different textures.",
+      "Contrast the flat painted sky of the model backscene with the warm rectangles of light in the sleeper windows."
+    ],
+    "details": [
+      "Dinner fact 1: British OO track is proportionally too narrow for its trains. At 4 mm to the foot, standard-gauge track would be about 18.8 mm wide, not 16.5 mm.",
+      "Dinner fact 2: A fiddle yard can use a traverser: the entire deck of parallel tracks slides sideways to line up a different train with the route onto the visible layout.",
+      "Dinner fact 3: The full-size Caledonian Sleeper divides at Edinburgh on its northbound Highland service, sending portions to Aberdeen, Inverness and Fort William. Passengers can go to bed in London and wake on one of three different routes.",
+      "Human drama: British modellers disagree over whether to accept OO's track-gauge compromise or rebuild to a finer standard such as EM or P4. A layout built for one standard is not simply interchangeable with the others.",
+      "Human drama: A train that ran faultlessly in rehearsal can stall over the points in front of a crowd. The operator must decide how long to wait before reaching in.",
+      "Unsure: No public extracts or URLs were supplied. Club-specific rules, superstitions and operating arrangements are unverified. The full-size sleeper in the miniature countryside is the fictional premise."
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "mood_P003_2_3",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796983770.1200929,
+ "rights": {},
+ "brief": {
+  "prompt": "Three-colour reduction linocut print on brown kraft paper, chunky carved shapes, a huge round loaf with a wedge cut out and a small woman on a ladder holding a two-handled knife, a row of clapping hands along the bottom edge, inks in tomato red, butter yellow and cobalt, visible gouge marks and uneven ink coverage, no lettering",
+  "identity": 2
+ },
+ "brief_hash": "d789e889ef9b6ce1",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

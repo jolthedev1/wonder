@@ -1,0 +1,16 @@
+{
+ "id": "mood_P003_1_1",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796983636.8474371,
+ "rights": {},
+ "brief": {
+  "prompt": "Photograph from inside the first cut of a gigantic sourdough loaf, looking out through a wedge-shaped opening of cream crumb with holes as large as windows toward a sunny town square, a boy of twelve in school uniform standing in the opening holding a brown paper bag, crowd of townspeople applauding on the pavement beyond, sunlight entering the cut and glowing in the crumb, 4x5 camera, 75mm lens, Kodak Portra 160, fine grain",
+  "identity": 1
+ },
+ "brief_hash": "0c15a1a349e57cfe",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

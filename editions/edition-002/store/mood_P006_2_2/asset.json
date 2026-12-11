@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_2_2",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796984378.503517,
+ "rights": {},
+ "brief": {
+  "prompt": "Interior of a lighthouse lantern room at dawn, 24mm lens looking down and outward through curved glazing: the stepped rings of a large Fresnel lens fill the left foreground with an amber rim where the sun catches the glass; below through the window a round enamel station clock on a post, a short stone platform and two rails entering clear turquoise water. Pale gold sunlight, slide film colour, sharp glass detail, clock face without readable numerals.",
+  "identity": 2
+ },
+ "brief_hash": "74e9cbd8a331e903",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

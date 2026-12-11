@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_1_1",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796984269.442554,
+ "rights": {},
+ "brief": {
+  "prompt": "Wide night exterior from a small boat, 28mm lens: a long sleeper train crosses open sea on submerged rails, every window lit butter-yellow, each reflected as a long wavering stripe on dark cobalt water, a thin line of white spray at the wheels, clear starry sky with the last deep-blue band of dusk at the horizon, no land. Long exposure feel but train sharp, 500T tungsten film colour, fine grain.",
+  "identity": 1
+ },
+ "brief_hash": "ea3c3245c4040e71",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

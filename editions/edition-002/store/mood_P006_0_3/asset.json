@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_0_3",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796984200.956418,
+ "rights": {},
+ "brief": {
+  "prompt": "Close still life on a stone platform edge, 80mm lens at f/8, low late-afternoon sun from the left: a salt-crusted iron porter's barrow carrying one leather trunk with a blank creased luggage label, a furled hand flag leaning against it with its tip dark from seawater, clear turquoise water lapping the bottom step behind, rails disappearing into the shallows. Kodachrome colour, fine grain, visible salt bloom on the masonry, no legible writing.",
+  "identity": 0
+ },
+ "brief_hash": "62c20b999b0499dc",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

@@ -1,0 +1,238 @@
+{
+ "schema": 2,
+ "kind": "proposals",
+ "id": "edition-002",
+ "title": "Edition proposals",
+ "status": "awaiting owner choice",
+ "proposals": [
+  {
+   "id": "P003",
+   "name": "The Daily Loaf",
+   "premise": "Every morning, the town bakery makes one loaf of sourdough the size of its shop, then slices it up for the whole town.",
+   "identity": {
+    "name": "Colour Supplement, Hard Sun",
+    "argument": "Treat the bakery as a 1960s Sunday colour-supplement feature on a proud local trade: big transparency colour, hard east sun, deep focus, every frame staged like a reportage spread that happens to contain a loaf the size of a building. The seriousness of the reportage form makes the scale funny without anyone mugging, and saturated slide film keeps the cobalt and chestnut crust loud. Illustration vocabulary for the Barrier and garments is flat four-colour offset lithography in the manner of mid-century grocers' and railway posters, with heavy silhouette shapes and visible registration. Type is a bold condensed grotesque with a fat italic for prices and times, like a shop fascia and a newspaper headline. Motion is locked-off tripod wides and slow lateral dolly moves along the queue, long takes, natural sound of crust crackle and ladder wheels, no music until the cut. Exceptional if the loaf always shares the frame with a clear human yardstick and the crust texture is truthful at huge scale: blisters the size of dinner plates, flour rings like ploughed furrows. Risks: scale collapsing so it reads as an ordinary loaf shot close; nostalgia pastiche; slide saturation tipping into HDR.",
+    "traditions": [
+     "1960s Sunday Times Magazine and Paris Match colour reportage",
+     "Kodachrome and Ektachrome transparency colour, deep-focus medium format",
+     "British and French mid-century offset litho trade posters (Tom Eckersley, Savignac)",
+     "Condensed grotesque shop fascia lettering and newspaper headline type",
+     "Jacques Tati wide locked-off town comedy for motion"
+    ],
+    "palette": [
+     "#1F4FA8",
+     "#8A4A1F",
+     "#F6F1E4",
+     "#F2C94C",
+     "#D8412B",
+     "#1C2B22"
+    ],
+    "frame_prompts": [
+     "Street-level wide photograph from across a small town square at 7am, a cobalt blue bakery shopfront with brass door bell, the entire display window filled by one enormous pale round of raw sourdough dough dusted with concentric flour rings, a woman baker in a white apron standing high on a rolling wooden ladder inside drawing a short blade across its top, a young man steadying a second ladder opposite, a queue of eight townspeople and a twelve-year-old boy with a school bag waiting below the window sill, hard low east sunlight raking the facade with long shadows on cobbles, shot on a Hasselblad with 50mm lens on Kodachrome 64, deep focus, fine grain",
+     "High-angle photograph looking down from a gantry into a double-height bakehouse with glazed white tile walls, four bakers in floured aprons tipping a room-sized coiled-cane proofing basket, a pale dough round twelve feet across settling onto a floured wooden deck between their boots, bright bands of sun from high east windows crossing the floor, flour dust hanging in the light, medium format 80mm lens, Ektachrome 100 colour, crisp shadows",
+     "Close photograph at a long shop counter, a woman of sixty in a butter-yellow cardigan and white apron placing a slab of sourdough crumb as large as a suitcase onto a cream enamel dial scale with a tomato-red needle, brown paper bags stacked beside it, behind her through the open double doors a wall of dark chestnut crust taller than the doorway, direct morning sun on the counter, 35mm lens at f/8, Kodachrome colour, visible paper and crust texture",
+     "Flat four-colour offset lithograph poster illustration, panoramic, a giant round chestnut-brown loaf with scored ear rising above the roofline of a cobalt blue bakery, two tiny bakers on ladders against it, a queue of small silhouetted townspeople with paper bags winding across a butter-yellow square to a bus stop, bold flat shapes, slight ink misregistration, visible paper tooth, inks limited to cobalt, chestnut, butter yellow, tomato red on cream stock, no lettering"
+    ]
+   },
+   "why_this_identity": "Row A (Colour Supplement, Hard Sun) is the strongest whole identity. A1 reads in one second: a town queueing at a blue bakery for one enormous loaf, in crisp warm sun with a confident cobalt/ochre palette. A2 and A3 extend the world into the bakehouse and the counter (slice on the scales) without repeating, and A4 is a genuinely bold, saturated poster with a loaf over the bakery, ladders and a winding queue, which is exactly the Chapter Barrier language and points directly at desirable apparel graphics. Row C has the most charming human moments (schoolboy carrying a slice as big as himself, the toast terrace) and those should be borrowed as shot ideas within A's look, but its linocut is muddier and reads less clearly as bread, and C1 is cluttered. Row B is beautiful but leans toward survey/cutaway engraving and texture studies: B3 is not legible, B4 is pale and almanac-like, the Stage 1 failure mode. Direction for development: keep A's hard sun and blue/yellow/crust-brown palette, push more people, ritual and humour (delivery, slicing, school run, toast) so the edition is warm and populated, not just scale spectacle.",
+   "mood_sheet": "assets/mood_P003.jpg",
+   "gate1": {
+    "decision": "go",
+    "why": "This passes the core test: everyone knows a neighbourhood bakery, and one loaf the size of the shop is a single, big, instantly readable transformation. A stranger seeing a boule filling a cobalt shop window with a queue outside gets it in a second and smiles. The scale idea generates real consequences rather than one hero: ladders for scoring, a room-sized banneton, three-person peels, the two-handled knife, a door-sized wedge, the town applauding the first cut, the heel saved until last. That gives varied pieces (street establishing shots, architectural bakehouse frames, portraits, object still lifes, a natural short film in the first cut). Palette is confident and sunny (cobalt, chestnut crust, butter yellow, tomato-red accent), explicitly avoiding gloom. Tone is warm, deadpan, broad in appeal across ages. Apparel has a genuine independent route: bakery shop lettering, workwear details, one illustrated loaf-and-ladder hat, cobalt/butter/flour colourways; desirable without the story. Barrier is easy to imagine as a panoramic vintage poster of the square, queue and giant loaf. Risks to manage: (1) the raw dough stages may read as an ambiguous pale blob; the baked, blistered, scored crust is the legible hero, so weight the hero exploration toward the baked loaf in the window and the first cut; (2) scale must always be anchored by people, ladders, door frames, or it becomes a close-up of ordinary bread; (3) portraits without the loaf (June at the door) must still carry the world through a clue, otherwise they are generic bakery documentary; (4) keep it from sliding into cosy artisanal-bakery lifestyle imagery: the spectacle and the town event must stay big.",
+    "revise": "",
+    "potential": {
+     "hero": "high",
+     "stills": "normal",
+     "apparel": "high",
+     "film": "high"
+    }
+   },
+   "beats": [
+    "1. Turnout \u2014 High-angle medium-format photograph in hard east light: Idris and three bakers tip the cane banneton; the pale round settles onto the floured deck, filling the floor between their boots.",
+    "2. The score \u2014 Street-side opener: through the wide cobalt shop window, Nell draws her lame across a shop-wide round of raw dough while Idris steadies the opposite ladder. Kit and the first customers queue below the sill. The round, its flour rings, and the two ladders should read at thumbnail size.",
+    "3. Into the oven \u2014 Low architectural photograph from the tiled floor: the scored round nearly fills the white arch as three bakers lean into their long peels. A stripe of sun across the rear of the dough keeps it legible against the dark mouth.",
+    "4. Not yet \u2014 Wide street photograph from the bus-stop end of the queue: the baked boule fills the display window, its lifted ear nearly at the lintel. Kit has brought a folding stool; behind him, grown-ups are still standing and checking their watches.",
+    "5. While it cools \u2014 Tight sunlit portrait: June at the open shop door, listening with perfect composure as a regular just outside the frame consults the second watch of the morning. One wrist, one face, no loaf.",
+    "6. The first cut \u2014 Short film from the pavement: Nell and Idris draw the two-handled knife through the crust, then pull a door-sized wedge clear through the open shopfront on its board. Stay wide enough to see the whole front row lean forward, go still, and break into applause. Nell looks down to check the cut.",
+    "7. Crumb-out \u2014 Nearly frontal interior photograph after the wedge is gone: sunlight crosses the exposed crumb. Nell stands in the cutout to brush flour off the deck, her shoulder below the top of the cut face. Keep the chestnut rim in frame so the pale wall is unmistakably bread.",
+    "8. By weight \u2014 The sole still life: a whorl of crust cut to bag size settles the cream dial scale; its far end rests against the upright parent slice, tall enough to put the hanging bag rack in shadow. A sharp shaft of sun catches the red needle.",
+    "9. Delivery \u2014 Side-on 35mm street photograph: a baker wheels a bicycle across the square with a paper-banded slice strapped upright to the rear rack. The crust rises above the saddle, and the slice is nearly as broad as the back wheel.",
+    "10. Breakfast service \u2014 Bright overhead photograph of one caf\u00e9 table: a single slice as long as the tabletop lies between four place settings, and four hands reach in with butter knives. Its continuous curved crust makes clear that it is one slice, not a board of toast.",
+    "11. The heel \u2014 Formal doorway portrait: June holds one end of the last great crescent while Kit accepts the other with both arms. It runs from his shoes to his chin; a small corner is already missing.",
+    "12. Nell's breakfast \u2014 Quiet closing portrait on the sunlit threshold: Nell rests an enamel mug on her knee and eats from a folded paper bag, apron still on. The bus leaves behind her. No oversized prop; for once, nobody is waiting on her."
+   ],
+   "apparel_hints": [
+    "Washed cobalt six-panel twill cap: full-front flour-white chainstitch-style embroidery reading \u201cDaily Loaf\u201d in slanted bakery fascia lettering. Butter-yellow underbrim and a brass adjuster; no illustration.",
+    "Flour-white corduroy cap with a chestnut brim: one miniature embroidered boule and a cobalt ladder, drawn in a few strong shapes with white flour rings left as negative space. No front lettering competing with the scene.",
+    "Butter-yellow heavyweight tee: a broad cobalt \u201cDAILY LOAF BAKERY\u201d back print in tightly spaced sign-painter capitals, with a restrained tomato-red drop shadow. Leave the front bare.",
+    "Flour-white heavyweight fleece crewneck: a cobalt twill patch pocket low on the front, square like an apron pocket, with a pencil division and tomato-red bar tacks. Rib cuffs, roomy sleeves, no front slogan."
+   ],
+   "barrier": "A continuous three-panel vintage lithographic panorama from the opposite side of the square, at the instant the first wedge comes away. The cobalt shopfront and the queue anchor the left; the open frontage and the bulk of the chestnut boule dominate the middle; the removed wedge carries the loaf's arc into the right panel above butter-yellow caf\u00e9 awnings. Run the loaf silhouette across both joins, but keep the bright cut face clear of a seam. Use cobalt, chestnut, butter yellow, flour white, and a pinpoint of tomato red, with visible ink tooth on archival ivory. Reserve open sky for the exact Wonder. masthead, assigned edition number, and The Daily Loaf title, all applied deterministically after illustration."
+  },
+  {
+   "id": "P005",
+   "name": "The Club Sleeper",
+   "premise": "Passengers take a proper overnight sleeper through a model railway, while giant club members tend the line from the edge of the table.",
+   "identity": {
+    "name": "The Night Mail Poster",
+    "argument": "Treat the journey as the golden age of rail advertising believed it should be: a promise. Photography goes to large-format tungsten theatre, the way O. Winston Link lit steam at night, with the layout's painted dusk as a stage set and the train as a string of lamps. Illustration goes to the flat-colour lithographic carriage print. This identity makes the edition beautiful first and funny second: the giant is a calm face rising over the hills like a moon. It serves the world because a sleeper is romance, and the club has built that romance by hand.",
+    "traditions": [
+     "O. Winston Link's synchronised-flash night railway photographs, translated to colour tungsten",
+     "1950s British Railways carriage prints and posters (Terence Cuneo, Claude Buckle, Tom Purvis): flat lithographic colour, simplified form",
+     "Powell and Pressburger Technicolor studio night: painted skies, practical lamps",
+     "Type: hand-drawn poster italic and condensed Egyptian slab capitals, as on Western Region totems",
+     "Motion: slow dolly at rail height, locked-off tableaux, dissolves, a small orchestral cue, wheel-tick as rhythm"
+    ],
+    "palette": [
+     "#12233F",
+     "#7A1F24",
+     "#F4B24A",
+     "#F3E9D2",
+     "#86B04A",
+     "#2B4FB0"
+    ],
+    "exceptional": "One image where Jean's lit face and glasses rise above the painted dusk horizon exactly where a moon would be, while the amber windows of the sleeper cross below, each window holding a different small life. Lighting must be motivated by real fixtures: a clip-on spot, the layout's own lamps, cabin lights.",
+    "risks": "Night romance can slide into dark, muddy frames; keep the hall readable and highlights bright. Poster nostalgia can become heritage-railway souvenir; the giant hands and mugs keep it Wonder.",
+    "frame_prompts": [
+     "A miniature oxblood sleeper train with a row of amber-lit windows crossing a model viaduct at painted dusk, tiny real passengers visible at dinner in the dining car, and above the pear-green model hills the large calm face of a 62-year-old woman in reading glasses lit by a warm clip-on tungsten spotlight, royal-blue fascia along the bottom edge, 4x5 view camera, 150mm lens at f/32, Kodak Portra 160 tungsten balanced, long exposure",
+     "Flat-colour lithograph poster illustration in six inks, navy, oxblood, amber, cream, pear green and royal blue: a sleeper train on a curve through simplified fields toward a brick signal box, a giant hand lowering a tiny tree into place on the hillside, visible paper tooth and slight ink misregistration, 1950s British Railways carriage print style, no lettering",
+     "Interior of a snug two-berth sleeper cabin: a boy of 11 on the upper berth under a cream blanket, a pivoting reading lamp lit, a ladder clipped in place, and through the low window an enormous human eye behind reading-glass lens looking kindly in, amber tungsten lamp inside and cool blue hall light outside, 50mm lens at f/8, Kodak Vision3 500T pushed one stop, fine grain",
+     "Close detail at rail level of a brick model signal box with one lit window, a tiny signalman inside pulling a lever, the oxblood coach side sliding past in sharp focus, and a giant thumb resting on a polished controller thumbwheel at the edge of frame, single tungsten desk lamp from the left, 90mm macro lens at f/22, Fujichrome Velvia 50"
+    ]
+   },
+   "why_this_identity": "Row B (The Night Mail Poster) is the only identity that consistently shows the extraordinary premise (a real sleeper train's passengers living inside a model railway club's layout) rather than just a hobbyist documentary. B3 (child asleep in the berth, giant eye through the window) is the one-second-comprehension image with charm and surprise; B1 (giant kindly face looming over the viaduct like a moon) and B4 (giant thumb beside the carriage with the lit signal box) reinforce the scale-flip with cinematic, saturated night light; B2 proves a bold screenprint Chapter Barrier language with a strong maroon/navy/green palette that will translate well to apparel. It has the widest medium and scale range of the three. Row A reads as plain model-railway-club reportage, pleasant but ordinary, with the imagination nearly invisible. Row C has one lovely frame (C2, the enamel mug as water tower through the dining car window) but is otherwise soft, pale and almanac-like (C3, C4). Direction for development: keep B's rich night palette but borrow C2's passenger-point-of-view daylight breakfast moments for variety, make sure every frame shows both scales clearly, and avoid the composite look of B1.",
+   "mood_sheet": "assets/mood_P005.jpg",
+   "gate1": {
+    "decision": "go",
+    "why": "This is a proper Wonder world. Two things everyone knows, the sleeper train and the model railway exhibition, are fused into one big idea that is easy to grasp: real passengers travel overnight through a tabletop countryside tended by gentle giants. It is warm, charming and broad in appeal across ages, and the rituals are played with complete seriousness (tea service, upper berth, 'operator's hand on the line'). The palette is confident: oxblood, royal blue, pear green, amber and cream. The depth is real, with two vantage points (inside the train looking out at giants, and the hall looking in), a cast, objects, a delay, breakfast and the fiddle-yard terminus, so 8-16 non-repeating pieces are plausible. The Barrier almost draws itself as a mid-century railway poster with a giant face as the moon. Apparel has a believable standalone identity in the club crest, the route lettering and the staff kit, with a miniature scene on a separate garment.\n\nThe main risk is comprehension from outside the train. A person leaning over a model train is just a hobby photograph, and tiny passengers will read as painted figurines. The idea lands only when living people and a giant-scale object share the frame at readable size, as in the mug over the boarding queue, a hand or brush filling a cabin window, or a shirt button in the dining-car glass. The second risk is that the bible's prose leans quiet and subtle. The images must be bolder than the writing; this cannot become a hushed study of a hobby hall.",
+    "revise": "No revision is needed to proceed, but these are conditions for development:\n\n1. **Scale proof in every frame.** Each piece must show an unmistakably alive passenger or staff member (gesture, breath, cloth, a face at generous scale) together with a giant-world element such as a hand, brush, mug, glasses or baseboard edge. No wide shots where the passengers are specks.\n2. **Heroes from the passengers' scale.** Lead with the platform-level and through-the-window views. Beat 02, Jean's face as a moon, should be shot from low and close to the train so the lit passenger is readable. If it reads as a normal layout photo, kill it.\n3. **More delight and spectacle.** Add bigger, funnier and more beautiful giant interventions: the hand lifting a stalled coach, the ballast brush as a morning storm, a biscuit-tin skyline, a tea mug as a landmark. Keep the deadpan, lose the hush.\n4. **Bright, sunlit hall and saturated layout.** No dim dusk murk.\n5. **Apparel with personality.** Make the club and sleeper identity graphically confident: crest, route script, an illustrated miniature of train and giant hand. Vary garments and treatments. No timid tiny marks.",
+    "potential": {
+     "hero": "high",
+     "stills": "high",
+     "apparel": "high",
+     "film": "normal"
+    }
+   },
+   "beats": [
+    "01 \u2014 Boarding, low platform photograph: Mina takes a passenger's ticket beneath a chipped tea mug on the baseboard edge. The mug's handle arches above the coach roof; the boarding queue supplies the measure.",
+    "02 \u2014 The curve, panoramic opener: the oxblood sleeper crosses pear-green hills at layout dusk, a passenger lit in the nearest window. Jean's enormous face in reading glasses rises like a moon behind the ridge; the royal-blue fascia and bright hall windows make it unmistakably a table railway.",
+    "03 \u2014 The last coat, cabin-window photograph: a cardigan cuff passes like a weather front as Jean lowers a sable point to the cottage door beyond Leon's window. He puts down the book he was pretending to read.",
+    "04 \u2014 First service, dining-car portrait: Mina pours without looking up. Beyond her shoulder, Owen's cuff rests on the baseboard and its single shirt button nearly fills the next window.",
+    "05 \u2014 Upper berth, intimate night photograph: Leon lies awake under the cream blanket with one vast, curious eye looking in through the glass. A reading-glasses rim crosses the top of the window; Leon keeps one finger in his book.",
+    "06 \u2014 Operator's hand on the line, locked-off film moment: the announcement starts as Owen's thumb and forefinger gently settle the dining car back onto the rails. Through the windows, passengers steady their cups. Mina finishes her pour once the wheels seat.",
+    "07 \u2014 One good saucer, tabletop still life: a passenger-sized cup and saucer sit sharp against the dining window. Outside on the embankment, the fingerprint Owen left in a patch of soft scenic earth spans the width of the cup.",
+    "08 \u2014 Through the backscene, rail-height film transition: the painted tunnel gives way to a raw plywood cavern. Leon's lit window crosses the cut edge into the fiddle yard just as Owen's knuckles close around the traverser's brass pull.",
+    "09 \u2014 End of the line, sectional print illustration: at the dead-end road Mina folds a breakfast napkin while Leon sleeps in the next coach; a giant hand from above sets the club biscuit tin down beside the buffer stop. Keep the open-sided plywood terminus visible as a single clean silhouette.",
+    "10 \u2014 Morning clearance, ground-level action photograph: a broad brush sweeps ballast like a snowplough, pushing a low bank ahead of the bristles. Leon, now in his jumper, watches from the open vestibule behind the platform gate.",
+    "11 \u2014 Breakfast at Bracken End, warm two-shot: Mina sets down Leon's tea just as Jean presses a fingertip against a loose platform bench outside the window. Leon looks at the bench; Mina checks that the cup handle is turned his way.",
+    "12 \u2014 Off duty, studio product photograph: the royal-blue club cap in three-quarter view on warm ivory, with the discarded paper route slip tucked beneath the strap. No scale trick; the embroidery, crown shape and colour have to earn the frame."
+   ],
+   "apparel_hints": [
+    "Lead cap: structured royal-blue brushed twill, slightly squared crown, with broad cream ALDERCOMBE lettering across the front and a pear-green rail lozenge beneath. Use dense embroidery with enough open space between letters to read across a room.",
+    "Miniature cap: low-profile oxblood corduroy with a small, sharply drawn embroidery of a cream-sleeved giant hand settling a royal-blue coach onto the rails. No front lettering. Test the gap between fingers and coach at stitch size.",
+    "Route tee: heavyweight ecru jersey with ALDERCOMBE / BRACKEN END in large oxblood slanted lettering across the back, linked by a single blue rule that steps down between the town names. Leave the front plain.",
+    "Staff crewneck: washed oxblood loopback fleece with a wide ivory sleeper-service ticket printed across the chest, blue serial blocks and bold SLEEPER typography. Keep the ticket handsome at a distance rather than filling it with tiny copy.",
+    "Club overshirt: deep indigo work twill, generous patch pockets and a pear-green woven rail crest set on the upper pocket. Let the workwear cut and the crest do the work; no route lettering."
+   ],
+   "barrier": "One continuous three-panel lithographic travel poster: left, the blue fascia and an allotment establish the tabletop; centre, the lit oxblood sleeper crosses a pear-green embankment; right, the line slips toward the tunnel as Jean's kindly face in round reading glasses hangs over the hills like a moon. Carry the rail and ridge through all three panels, with no face or title split at a seam. Use flat royal-blue dusk, warm ivory highlights and tactile ink on archival ivory. Reserve open sky for the canonical Wonder. masthead, assigned edition number and exact title, all applied deterministically."
+  },
+  {
+   "id": "P006",
+   "name": "The Ocean Limited",
+   "premise": "A midnight-blue luxury sleeper train crosses the open turquoise ocean on submerged rails, stopping at tiny lighthouse stations along the way.",
+   "identity": {
+    "name": "Kodachrome Timetable",
+    "argument": "Point of view: this is the railway's own publicity department at the height of its confidence, shooting the Ocean Limited the way Santa Fe or the SNCF shot their flagships in 1955: locked-off, sunlit, proud, and completely unbothered that there is no land. Being inside it feels like a long clear afternoon with the window down. The reader remembers (1) the whole train seen from a camera boat, a blue line ruled across turquoise with a white seam at every wheel; (2) Luc setting a table while a dolphin clears the water at linen height; (3) the level-crossing barrier down in open sea, a sailor waiting with slack jib. The argument: corporate-brochure seriousness is the deadpan. The more institutional and bright the photography, the funnier and more beautiful the absent ground becomes. Illustration is flat-ink travel-poster lithography; type is a condensed railway grotesque with an enamel-sign feel (applied by code); motion is locked tripod and slow lateral tracking from a parallel boat, never handheld. Exceptional if the water stays swimming-pool clear so the rails are visibly under the surface in every exterior. Risks: tipping into Wes Anderson symmetry pastiche or postcard nostalgia; counter with unposed working gestures and real salt wear.",
+    "traditions": [
+     "1950s railway publicity photography on Kodachrome large format (Santa Fe Super Chief, SNCF Mistral brochures)",
+     "Slim Aarons poolside daylight colour",
+     "Roger Broders and Tom Purvis flat-colour travel lithographs for the Barrier",
+     "Enamel station signage and Gill-style condensed railway lettering",
+     "Locked-off travelogue cinematography, VistaVision-era"
+    ],
+    "palette": [
+     "#19C2C9",
+     "#14234B",
+     "#F6F1E4",
+     "#E2401F",
+     "#C9A24A",
+     "#F3D36B"
+    ],
+    "frame_prompts": [
+     "Wide photograph from a camera boat at water level, mid-afternoon, cloudless sky: a midnight-blue enamel locomotive and six sleeper carriages travel left to right across open turquoise sea on two rails visible just under the clear surface, a thin white seam of spray at each wheel, no bridge, no land anywhere on the horizon. Hard high sun from the right, crisp shadow of the train on the water. Shot on a 4x5 view camera with a 150mm lens, Kodachrome colour, fine grain, deep focus. No lettering on the train.",
+     "Interior of a train dining car, eye level from the aisle with a 50mm lens: a silver-haired steward in a white jacket lays a heavy silver fork on starched white linen; through the picture window beside the table the turquoise sea runs at table height and a dolphin is mid-leap just outside the glass. Afternoon sun through the window lights the linen and a small shaded brass lamp. Kodachrome colour, fine grain, varnished timber panelling, no text.",
+     "Medium-wide photograph, 35mm lens, bright midday: two small chalk-white stone piers stand in open turquoise sea, each with a red-and-white striped level-crossing barrier lowered; between them submerged rails run through clear water. In the foreground a small wooden sailing dinghy waits, jib slack, a sailor in a faded smock leaning on the tiller looking down the line. No land in sight. Kodachrome saturation, hard sun, sharp shadows, no signage text.",
+     "Close still life on a stone platform edge, 80mm lens at f/8, low late-afternoon sun from the left: a salt-crusted iron porter's barrow carrying one leather trunk with a blank creased luggage label, a furled hand flag leaning against it with its tip dark from seawater, clear turquoise water lapping the bottom step behind, rails disappearing into the shallows. Kodachrome colour, fine grain, visible salt bloom on the masonry, no legible writing."
+    ]
+   },
+   "why_this_identity": "Row A (Kodachrome Timetable) is the Wonder look: crisp sunlit daylight, saturated turquoise and warm mahogany, and every frame reads in one second: a steam train crossing open sea, a steward laying a white tablecloth while a dolphin leaps past the window, a level crossing where a sailing boat waits for the train, a luggage trolley on a stone platform with rails descending into the water. It has the most charm, humour and range (establishing, character, gag, still life) and translates naturally to vintage railway insignia and timetable typography for apparel. Row B is handsome but drifts to dusk/night moodiness and ordinary train interiors where the ocean premise goes missing (B1, B3 could be any sleeper train); keep one night-service frame as a variety beat within A. Row C is beautiful but aerial-abstract, cool and character-less; C1 does not read without explanation and it risks the quiet-conceptual trap; borrow one overhead shot at most. Direction for development: keep A's colour and light, push more characters and railway rituals (conductor, passengers, station staff, signage, dining car, ticketing) so the world carries 8-16 distinct pieces, and avoid repeating the hero train-on-water view.",
+   "mood_sheet": "assets/mood_P006.jpg",
+   "gate1": {
+    "decision": "go",
+    "why": "This passes the one-second test: everyone knows an overnight sleeper train, and a midnight-blue express running across open turquoise sea with no bridge is instantly legible and simply beautiful. The absurdity comes from the situation, not confusion. The world has real depth beyond one hero: dining car with sea at table height, boarding from a rowing boat, a sailboat waiting at a level crossing, track gang in waders, lighthouse station with platform clock, lantern room, berth details, tickets and luggage labels. Each is a distinct, non-repeating piece with its own humour or beauty. Palette is confident and vivid (turquoise, midnight blue, chalk white, vermilion), the opposite of Stage 1 gloom. The deadpan tone (nobody is impressed by the ocean; getting Nell to work on time matters) is exactly Wonder's complete seriousness. Apparel potential is strong and independent: travel-club and railway identity, route lettering, station insignia, luggage-label and ticket graphics, a miniature embroidered train-on-sea cap. The Barrier is a natural mid-century railway travel poster panorama. Risks to manage: the premise echoes a well-known animated film's sea train, so the look must stay sunlit, photographic and its own; the Nell storyline must not turn the edition into quiet, wistful narrative needing captions; every frame should show the sea and the train together so interiors do not read as ordinary luxury-train photography.",
+    "revise": "",
+    "potential": {
+     "hero": "high",
+     "stills": "normal",
+     "apparel": "normal",
+     "film": "normal"
+    }
+   },
+   "beats": [
+    "1. Crossing before dinner \u2014 Low, wide opening photograph: a midnight-blue locomotive and coupled sleepers cut two fine white seams into a flat turquoise sea. Set tables show through the nearest windows; there is no bridge, deck or land.",
+    "2. All aboard \u2014 A short film moment: Mara takes Nell's scuffed suitcase, then steadies her wrist as she steps from a rocking rowing boat straight into the vestibule. One polished shoe hangs over the strip of water between boat and train.",
+    "3. Right of way \u2014 Deadpan broadside photograph: a man in a cream sailing sweater waits behind a striped crossing barrier, his sail hanging slack, while the sleeper rolls past across the mouth of the channel.",
+    "4. Mind the rail \u2014 Working portrait at water level: one member of the track gang in chest waders lifts a dripping track gauge while a colleague pencils the reading onto a damp card. The rails run clear beneath their boots.",
+    "5. The good table \u2014 Glamorous dining-car photograph: Luc sets down Nell's lemon tart just as a dolphin draws level with her picture window. Nell moves her fork to make room for the plate; neither of them looks up.",
+    "6. Two lowers \u2014 Corridor comedy in one frame: two passengers hold out their booking slips while Mara, carrying one pillow, studies the berth latch as though it might settle the matter. A long window opposite the compartment puts rolling cobalt water behind all three.",
+    "7. Next departure \u2014 A portrait-format photograph of a semaphore and an enamel timetable board standing alone in open sea. The rail pair emerges from a patch of sun glare beneath them; the scene reads as a railway stop even if the timetable is illegible.",
+    "8. Night passage \u2014 Long-lens photograph from Bell Light: a receding line of butter-yellow windows doubles in cobalt water. Keep the engine almost unlit; this is a ribbon of occupied rooms moving across the dark, not another locomotive portrait.",
+    "9. Over the reef \u2014 A near-vertical dawn aerial: the rails are a ruler line over coral shelves, with the blue train no bigger than a fingernail in the frame. Leave enough shallow water around it for the depth change to register without a caption.",
+    "10. Bell Light, one minute \u2014 Wide station photograph: a single carriage door aligns with the booking office, the vermilion-banded tower rises behind it, and both ends of the rail pair vanish into clear water beyond the tiny platform. A small wave runs up the bottom step.",
+    "11. Under the step \u2014 Split-level detail photograph at the stop: above water, the brass-edged carriage step and a sliver of blue enamel; below it, a school of silver fish turns under a stationary wheel.",
+    "12. First day \u2014 A tender held film shot: Nell steps down in her polished shoes. Ida reaches for the suitcase, thinks better of it and pulls Nell into a hug instead. The case stays hanging from Nell's hand above a wave washing the platform edge.",
+    "13. Away on time \u2014 A waist-down dispatch photograph: the guard's boots stand ankle-deep at the platform's wet end while the hand flag opens sharply into the top of frame. A fresh ripple breaks around one boot as the carriage starts to move.",
+    "14. The things she brought \u2014 An ordinary closing still life on the booking-office bench: Nell's scuffed suitcase, its creased luggage label and the clean station cap Ida has left waiting for her. No sea or train; the same case from the boarding shot makes the connection without legible text."
+   ],
+   "apparel_hints": [
+    "Lead cap \u2014 Washed petrol-blue cotton twill with a navy underbrim and antique-brass slider. Across the front, a miniature midnight-blue locomotive and one coach in dimensional embroidery, with brass highlights and two pale-aqua wakes. No front lettering competing with the scene.",
+    "Route tee \u2014 Boxy heavyweight chalk jersey with a broad, two-line BELL LIGHT / NIGHT SERVICE setting in ink blue across the upper back. A single vermilion rule runs through the lockup; leave the front plain. Use a soft-hand print, not a transfer sheen.",
+    "Station crewneck \u2014 Vermilion loopback fleece with a tall cream-and-navy lighthouse block print low on the left front, cropped at the hem so the tower reads as a strong graphic rather than a souvenir badge.",
+    "Railway-crest hoodie \u2014 Deep spruce heavyweight fleece with a substantial ochre-and-cream embroidered chest crest: paired wing forms around a rail wheel, with no seascape or locomotive. Keep the sleeves and back clean."
+   ],
+   "barrier": "Three contiguous panels form one vintage lithographic panorama: clear turquoise reef at left, the midnight-blue express running broadside through the centre, and the chalk-white Bell Light tower and its tiny platform anchoring the right. Two white wheel seams draw the eye across the joins; dark reef shapes under the rails make the water unmistakable. Use bold navy, turquoise, vermilion and butter-yellow inks on warm ivory with visible paper tooth and slight registration drift. Reserve clear sky for the canonical Wonder. masthead, exact edition number and The Ocean Limited title, applied deterministically after illustration."
+  }
+ ],
+ "audit_sample": [
+  {
+   "id": "P026",
+   "premise": "A proper bowling alley has been built on the deck of an ocean liner, and the league plays on however much the sea tilts the lanes.",
+   "image": "The sunlit teak deck of a grand white ocean liner fitted with six gleaming bowling lanes running toward the bow, players in two-tone bowling shirts mid-throw, the horizon at a slant and a ball curving gracefully with the roll of the ship."
+  },
+  {
+   "id": "P015",
+   "premise": "At this cookery school, toddlers teach their grandparents how to make breakfast.",
+   "image": "In a sunny teaching kitchen, a tiny instructor on a broad step gives a solemn thumbs-up as a white-haired student turns a pancake."
+  },
+  {
+   "id": "P032",
+   "premise": "A full symphony orchestra is giving its evening concert in the middle of a car wash, and nobody misses a note as the brushes roll through.",
+   "image": "Eighty musicians in white tie seated in rows inside a long glass car-wash tunnel, giant blue and red brushes spinning either side of the cellos, foam drifting over the violins, the conductor in a tailcoat soaked to the knees and utterly composed."
+  },
+  {
+   "id": "P050",
+   "premise": "A grand old-world European hotel suspended entirely across a fleet of tethered hot-air balloons drifting above the clouds.",
+   "image": "A bellhop in a crisp burgundy uniform pushing a brass luggage trolley across a sunlit wooden boardwalk suspended between two wicker-and-silk balloon suites high above a sea of clouds."
+  }
+ ],
+ "costs": {
+  "spent_usd": 2.4125,
+  "cap_usd": 4.0,
+  "by_department": {
+   "worlds": 1.034778,
+   "identities": 1.01768,
+   "art_direction": 0.36
+  },
+  "estimated_share_note": "mock/estimated costs flagged per row in the ledger"
+ }
+}

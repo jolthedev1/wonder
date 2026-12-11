@@ -1,0 +1,65 @@
+finish_reason=stop
+---
+{
+  "bible": {
+    "name": "The Daily Loaf",
+    "premise": "Every morning, the town bakery makes one loaf of sourdough the size of its shop, then slices it up for the whole town.",
+    "familiar": "A neighborhood bakery: flour on the counter, regulars at the door and bread weighed into brown paper bags.",
+    "extraordinary": "There is only one loaf, a shop-wide boule baked whole each morning. The ladders, broad oven mouth and extra-long counter knife are ordinary bakery equipment adapted to its size.",
+    "cast": [
+      {"name": "Nell Voss", "age": 39, "role": "Oven baker and recurring lead; follow her from the pre-dawn turnout to the first cut and her own late breakfast.", "flaw": "She'd rather make the whole queue wait than admit she promised a time she couldn't keep."},
+      {"name": "Idris Bell", "age": 24, "role": "Bench baker; he can tell when the dough is ready by the way it moves as he's turning it out.", "flaw": "He brushes flour off his apron onto whatever clean surface is nearest."},
+      {"name": "June Vale", "age": 62, "role": "Counter hand; she knows who wants a soft middle and who comes expressly for the heel.", "flaw": "She saves the best crust for regulars even when someone new asks first."},
+      {"name": "Kit Moreno", "age": 12, "role": "First in line before school, collecting for his household and the neighbor upstairs.", "flaw": "He pinches a corner off his neighbor's share and calls it a loose bit."}
+    ],
+    "places": [
+      "A narrow blue-fronted shop with a brass door bell and a low display window looking straight into the bakehouse.",
+      "The double-height bakehouse behind it: a tiled work floor, a rolling ladder and a low white-tiled oven arch wide enough to take the boule.",
+      "The shop's long counter, where wedges come forward from the cooling deck one at a time.",
+      "The sunny square outside, where the line folds around the corner and ends at the bus stop."
+    ],
+    "rituals": [
+      "The next morning's levain is fed before the counter closes; the day's bake starts the afternoon before, not when the queue arrives.",
+      "Before sunrise, the crew turns the proofed boule out of its floured cane basket, scores it and loads it straight into the oven.",
+      "Dawn regulars get the first view of the baked loaf and leave their orders. Collection starts later, once Nell is willing to cut.",
+      "June weighs each portion, asks whether the customer wants more crust or more middle, and folds the bag twice."
+    ],
+    "objects": [
+      "A shop-wide cane banneton whose coils leave flour rings on the crown.",
+      "Nell's short-handled lame, hung on a hook at the foot of the rolling ladder.",
+      "A chipped enamel jug with a dried ribbon of levain down one side.",
+      "A cream dial scale, a long serrated knife and a stack of bags with their mouths already opened."
+    ],
+    "sounds": [
+      "Ladder wheels ticking across tile joints.",
+      "The crust crackling as it cools, audible in the pause after the oven shuts.",
+      "A slow rasp from the first cut, then the quick double snap of June folding a bag.",
+      "The door bell ringing just as the bus sighs to a stop outside."
+    ],
+    "palette_and_light": "Cobalt shopfront, hot chestnut crust, flour white, butter yellow and a single tomato-red scale needle. Cool blue at the door against warm oven light, then raking morning sun across cane coils, blistered crust, glazed tile and the soft nap of washed aprons.",
+    "tone": "The calm competence of a good bakery on a busy morning. Play the wait for bread as real; the loaf is already the joke, and the first cut should feel like a small triumph.",
+    "commercial_identity": "Lead with a full-front cobalt shop cap that looks like a handsome piece of workwear, not a souvenir. Carry the collection with strong lettering, contrast brims and tactile decoration; let one cap have an illustrated scene, but keep the giant loaf off the rest."
+  },
+  "beats": [
+    "Hero photograph: at dawn, a ladder-top Nell lays her palm on the flour-ringed, chestnut crown of the baked boule while the first customers line up on the pavement below the open shop window.",
+    "Pre-dawn 35mm frame: tight on Nell's wrist as she draws the lame through pale dough; a single curled cut catches the work light before the loaf goes in.",
+    "Still life: a dried levain drip catches the light on an enamel jug beside a fresh wet ring left by Idris's coffee.",
+    "Street photograph: from across the square, the queue rounds the cobalt shopfront while the first bus pulls up; every third person seems to have brought the same plaid shopping bag.",
+    "Ten-second film: after the oven door shuts, close on a blister in the crust as it ticks and splits; hold long enough to hear a customer outside stop talking.",
+    "Environmental portrait: Nell sits on the bottom ladder rung with her tea going cold, looking past the camera at the regular who has asked whether it's ready for the third time.",
+    "First-cut spread: stand at counter height as Nell eases the first wedge away and daylight strikes the pale interior, with the wedge's tip still resting on the board.",
+    "Document facsimile: June's order pad at peak collection, with crust and middle requests, two identical surnames distinguished by door color, and one crossed-out promise to Kit.",
+    "Counter close-up: June trims a corner to bring Kit's second bag down to weight; he watches the offcut rather than the scale.",
+    "Kitchen photograph: upstairs, Kit's neighbor butters the torn corner of her share first, leaving the rest of the bread untouched beside the wrapper.",
+    "Closing frame: long rectangles of sun fall through the shop window onto the empty deck; Idris sweeps one last crescent of crumbs into his palm.",
+    "Studio product plate: the cobalt cap turns three-quarters into soft light, with a separate tight crop showing the chainstitched lettering sinking into the twill."
+  ],
+  "thin": "Rich enough for twelve pieces on paper, but not if the camera keeps climbing the ladder. The proposed image conflates two stages: scoring happens on pale dough, not on a glowing baked crust. Keep the finished loaf for the hero and make scoring a tight process frame, not another wide reveal. Test the hero at phone size without type: if people see a thatched roof or a hill, bring the lifted score and flour rings into clearer view and keep Nell's hand on the crown as a scale cue. The first cut must earn the second big reveal by showing the crumb, not just the size. If neither frame reads as bread without a caption, drop the edition rather than ask the order pad to explain it.",
+  "apparel_hints": [
+    "Washed cobalt six-panel twill cap with a clay-red underbill and a broad cream chainstitched BREAD SHOP in condensed, slightly bowed lettering.",
+    "Dark chestnut wide-wale corduroy cap with an ochre brim and a front embroidery of two hands turning over a cane basket; three thread colors and no caption.",
+    "Butter heavyweight tee with a generous back print of interlocking cane coils in cobalt and brick, cropped into an off-center oval; blank front.",
+    "Ink-blue boxy crewneck with a large cream collegiate B in tactile appliqué and a narrow red keyline, built to read as a good old athletic sweatshirt before it reads as bakery clothing."
+  ],
+  "barrier": "A continuous three-panel lithograph from across the square: the first bus and the end of the line at left, the blue-fronted bakery opened in architectural cutaway at center so the whole chestnut boule and its white score read at once, then customers carrying paper bags into a bright row of houses at right. Use cobalt, rust, butter and deep pine-charcoal on toothy archival ivory. Keep the loaf's silhouette clear of the panel seams; apply the canonical Wonder. masthead, edition number and The Daily Loaf title deterministically."
+}

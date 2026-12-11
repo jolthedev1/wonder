@@ -1,0 +1,66 @@
+finish_reason=stop
+---
+{
+  "bible": {
+    "name": "The Daily Loaf",
+    "premise": "Every morning, the town bakery makes one loaf of sourdough the size of its shop, then slices it up for the whole town.",
+    "familiar": "A neighborhood bakery: flour on the counter, regulars at the door, and bread weighed into brown paper bags.",
+    "extraordinary": "The bakery makes one shop-wide boule, baked whole. Everything follows from its size: the bakers work from rolling ladders, the loaf cools in full view of the queue, and the first cut is something the town comes out to see.",
+    "cast": [
+      {"name": "Nell Voss", "age": 39, "role": "Oven baker and recurring lead. Follow her from the morning score through the long wait, the first cut, and her own late breakfast.", "flaw": "She'd rather make the whole queue wait than admit she promised a time she couldn't keep."},
+      {"name": "Idris Bell", "age": 24, "role": "Bench baker. He can tell when the dough is ready by the way it moves as he turns it out.", "flaw": "He brushes flour off his apron onto whatever clean surface is nearest."},
+      {"name": "June Vale", "age": 62, "role": "Counter hand. She knows who wants soft middle and who comes expressly for the heel.", "flaw": "She saves the best crust for regulars even when someone new asks first."},
+      {"name": "Kit Moreno", "age": 12, "role": "First in line before school, collecting for his household and the neighbor upstairs.", "flaw": "He pinches a corner off his neighbor's share and calls it a loose bit."}
+    ],
+    "places": [
+      "A cobalt-fronted bakery with a brass door bell and a low display window looking straight onto the cooling deck.",
+      "The double-height bakehouse: glazed white tile, rolling ladders, high east windows, and a low oven arch the width of the work floor.",
+      "June's long counter, with the cream dial scale at one end and both leaves of the shop door open for the big cuts.",
+      "The sunny square, where the queue doubles back at the bus stop and the café sets breakfast tables along the curb."
+    ],
+    "rituals": [
+      "Feed tomorrow's levain before closing; mix, ferment, shape, and leave the boule to proof in its cane banneton overnight.",
+      "At first sun, turn out the dough, score it from the ladders, and load it straight into the oven.",
+      "Open the shop for orders while the baked loaf cools. Nell won't cut it hot, no matter how many watches get consulted.",
+      "Pull the first wedge clear in full view of the street. Then June weighs portions, asks crust or middle, and folds each bag twice.",
+      "Leave the heel until last. June pretends not to know who's waiting for it."
+    ],
+    "objects": [
+      "A room-sized coiled-cane banneton with flour packed between the ribs.",
+      "Nell's short-handled lame and a rolling ladder with flour on every rung above the fourth.",
+      "Long loading peels, a slatted cooling deck, and a serrated counter knife with a handle at each end.",
+      "A cream dial scale with a tomato-red needle, brown paper bags, and a chipped enamel mug."
+    ],
+    "sounds": [
+      "Ladder wheels ticking across tile joints and cane creaking as the proofed dough comes free.",
+      "The crust crackling on the cooling deck, between the door bell and the bus brakes outside.",
+      "The slow rasp of the first cut, a beat of silence as the wedge moves, then applause from the pavement.",
+      "June's double snap of folded paper and the clink of café knives against breakfast plates."
+    ],
+    "palette_and_light": "Cobalt shopfront, hot chestnut crust, flour white, butter yellow, and a tomato-red scale needle. Keep the blue saturated in direct sun. High east windows throw bright bands across the bakehouse from the first frame; as the morning advances, the light moves out onto the square. Let it pick up cane tooth, blistered crust, glazed tile, and washed apron cotton. No dim pre-dawn frames or oven-lit gloom.",
+    "tone": "The calm competence of a good bakery on a busy morning. The crowd can make a grand occasion of the cut; Nell still has to get it straight. Play the wait through behavior, not mugging: people come prepared, lean in together, applaud, and then get on with breakfast.",
+    "commercial_identity": "Lead with a cobalt shop-lettered cap whose full-front embroidery holds its own without the story. Give the loaf and ladder to one illustrated hat only. Build the rest around handsome shop type, butter-yellow and flour-white grounds, and workwear details that feel good in the hand. Shoot on warm ivory in directional studio light, with close views of stitch, cloth, and print."
+  },
+  "beats": [
+    "1. Turnout — High-angle medium-format photograph in hard east light: Idris and three bakers tip the cane banneton; the pale round settles onto the floured deck, filling the floor between their boots.",
+    "2. The score — Street-side opener: through the wide cobalt shop window, Nell draws her lame across a shop-wide round of raw dough while Idris steadies the opposite ladder. Kit and the first customers queue below the sill. The round, its flour rings, and the two ladders should read at thumbnail size.",
+    "3. Into the oven — Low architectural photograph from the tiled floor: the scored round nearly fills the white arch as three bakers lean into their long peels. A stripe of sun across the rear of the dough keeps it legible against the dark mouth.",
+    "4. Not yet — Wide street photograph from the bus-stop end of the queue: the baked boule fills the display window, its lifted ear nearly at the lintel. Kit has brought a folding stool; behind him, grown-ups are still standing and checking their watches.",
+    "5. While it cools — Tight sunlit portrait: June at the open shop door, listening with perfect composure as a regular just outside the frame consults the second watch of the morning. One wrist, one face, no loaf.",
+    "6. The first cut — Short film from the pavement: Nell and Idris draw the two-handled knife through the crust, then pull a door-sized wedge clear through the open shopfront on its board. Stay wide enough to see the whole front row lean forward, go still, and break into applause. Nell looks down to check the cut.",
+    "7. Crumb-out — Nearly frontal interior photograph after the wedge is gone: sunlight crosses the exposed crumb. Nell stands in the cutout to brush flour off the deck, her shoulder below the top of the cut face. Keep the chestnut rim in frame so the pale wall is unmistakably bread.",
+    "8. By weight — The sole still life: a whorl of crust cut to bag size settles the cream dial scale; its far end rests against the upright parent slice, tall enough to put the hanging bag rack in shadow. A sharp shaft of sun catches the red needle.",
+    "9. Delivery — Side-on 35mm street photograph: a baker wheels a bicycle across the square with a paper-banded slice strapped upright to the rear rack. The crust rises above the saddle, and the slice is nearly as broad as the back wheel.",
+    "10. Breakfast service — Bright overhead photograph of one café table: a single slice as long as the tabletop lies between four place settings, and four hands reach in with butter knives. Its continuous curved crust makes clear that it is one slice, not a board of toast.",
+    "11. The heel — Formal doorway portrait: June holds one end of the last great crescent while Kit accepts the other with both arms. It runs from his shoes to his chin; a small corner is already missing.",
+    "12. Nell's breakfast — Quiet closing portrait on the sunlit threshold: Nell rests an enamel mug on her knee and eats from a folded paper bag, apron still on. The bus leaves behind her. No oversized prop; for once, nobody is waiting on her."
+  ],
+  "thin": "Rich enough for twelve, provided the scale survives the thumbnails. Ten beats show it, but the issue only earns its length if they do different jobs: turnout shows weight, scoring shows reach, loading shows clearance, the wait shows public appetite, the cut delivers the event, and the later pieces show where the bread goes. The repeat risk is three early views of a large round surrounded by staff, followed by two near-identical window pictures. Keep the early viewpoints distinct and make the second window picture about the queue, with the baked crust visibly different from the raw dough. The scoring frame must read as a bakery at work, not people decorating a white dome; preserve the flour rings, recognizable dough profile, and clear scoring gesture. The cut should work with the sound off. If blind viewers can't identify giant bread and a bakery in the window frames or see the first wedge separate in the film, reblock those before commissioning the rest. Do not make up the count with more prop studies.",
+  "apparel_hints": [
+    "Washed cobalt six-panel twill cap: full-front flour-white chainstitch-style embroidery reading “Daily Loaf” in slanted bakery fascia lettering. Butter-yellow underbrim and a brass adjuster; no illustration.",
+    "Flour-white corduroy cap with a chestnut brim: one miniature embroidered boule and a cobalt ladder, drawn in a few strong shapes with white flour rings left as negative space. No front lettering competing with the scene.",
+    "Butter-yellow heavyweight tee: a broad cobalt “DAILY LOAF BAKERY” back print in tightly spaced sign-painter capitals, with a restrained tomato-red drop shadow. Leave the front bare.",
+    "Flour-white heavyweight fleece crewneck: a cobalt twill patch pocket low on the front, square like an apron pocket, with a pencil division and tomato-red bar tacks. Rib cuffs, roomy sleeves, no front slogan."
+  ],
+  "barrier": "A continuous three-panel vintage lithographic panorama from the opposite side of the square, at the instant the first wedge comes away. The cobalt shopfront and the queue anchor the left; the open frontage and the bulk of the chestnut boule dominate the middle; the removed wedge carries the loaf's arc into the right panel above butter-yellow café awnings. Run the loaf silhouette across both joins, but keep the bright cut face clear of a seam. Use cobalt, chestnut, butter yellow, flour white, and a pinpoint of tomato red, with visible ink tooth on archival ivory. Reserve open sky for the exact Wonder. masthead, assigned edition number, and The Daily Loaf title, all applied deterministically after illustration."
+}

@@ -1,0 +1,52 @@
+finish_reason=stop
+---
+{
+  "territory": "The Ocean Sleeper — an imagined golden-age luxury train on barely submerged ocean tracks, calling at tiny lighthouse stations. No public extracts were supplied; historical details below are general background, and the ocean railway is fictional.",
+  "specifics": {
+    "terms": [
+      "Sleeping car; berth; upper and lower berths; compartment; corridor.",
+      "Wagon-lit: French for sleeping car; voiture-restaurant: dining car.",
+      "Consist: the vehicles that make up a train; vestibule: the enclosed entrance area at a carriage end.",
+      "Light characteristic: a lighthouse's identifying pattern of flashes and intervals; lantern room: the glazed enclosure around the light."
+    ],
+    "roles": [
+      "Sleeping-car attendant: makes up berths, answers calls and wakes passengers for early stops.",
+      "Dining-car steward: manages tables and meal service; chef and kitchen staff work in the galley.",
+      "Guard: in British railway usage, the crew member responsible for train duties including safe dispatch; stationmaster oversees the station.",
+      "Lighthouse keeper: tends the light and equipment; a keeper doubling as island stationmaster is fictional."
+    ],
+    "objects": [
+      "A hinged upper berth, a folding washbasin, a call button and a little net rack for luggage.",
+      "A stiff carriage destination board, a punched card ticket and a luggage label looped through a trunk handle.",
+      "White dining linen, heavy cutlery and a shaded table lamp reflected in the window.",
+      "A hand flag, a porter's barrow and a platform clock.",
+      "A Fresnel lens: stepped rings of glass arranged to concentrate the light without the bulk of a solid lens."
+    ],
+    "rituals": [
+      "The attendant turns the compartment's daytime seating into a bed while its occupants are at dinner.",
+      "Passengers take dinner in sittings where dining-car capacity is limited.",
+      "A passenger asks for a wake-up call before a small intermediate stop; the attendant knocks while the rest of the carriage is still asleep.",
+      "At the fictional island call, a porter waits on a platform barely longer than the sleeping car, with one trunk to put aboard."
+    ],
+    "places": [
+      "The side corridor: compartment doors on one side, a succession of sea-facing windows on the other.",
+      "The dining-car galley: a narrow working kitchen behind the white-tablecloth service.",
+      "A lighthouse's spiral stair, glazed lantern room and exterior gallery.",
+      "Fictional station plan: a white tower, a low booking office and a straight stone platform at carriage-step height; the rails disappear under turquoise water beyond it."
+    ],
+    "visual_traditions": [
+      "Historic Compagnie Internationale des Wagons-Lits reference: deep blue carriage sides, gold lettering and company insignia.",
+      "Railway ephemera: berth numbers, narrow timetable columns, station names on enamel boards and dining-car menus in upright serif type.",
+      "Lighthouse daymarks: distinctive painted patterns used to identify towers by daylight; bands and spirals belong to particular lights, not to all lighthouses.",
+      "Material contrast: polished timber and white linen inside; salt-whitened masonry and hard turquoise reflections outside."
+    ],
+    "details": [
+      "Dinner fact 1: A lighthouse can be identified without seeing the tower: charts and light lists describe the timing and grouping of its flashes.",
+      "Dinner fact 2: Some historic rotating lighthouse lenses floated on mercury, reducing friction so a very heavy assembly could turn smoothly.",
+      "Dinner fact 3: The inaugural Orient Express journey in 1883 was not rail all the way to Constantinople; passengers crossed the Danube by ferry and took a Black Sea steamer for the final leg.",
+      "Human drama, fictional: Two passengers both insist they booked the lower berth. The attendant has to settle it in the corridor, quietly enough not to wake the next compartment.",
+      "Human drama, fictional: The stationmaster has one passenger to collect and one trunk to load, and only one of them is on the platform.",
+      "Unsure: Exact compartment fittings, menu typography, uniforms and dispatch signals for any one named train and year; these varied by operator, carriage and period."
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+ "id": "mood_P005_1_1",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796983935.161039,
+ "rights": {},
+ "brief": {
+  "prompt": "Flat-colour lithograph poster illustration in six inks, navy, oxblood, amber, cream, pear green and royal blue: a sleeper train on a curve through simplified fields toward a brick signal box, a giant hand lowering a tiny tree into place on the hillside, visible paper tooth and slight ink misregistration, 1950s British Railways carriage print style, no lettering",
+  "identity": 1
+ },
+ "brief_hash": "845e346486543102",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

@@ -1,0 +1,65 @@
+finish_reason=stop
+---
+{
+  "bible": {
+    "name": "The Ocean Limited",
+    "premise": "A midnight-blue luxury sleeper train crosses the open turquoise sea on tracks just beneath the water, stopping at tiny lighthouse stations along the way.",
+    "familiar": "An overnight express: dinner in sittings, a bed made while you're out, a knock before your stop and someone waiting on the platform.",
+    "extraordinary": "The railway runs at the surface of the open ocean instead of across land. The wheels part the water in two fine white seams; there is no bridge, deck or visible embankment.",
+    "cast": [
+      {"name": "Mara Venn", "age": 43, "role": "Sleeping-car attendant and recurring lead", "character": "Remembers who takes tea and who needs an extra blanket. We follow her through turndown, a berth dispute and the dawn island call.", "flaw": "She'll go to absurd lengths to avoid admitting she's double-booked a berth."},
+      {"name": "Luc Morel", "age": 58, "role": "Dining-car steward", "character": "Can produce a decent table for a solo traveller when every seat is supposedly taken.", "flaw": "Takes an untouched dessert personally."},
+      {"name": "Nell Vale", "age": 17, "role": "Passenger travelling alone to her first summer job at the island station", "character": "Has polished her work shoes for arrival and keeps checking them under the table.", "flaw": "Says she knows what to do before she's heard the instructions."},
+      {"name": "Ida Vale", "age": 67, "role": "Nell's great-aunt, lighthouse keeper and stationmaster at Bell Light", "character": "Wears a pressed uniform even when the only person getting off is family.", "flaw": "Starts giving instructions when she means to say she's glad to see you."}
+    ],
+    "places": [
+      "The voiture-restaurant: white linen, low shaded lamps and picture windows with nothing beyond them but sea.",
+      "The galley: one cook can pass behind another only if somebody shuts a drawer.",
+      "The sleeping-car corridor: narrow enough that Mara has to turn sideways to carry folded blankets past a passenger.",
+      "Bell Light: a vermilion-banded tower, a low booking office and a stone platform barely longer than one carriage; at either end the rails vanish into clear water.",
+      "The lantern room: curved glazing and stepped Fresnel glass with a good view of the station clock one floor below."
+    ],
+    "rituals": [
+      "Luc seats the second dinner sitting while Mara turns the first passengers' settees into beds.",
+      "Wake-up requests are written against berth numbers; Mara knocks softly enough to wake only the person who asked.",
+      "At Bell Light, Ida wheels one outbound trunk to the sleeping-car door, receives Nell and hands the guard the station's departure paperwork."
+    ],
+    "objects": [
+      "Hinged upper berth with a brass catch worn bright where thumbs press it.",
+      "Punched ticket, stiff destination board and a luggage label softened at the fold.",
+      "Heavy silver fork, starched linen and a shaded lamp that doubles itself in the dining-car glass.",
+      "Salt-crusted porter’s barrow, enamel platform clock and hand flag.",
+      "Fresnel lens with a clean amber edge where the morning sun catches its stepped glass."
+    ],
+    "sounds": [
+      "The regular click of rail joints beneath a continuous soft rinse of seawater.",
+      "A spoon put down on a saucer just as the carriage falls quiet between courses.",
+      "Two knuckles on varnished timber before dawn.",
+      "The barrow's iron wheel clattering over one bad joint in the platform."
+    ],
+    "palette_and_light": "Start with clear swimming-pool turquoise against midnight-blue enamel, chalk-white masonry and one decisive band of vermilion. Late sun warms the carriage brass without greying the sea; after dark, butter-yellow table lamps hold their shape against cobalt windows. Dawn is crisp and pale gold. Let grain, salt bloom, linen weave and rubbed varnish do the work rather than a sepia filter.",
+    "tone": "Big-screen romance outside, the practical manners of an overnight train inside. The ocean crossing is routine; getting a seventeen-year-old to her first day of work on time is not.",
+    "commercial_identity": "Travel-club sportswear rather than railway souvenirs: strong lettering, washed fabrics and crisp maritime colour. Lead with a substantial embroidered cap that looks as good with an Oxford shirt as with a sweatshirt. Use the railway's graphic vocabulary selectively; no engine illustration has to carry the collection."
+  },
+  "beats": [
+    "1. Crossing before dinner — Wide opening photograph from just above the sea: locomotive, coupled midnight-blue coaches and a thin white wake at the wheels; white table settings read through the nearest windows, with uninterrupted turquoise on both sides and no land in sight.",
+    "2. The last slice — Tight galley photograph: a cook wipes a knife between cuts of lemon tart while Luc's hand reaches in for the first plate. Hot brass, cool enamel, no view outside.",
+    "3. Second sitting — Glamorous window-side portrait of Nell in her best jacket, eating alone at a table set for two; beneath it, one freshly polished shoe hooks nervously around the other.",
+    "4. While you're at dinner — Overhead photographic diptych from the same compartment doorway: Mara lifts the last daytime cushion in the first frame and gives the finished pillow a single palm strike in the second.",
+    "5. Two lower berths — A dry corridor two-shot: two passengers in slippers offer Mara their tickets at exactly the same height. She studies the punches rather than meeting either person's eye.",
+    "6. Twenty minutes before Bell Light — Facsimile of Mara's wake-up slip beside a still-wrapped sugar lump: Nell originally asked for ten minutes, changed it to twenty and underlined it twice. Set the handwriting and numerals separately from the image.",
+    "7. Two knocks — A short film at corridor height: Mara knocks; silence; the door opens on Nell, fully dressed and holding her shoes so she won't wake the next compartment.",
+    "8. Waiting for the 5:42 — Dawn environmental portrait: Ida in her pressed uniform with one hand on the outbound trunk, standing at the point where her stone platform gives way to two rails under clear water. No train yet.",
+    "9. First day — At the open carriage door, Ida reaches for Nell's case and Nell reaches for the barrow; they both have to stop and laugh. Shoot close enough that hands and faces tell the story.",
+    "10. After dispatch — Macro photograph inside the lantern room: a sliver of blue carriage dissolves into an amber band at the edge of the stepped lens. The train has gone by the time the eye finds it.",
+    "11. The travel cap — Warm-seamless studio photograph of the washed ink-blue cap at a low three-quarter angle, with a second crop on the raised ivory lettering and red stitching. Treat it as a garment, not a prop from the train."
+  ],
+  "thin": "Rich enough for eleven pieces, but not for sixteen on this itinerary. The easy repetition is blue carriages on blue water; the subtler one is brass, linen and lamps doing all the work of luxury. The keeper waiting and the girl arriving give the issue an outcome, while the galley, berth dispute and wake-up call make it a working railway rather than an uninterrupted travel fantasy. The opener is the real go/no-go: at phone size, a stranger must see a train running through open water, not a ferry carrying coaches or a train on a concealed causeway. Test it without type; if the wheel-to-water contact and a short visible lead of submerged rail don't settle the reading, recompose from a slightly higher angle. If that still doesn't read, don't commission the rest.",
+  "apparel_hints": [
+    "Lead cap: washed ink-blue six-panel twill with broad, gently arched ivory OCEAN LIMITED embroidery in a condensed railway serif; a short vermilion underline gives it the punch of an old club cap.",
+    "Second hat: low-crown sand corduroy with a dark petrol brim and a hand-width woven badge built from a red platform numeral and two brass-coloured rules; the graphic works even if you never identify the reference.",
+    "Heavyweight chalk tee: a bold, two-ink back print of nested Fresnel steps cropped into a fan, in ultramarine and vermilion; leave the front clean.",
+    "Petrol-blue fleece crewneck: oversized ivory collegiate BELL LIGHT lettering across the chest, with the wider spacing and squared serifs of an old station sign rather than a souvenir illustration."
+  ],
+  "barrier": "A single three-panel lithographic panorama: open turquoise sea at left, a midnight-blue locomotive and gold-windowed consist sweeping through the centre, and Bell Light's white tower and vermilion daymark at right. Two fine ink lines just ahead of the engine establish the submerged railway; the platform edge picks up their direction at the far end. Keep the locomotive and tower clear of panel seams and reserve open sky for the canonical Wonder. masthead, edition number and exact title, all applied deterministically. Use five saturated inks, visible paper tooth and angled sunlit shadows so it reads as a collectible travel print, not a photograph with a filter."
+}
