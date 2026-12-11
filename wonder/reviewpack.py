@@ -203,6 +203,11 @@ def pitch_sections(ed):
     return S
 
 
+def _join(items):
+    items = [str(x).strip() for x in (items if isinstance(items, (list, tuple)) else [items]) if str(x).strip()]
+    return " ".join(x if x.endswith((".", "!", "?")) else x + "." for x in items) if any(x.endswith((".", "!", "?")) for x in items) else ", ".join(items)
+
+
 def world_sections(ed):
     """Editorial-world proposals (kind='worlds'): per selected world the premise, world-building, hero + range scenes, 12-beat storyboard, apparel directions,
     Barrier idea, blind comprehension read and critic judgment; then the editor's notes on every world and spend."""
@@ -214,8 +219,8 @@ def world_sections(ed):
         try:
             w, v = worlds[wid], ed["visuals"][wid]
             b = [("h", "The world"), ("p", f"{w['premise']}"), ("p", f"Familiar: {w['familiar']}  |  Extraordinary: {w['extraordinary']}"),
-                 ("p", f"Inhabitants: {w['inhabitants']}"), ("p", "Environments: " + ", ".join(map(str, w["environments"]))),
-                 ("p", "Rituals: " + ", ".join(map(str, w["rituals"]))), ("p", "Objects: " + ", ".join(map(str, w["objects"])))]
+                 ("p", f"Inhabitants: {w['inhabitants']}"), ("p", "Environments: " + _join(w["environments"])),
+                 ("p", "Rituals: " + _join(w["rituals"])), ("p", "Objects: " + _join(w["objects"]))]
             for k, cap in (("hero", "Hero"), ("scene1", "Range scene 1"), ("scene2", "Range scene 2"), ("scene3", "Range scene 3"), ("barrier", "Chapter Barrier thumbnail (lettering applied later by code)")):
                 if v["img"].get(k): b.append(("img", v["img"][k], cap))
             bl = ed.get("blind", {}).get(wid)
@@ -324,9 +329,18 @@ def to_pdf(ed, edir, out):
     from reportlab.lib import colors
     from PIL import Image
     ss = getSampleStyleSheet()
-    H1 = ParagraphStyle("h1", parent=ss["Title"], fontName="Times-Roman", fontSize=30, leading=34, alignment=0)
+    title_font = "Times-Roman"
+    try:  # brand display face (OFL): Playfair Display Italic (variable font: reportlab uses its default instance)
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+        ttf = ROOT / "brand" / "fonts" / "playfairdisplay_PlayfairDisplay-Italic[wght].ttf"
+        if ttf.exists():
+            pdfmetrics.registerFont(TTFont("PlayfairItalic", str(ttf))); title_font = "PlayfairItalic"
+    except Exception:
+        title_font = "Times-Roman"
+    H1 = ParagraphStyle("h1", parent=ss["Title"], fontName=title_font, fontSize=30, leading=34, alignment=0)
     H2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=9, textColor=colors.HexColor("#6f6a5c"), spaceBefore=18)
-    H3 = ParagraphStyle("h3", parent=ss["Heading3"], fontName="Times-Bold", fontSize=13)
+    H3 = ParagraphStyle("h3", parent=ss["Heading3"], fontName=title_font, fontSize=14)
     P = ParagraphStyle("p", parent=ss["BodyText"], fontName="Times-Roman", fontSize=10.5, leading=14.5)
     C = ParagraphStyle("c", parent=P, fontName="Helvetica", fontSize=8, textColor=colors.HexColor("#6f6a5c"))
     T = ParagraphStyle("t", parent=P, fontName="Helvetica", fontSize=8, leading=10)

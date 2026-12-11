@@ -64,3 +64,11 @@ A fully produced edition with video and best-of-N images: ~$19 low, $37 central,
 - **Improve:** critics become instruments with golden-set agreement; apparel via garment-first capsule and cross-edition ledger; reference index (metadata-only, `open_index.jsonl`).
 - **Replace:** linear Stage 2/3 funnel with the select-loop (`studio.py` + `judgment.py`); hero-centric proposals with edition-level proposals; 1-winner escalation with 3-4 mid-tier then re-select.
 - **Freeze:** commerce, publish, storefront features; video and sound.
+
+
+---
+# v3 owner decisions (2026-12-11) and what they change
+1. **No local ML.** No torch or weights on the Mac. Embeddings come from a hosted API (OpenRouter lists `google/gemini-embedding-2`, about $0.00012/image; research/embeddings-and-remote-compute.md) with a permanent cache keyed by sha256(image bytes)+model+version (plain .npy + JSONL, cosine in numpy). Serverless GPU (Modal/RunPod) only if a specific open model is needed and hosted embeddings prove inadequate; nothing is provisioned without authorisation. Embeddings inform similarity, diversity and reference retrieval only; they never accept, reject or rank quality.
+2. **Economics.** Target single-digit dollars per produced edition. research/production-economics.md models lean about $5.7, target about $9.7, generous about $31 (all acceptance rates are estimates, not measurements). The $70-120 figure was an over-estimate (it priced every image at full tier with best-of-4, and divided by owner acceptance). Levers: cheap drafts then one image-conditioned escalation, targeted edit of one defect, Python for all lettering/mockups/grading/mixing, image judging only at the end (3 per call), 480p video drafts, staged owner gates so a rejected edition costs $1-2.
+3. **Simplicity.** No new evaluation machinery. Judgment instruments stay small and are used inside production; the measure of success is exceptional accepted work.
+4. **Platform is not frozen.** No-spend improvements continue in production system, Review Pack, HQ, Shopify/Apliiq workflow and publication engine (this session: Playfair titles in the pack, crash-safe/late-safe publisher).

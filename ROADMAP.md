@@ -6,6 +6,13 @@
 
 
 
+
+# OWNER DECISIONS 2026-12-11
+- No local ML; hosted embeddings (cache in `wonder/embeddings.py`, `llm.embed_images`; request shape unverified until an authorised spike); serverless GPU only if needed and authorised.
+- Reference library: 250 open thumbnails downloaded (see knowledge/references/open/README.md). Gap: contemporary imagery.
+- Economics: target <$10 per produced edition (lean $5.7 / target $9.7 / generous $31, estimates; research/production-economics.md). Needs measured acceptance rates; cheapest experiments about $2.5 (not authorised).
+- Platform continues (not frozen): Review Pack Playfair titles, crash-safe/late-safe publisher done; next no-spend items: HQ approval-to-schedule flow, Shopify/Apliiq checklist, cross-edition product ledger.
+
 # FIRST-PRINCIPLES ENGINE (2026-12-11): see `knowledge/architecture.md` (v2)
 Selection engine with a taste model: generate wide and cheap, select by validated cross-family judgment (pairwise, both orders, golden anchors), develop narrow, produce only winners, learn from outcomes. Built (no spend): hard worst-case spend guard + preflight + planner, `judgment.py`, `studio.py`, `performance.py`, `refindex.py` (57 Cleveland CC0 metadata entries; Met API refused from here). Critique and research in `knowledge/research/` (architecture-critique, creative-ai-and-judgment, performance-and-fashion-intelligence). Platform code (commerce/publish/storefront) frozen until an edition is approved. All stages are closed at their spent amounts; the next paid stage needs a new authorisation sized by `wonder/planner.py`.
 **Next experiments (cheap, pre-stated pass/fail):** E1 critic vs owner labels on existing artifacts (>=70% agreement, critics agreeing with the owner more than with each other); E5 blind reader vs Stage 2 images the owner could not read; E3 text-tournament rank vs owner image rank; E4 cheap vs final-tier renders with sketch-conditioned escalation. Owner permissions pending: install torch + ~2 GB for embedding spike; download ~300 CC0 thumbnails (~20-50 MB) for the reference library; set a spend limit on the OpenRouter key.

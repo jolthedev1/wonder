@@ -141,6 +141,34 @@ def _post(path, body, timeout=300):
         raise RuntimeError(f"OpenRouter {e.code}: {e.read()[:500]!r}".replace(key, "***")) from None
 
 
+EMBED_CEILING_PER_IMAGE = 0.002   # ~16x the listed $0.00012/image; text embeddings are far cheaper
+
+
+def embed_images(model, paths, *, discipline="embeddings", edition=None, dims=None):
+    """Hosted image embeddings via OpenRouter /embeddings (request shape UNVERIFIED until the first authorised spike: multimodal input is sent as
+    [{'content':[{'type':'image_url',...}]}]). Reserved at a generous per-image ceiling; every call is ledgered. Returns list of float lists."""
+    paths = list(paths)
+    if mock():
+        log(kind="embed", model=model, discipline=discipline, edition=edition, cost=0.0, mock=True)
+        return [[float((hash(str(p)) >> i) & 1) for i in range(8)] for p in paths]
+    out = []
+    for i in range(0, len(paths), 6):  # provider limit: 6 images per request
+        batch = paths[i:i + 6]
+        ticket = reserve(EMBED_CEILING_PER_IMAGE * len(batch), f"{discipline}:{model}")
+        try:
+            body = {"model": model, "input": [{"content": [_img_part(p)]} for p in batch], "encoding_format": "float"}
+            if dims: body["dimensions"] = dims
+            r = _post("/embeddings", body, timeout=120)
+            cost = float((r.get("usage") or {}).get("cost") or EMBED_CEILING_PER_IMAGE * len(batch))
+            log(kind="embed", model=model, discipline=discipline, edition=edition, cost=cost, n=len(batch))
+            out += [d["embedding"] for d in sorted(r["data"], key=lambda d: d["index"])]
+        except Exception:
+            log(kind="embed", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True); raise
+        finally:
+            release(ticket)
+    return out
+
+
 def _img_part(p):
     p = Path(p)
     mime = {"jpg": "jpeg"}.get(p.suffix[1:].lower(), p.suffix[1:].lower())

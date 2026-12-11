@@ -432,3 +432,46 @@ def test_planner_flags_when_worst_case_exceeds_cap(monkeypatch):
     p = planner.plan([{"label": "t", "model": "m/x", "calls": 10, "chars_in": 25000, "max_tokens": 6000, "typical_out": 1200}, {"label": "i", "image_model": "meta/muse-image", "calls": 4}], cap=0.80)
     assert p["worst_total"] > p["typical_total"] > 0 and p["rows"][0]["worst_each"] > 0.07
     assert not p["fits_worst_case"] and p["fits_typical"]
+
+
+def test_publish_crash_reconcile_lateness_and_groups(tmp_path):
+    from wonder import publish
+    sched = [{"id": f"p{i}", "ts": 100 + i, "asset": "a", "format": "image", "caption": "c", "approved": True, "group": "B" if i < 3 else None} for i in range(4)]
+    assert publish.validate(sched) == []
+    bad = [dict(sched[0]), {**sched[3], "id": "x", "group": None}, {**sched[1], "id": "y", "group": "B"}]
+    assert any("not contiguous" in e for e in publish.validate(bad))
+    pub = publish.DryRunPublisher()
+    # simulate a crash after the remote accepted p0 but before the state write: pending is set, remote holds it
+    d = tmp_path / "publication"; d.mkdir(); pub.remote["p0"] = "dry-p0"
+    (d / "state.json").write_text(json.dumps({"published": {}, "halted": None, "pending": {"post": "p0", "ts": 1}}))
+    r = publish.run(tmp_path, sched, pub, now=200)
+    assert r["status"] == "complete" and "p0" not in pub.sent and pub.sent == ["p1", "p2", "p3"]      # p0 never published twice
+    # publisher that cannot verify an interrupted publish halts instead of guessing
+    class Blind:
+        def publish(self, post): return "x"
+    t2 = tmp_path / "e2"; (t2 / "publication").mkdir(parents=True)
+    (t2 / "publication" / "state.json").write_text(json.dumps({"published": {}, "halted": None, "pending": {"post": "p0", "ts": 1}}))
+    assert publish.run(t2, sched, Blind(), now=200)["status"] == "halted"
+    # lateness guard
+    t3 = tmp_path / "e3"; assert publish.run(t3, sched, publish.DryRunPublisher(), now=100 + 7 * 3600)["status"] == "stale-needs-reapproval"
+
+
+def test_embedding_cache_and_retrieval(tmp_path):
+    import numpy as np
+    from wonder.embeddings import Store
+    from PIL import Image
+    ps = []
+    for i, c in enumerate([(255, 0, 0), (250, 5, 0), (0, 0, 255)]):
+        p = tmp_path / f"{i}.png"; Image.new("RGB", (8, 8), c).save(p); ps.append(p)
+    calls = []
+    fake = {0: [1, 0, 0], 1: [0.99, 0.1, 0], 2: [0, 0, 1]}
+    def embed(paths): calls.append(len(paths)); return [fake[int(Path(p).stem)] for p in paths]
+    from pathlib import Path
+    s = Store(base=tmp_path / "emb")
+    assert s.ensure(ps, embed, lambda p: {"kind": "ref"}) == 3 and calls == [3]
+    s2 = Store(base=tmp_path / "emb")                      # reload from disk: nothing recomputed
+    assert s2.ensure(ps, embed) == 0 and calls == [3]
+    near = s2.nearest(s2.vector(ps[0]), k=2, exclude={s2.keys[0]})
+    assert near[0][1]["path"].endswith("1.png")
+    assert s2.novelty(s2.vector(ps[2]), k=1) < 1.0
+    assert set(s2.diverse_subset(s2.vecs, 2)) == {0, 2} or 2 in s2.diverse_subset(s2.vecs, 2)
