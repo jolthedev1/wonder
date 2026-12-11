@@ -1,24 +1,206 @@
-{"_doc": "Model routing by MEDIUM and tier (hypotheses from research/image-craft-capabilities.md; ordered by preference; measured reliability from the ledger demotes failing models; learn.py may edit this file, versioned). tiers: draft (cheap exploration), final (stronger, usually reference-conditioned from the chosen draft), edit (instruction edit of a whole frame), restyle (reference style transfer), vector.",
- "default": {"draft": ["meta/muse-image", "black-forest-labs/flux-3-1-image"], "final": ["black-forest-labs/flux-3-1-image", "google/gemini-nano-banana-3"], "edit": ["google/gemini-nano-banana-3", "krea/k3-edit"], "restyle": ["black-forest-labs/flux-3-1-image", "google/gemini-nano-banana-3"], "vector": ["recraft/recraft-v4.1-vector"]},
+{
+ "_doc": "Model routing by MEDIUM and tier (hypotheses from research/image-craft-capabilities.md; ordered by preference; measured reliability from the ledger demotes failing models; learn.py may edit this file, versioned). tiers: draft (cheap exploration), final (stronger, usually reference-conditioned from the chosen draft), edit (instruction edit of a whole frame), restyle (reference style transfer), vector.",
+ "default": {
+  "draft": [
+   "meta/muse-image",
+   "black-forest-labs/flux-3-1-image"
+  ],
+  "final": [
+   "black-forest-labs/flux-3-1-image",
+   "google/gemini-nano-banana-3"
+  ],
+  "edit": [
+   "google/gemini-nano-banana-3",
+   "krea/k3-edit"
+  ],
+  "restyle": [
+   "black-forest-labs/flux-3-1-image",
+   "google/gemini-nano-banana-3"
+  ],
+  "vector": [
+   "recraft/recraft-v4.1-vector"
+  ],
+  "upscale": [
+   "google/gemini-nano-banana-3"
+  ],
+  "music": [
+   "google/lyria-3-clip-preview",
+   "google/lyria-3-pro-preview"
+  ]
+ },
  "media": {
-  "analogue colour photograph": {"draft": ["black-forest-labs/flux-3-1-image", "meta/muse-image"], "final": ["black-forest-labs/flux-3-1-image", "krea/krea-2-large"]},
-  "black-and-white photograph": {"draft": ["black-forest-labs/flux-3-1-image"], "final": ["black-forest-labs/flux-3-1-image", "krea/krea-2-large"]},
-  "studio still life photograph": {"draft": ["meta/muse-image"], "final": ["google/gemini-nano-banana-3", "black-forest-labs/flux-3-1-image"]},
-  "architectural photograph": {"draft": ["meta/muse-image"], "final": ["black-forest-labs/flux-3-1-image", "google/gemini-nano-banana-3"]},
-  "documentary reportage photograph": {"draft": ["black-forest-labs/flux-3-1-image"], "final": ["krea/krea-2-large", "black-forest-labs/flux-3-1-image"]},
-  "portrait photograph": {"draft": ["meta/muse-image"], "final": ["google/gemini-nano-banana-3", "openai/gpt-image-2.6-sunburst"]},
-  "editorial fashion photograph": {"draft": ["meta/muse-image"], "final": ["google/gemini-nano-banana-3", "microsoft/mai-image-2.7"]},
-  "woodcut or linocut": {"draft": ["black-forest-labs/flux-3-1-image"], "final": ["black-forest-labs/flux-3-1-image"]},
-  "copperplate engraving": {"draft": ["black-forest-labs/flux-3-1-image"], "final": ["black-forest-labs/flux-3-1-image"]},
-  "ukiyo-e print": {"draft": ["bytedance-seed/seedream-5-5"], "final": ["bytedance-seed/seedream-5-5", "recraft/recraft-v4.1"]},
-  "storybook gouache": {"draft": ["recraft/recraft-v4.1"], "final": ["recraft/recraft-v4.1", "openai/gpt-image-2.6-sunburst"]},
-  "mid-century poster illustration": {"draft": ["recraft/recraft-v4.1"], "final": ["recraft/recraft-v4.1", "openai/gpt-image-2.6-sunburst"]},
-  "risograph print": {"draft": ["recraft/recraft-v4.1-vector"], "final": ["recraft/recraft-v4.1-vector"]},
-  "screenprint poster": {"draft": ["recraft/recraft-v4.1-vector"], "final": ["recraft/recraft-v4.1-vector"]},
-  "vector emblem": {"draft": ["recraft/recraft-v4.1-vector"], "final": ["recraft/recraft-v4.1-vector", "recraft/recraft-v4.1-pro-vector"]},
-  "paper collage": {"draft": ["bytedance-seed/seedream-5-5"], "final": ["google/gemini-nano-banana-3"]},
-  "typographic poster": {"draft": ["recraft/recraft-v4.1"], "final": ["recraft/recraft-v4.1"]},
-  "pen and ink drawing": {"draft": ["black-forest-labs/flux-3-1-image"], "final": ["black-forest-labs/flux-3-1-image"]},
-  "cyanotype": {"draft": ["black-forest-labs/flux-3-1-image"], "final": ["black-forest-labs/flux-3-1-image"]},
-  "cinematic still": {"draft": ["black-forest-labs/flux-3-1-image"], "final": ["google/gemini-nano-banana-3", "black-forest-labs/flux-3-1-image"]}
- }}
+  "analogue colour photograph": {
+   "draft": [
+    "black-forest-labs/flux-3-1-image",
+    "meta/muse-image"
+   ],
+   "final": [
+    "black-forest-labs/flux-3-1-image",
+    "krea/krea-2-large"
+   ]
+  },
+  "black-and-white photograph": {
+   "draft": [
+    "black-forest-labs/flux-3-1-image"
+   ],
+   "final": [
+    "black-forest-labs/flux-3-1-image",
+    "krea/krea-2-large"
+   ]
+  },
+  "studio still life photograph": {
+   "draft": [
+    "meta/muse-image"
+   ],
+   "final": [
+    "google/gemini-nano-banana-3",
+    "black-forest-labs/flux-3-1-image"
+   ]
+  },
+  "architectural photograph": {
+   "draft": [
+    "meta/muse-image"
+   ],
+   "final": [
+    "black-forest-labs/flux-3-1-image",
+    "google/gemini-nano-banana-3"
+   ]
+  },
+  "documentary reportage photograph": {
+   "draft": [
+    "black-forest-labs/flux-3-1-image"
+   ],
+   "final": [
+    "krea/krea-2-large",
+    "black-forest-labs/flux-3-1-image"
+   ]
+  },
+  "portrait photograph": {
+   "draft": [
+    "meta/muse-image"
+   ],
+   "final": [
+    "google/gemini-nano-banana-3",
+    "openai/gpt-image-2.6-sunburst"
+   ]
+  },
+  "editorial fashion photograph": {
+   "draft": [
+    "meta/muse-image"
+   ],
+   "final": [
+    "google/gemini-nano-banana-3",
+    "microsoft/mai-image-2.7"
+   ]
+  },
+  "woodcut or linocut": {
+   "draft": [
+    "black-forest-labs/flux-3-1-image"
+   ],
+   "final": [
+    "black-forest-labs/flux-3-1-image"
+   ]
+  },
+  "copperplate engraving": {
+   "draft": [
+    "black-forest-labs/flux-3-1-image"
+   ],
+   "final": [
+    "black-forest-labs/flux-3-1-image"
+   ]
+  },
+  "ukiyo-e print": {
+   "draft": [
+    "bytedance-seed/seedream-5-5"
+   ],
+   "final": [
+    "bytedance-seed/seedream-5-5",
+    "recraft/recraft-v4.1"
+   ]
+  },
+  "storybook gouache": {
+   "draft": [
+    "recraft/recraft-v4.1"
+   ],
+   "final": [
+    "recraft/recraft-v4.1",
+    "openai/gpt-image-2.6-sunburst"
+   ]
+  },
+  "mid-century poster illustration": {
+   "draft": [
+    "recraft/recraft-v4.1"
+   ],
+   "final": [
+    "recraft/recraft-v4.1",
+    "openai/gpt-image-2.6-sunburst"
+   ]
+  },
+  "risograph print": {
+   "draft": [
+    "recraft/recraft-v4.1-vector"
+   ],
+   "final": [
+    "recraft/recraft-v4.1-vector"
+   ]
+  },
+  "screenprint poster": {
+   "draft": [
+    "recraft/recraft-v4.1-vector"
+   ],
+   "final": [
+    "recraft/recraft-v4.1-vector"
+   ]
+  },
+  "vector emblem": {
+   "draft": [
+    "recraft/recraft-v4.1-vector"
+   ],
+   "final": [
+    "recraft/recraft-v4.1-vector",
+    "recraft/recraft-v4.1-pro-vector"
+   ]
+  },
+  "paper collage": {
+   "draft": [
+    "bytedance-seed/seedream-5-5"
+   ],
+   "final": [
+    "google/gemini-nano-banana-3"
+   ]
+  },
+  "typographic poster": {
+   "draft": [
+    "recraft/recraft-v4.1"
+   ],
+   "final": [
+    "recraft/recraft-v4.1"
+   ]
+  },
+  "pen and ink drawing": {
+   "draft": [
+    "black-forest-labs/flux-3-1-image"
+   ],
+   "final": [
+    "black-forest-labs/flux-3-1-image"
+   ]
+  },
+  "cyanotype": {
+   "draft": [
+    "black-forest-labs/flux-3-1-image"
+   ],
+   "final": [
+    "black-forest-labs/flux-3-1-image"
+   ]
+  },
+  "cinematic still": {
+   "draft": [
+    "black-forest-labs/flux-3-1-image"
+   ],
+   "final": [
+    "google/gemini-nano-banana-3",
+    "black-forest-labs/flux-3-1-image"
+   ]
+  }
+ }
+}

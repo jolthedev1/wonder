@@ -6,7 +6,7 @@ through build.refine() with an allowance the ECD sets by potential. Budget exhau
   run(through='complete', pick=world_id) -> plan, produce, department review, copy, gate4, assemble, Review Pack"""
 import fcntl, json, os, random, time
 from pathlib import Path
-from . import build, critique, crew, disciplines, ecd, ledger, llm, origination, studio, variety, worlds
+from . import build, critique, crew, disciplines, ecd, ledger, llm, origination, router, studio, variety, worlds
 from .build import Budget, BudgetExhausted
 from .store import Store
 from .tools import barrier, brand, film, grid, sheet, sound
@@ -17,9 +17,9 @@ FONT = ROOT / "brand" / "fonts" / "playfairdisplay_PlayfairDisplay-Italic[wght].
 
 
 class Engine:
-    def __init__(self, edition_id, cap_usd=12.0, seed=7, root=EDITIONS, crit=None, log=print, ledger_path=ledger.F):
+    def __init__(self, edition_id, cap_usd=12.0, seed=7, root=EDITIONS, crit=None, log=print, ledger_path=ledger.F, require_catalogue=None):
         self.id, self.dir = edition_id, Path(root) / edition_id; self.dir.mkdir(parents=True, exist_ok=True)
-        self.store = Store(self.dir); self.budget = Budget(edition_id, cap_usd); self.seed = seed; self.crit = crit or critique; self.log = log; self.ledger_path = ledger_path
+        self.store = Store(self.dir); self.budget = Budget(edition_id, cap_usd); self.seed = seed; self.crit = crit or critique; self.log = log; self.ledger_path = ledger_path; self.require_catalogue = (not llm.mock()) if require_catalogue is None else require_catalogue
         self.sf = self.dir / "engine_state.json"
         self.st = json.loads(self.sf.read_text()) if self.sf.exists() else {"done": [], "started": time.time(), "mock": llm.mock()}     # corrupt state raises: never silently start over
         if self.st.get("mock", False) != llm.mock(): raise RuntimeError(f"edition {edition_id} was started in {'mock' if self.st.get('mock') else 'real'} mode; refusing to resume across modes (use a new edition id)")
@@ -104,8 +104,9 @@ class Engine:
             self.st["pick_logged"] = True; self._save(); self.decide("edition", "owner_pick", f"world {pick} (chosen via {self.st.get('pick_source', 'caller')})", by_owner=True)
         pl = self.step("plan", lambda: worlds.plan(prop["world"], prop["identity"], self.id))
         self.step("assets", lambda: self._create_assets(pl, prop))
-        self.step("choices", lambda: self._record_choices(pl))
         self._build_all()
+        if not self._apparel_stage(pl, prop): return self.finish()          # awaiting the real supplier catalogue: a partial edition is presented honestly
+        self.step("choices", lambda: self._record_choices(pl))
         self.step("department_review", self._department_review)
         self.step("copy", lambda: self._write_copy(pl, prop))
         report = self.step("report", self._report)
@@ -114,6 +115,16 @@ class Engine:
         if g4["decision"] == "revise" and not self.st.get("revised"):
             self.st["revised"] = True; self._commission(g4.get("commissions", [])[:3]); self._build_all(); self._save()
         return self.finish()
+
+    def _apparel_stage(self, pl, prop):
+        """Apparel is planned only against the REAL Apliiq catalogue (so nothing is designed that the supplier cannot make). Without it (real mode) the edition is PARTIAL and resumes here once the catalogue is imported."""
+        from . import apliiq
+        if self.require_catalogue and not apliiq.live_catalogue():
+            self.st["awaiting_catalogue"] = True; self._save(); return False
+        self.st.pop("awaiting_catalogue", None)
+        apl = self.step("apparel_plan", lambda: worlds.plan_apparel(prop["world"], prop["identity"], pl, self.id))
+        self.st["apparel_plan"] = apl; self._save()
+        self.step("apparel_assets", lambda: self._create_apparel(apl)); self._build_all(); return True
 
     def _create_assets(self, pl, prop):
         S = self.store; S.put_asset("identity", "identity", prop["identity"], department="art_direction")
@@ -125,15 +136,6 @@ class Engine:
             S.put_asset(s["id"], "still", {**s["brief"], "continuity": cont, "assignment": s.get("assignment"), "slot": s.get("slot"), "potential": s.get("potential", "normal")}, parents=cont, soft_parents=["identity"], department=s.get("department", "photography"))
         S.put_asset("barrier_pano", "still", {**pl["barrier"], "prompt": pl["barrier"]["prompt"], "aspect": "21:9", "potential": "high"}, soft_parents=["identity"], department="graphic")
         S.put_asset("barrier_final", "barrier", {"title": pl["barrier"].get("title", ""), "edition_label": pl["barrier"].get("edition_label", "")}, parents=["barrier_pano"], department="graphic")
-        for a in pl["apparel"][:6]:
-            typed = bool(a.get("type_specs"))
-            S.put_asset(f"{a['id']}_plate", "typeplate" if typed else "plate", {"prompt": a.get("plate_prompt", ""), "medium": a.get("medium", "vector emblem"), "technique": a.get("technique"), "aspect": "1:1", "potential": "normal", "assignment": a.get("rationale"),
-                                                                                  **({"type_specs": a["type_specs"]} if typed else {}), "flat_art": bool(a.get("flat_art"))}, soft_parents=["identity"], department="apparel")
-            mk = {k: a.get(k) for k in ("name", "garment", "colour", "colour_name", "blank", "placement", "technique", "content", "rationale", "variants", "print_width_in", "retail_usd")}
-            S.put_asset(f"{a['id']}_mockup", "mockup", {**mk, "plate_asset": f"{a['id']}_plate"}, parents=[f"{a['id']}_plate"], department="apparel")
-            if a.get("onbody"):
-                S.put_asset(f"{a['id']}_onbody", "onbody", {"scene": a["onbody"].get("scene") if isinstance(a["onbody"], dict) else None, "plate_asset": f"{a['id']}_plate", "flat_asset": f"{a['id']}_mockup", "potential": "normal", "aspect": "4:5", "medium": "editorial fashion photograph"},
-                           parents=[f"{a['id']}_plate", f"{a['id']}_mockup"], department="apparel")
         for f in pl["films"][:3]:
             S.put_asset(f["id"], "clip", {"still_asset": f["still"], "seconds": f.get("seconds", 4), "technique": f.get("technique"), "motion_prompt": f.get("motion_prompt", "")}, parents=[f["still"]], department="film")
             S.put_asset(f"{f['id']}_sound", "sound", {"plan": f.get("sound", {}), "seconds": f.get("seconds", 4)}, parents=[f["id"]], department="sound")
@@ -144,11 +146,26 @@ class Engine:
         """Cross-edition choice ledger: what this edition chose (advisory memory for future art directors; never a rule)."""
         for s in pl["stills"]:
             b = s["brief"]; ledger.record(self.id, "still", {"medium": b.get("medium"), "recipe": b.get("recipe"), "aspect": b.get("aspect")}, s["id"], path=self.ledger_path)
-        for a in pl["apparel"]: ledger.record(self.id, "apparel", {"garment": a.get("garment"), "technique": a.get("technique"), "content": a.get("content"), "colour": a.get("colour")}, a["id"], path=self.ledger_path)
-        return {"recorded": len(pl["stills"]) + len(pl["apparel"])}
+        for a in self.st.get("apparel_plan", []): ledger.record(self.id, "apparel", {"garment": a.get("garment"), "technique": a.get("technique"), "content": a.get("content"), "colour": a.get("colour"), "blank": a.get("blank")}, a["id"], path=self.ledger_path)
+        return {"recorded": len(pl["stills"]) + len(self.st.get("apparel_plan", []))}
+
+    def _create_apparel(self, apl):
+        S = self.store
+        for a in apl[:6]:
+            typed = bool(a.get("type_specs"))
+            S.put_asset(f"{a['id']}_plate", "typeplate" if typed else "plate", {"prompt": a.get("plate_prompt", ""), "medium": a.get("medium", "vector emblem"), "technique": a.get("technique"), "aspect": "1:1", "potential": "normal", "assignment": a.get("rationale"),
+                                                                                  **({"type_specs": a["type_specs"]} if typed else {}), "flat_art": bool(a.get("flat_art"))}, soft_parents=["identity"], department="apparel")
+            mk = {k: a.get(k) for k in ("name", "garment", "colour", "colour_name", "blank", "placement", "technique", "content", "rationale", "variants", "print_width_in", "retail_usd")}
+            S.put_asset(f"{a['id']}_mockup", "mockup", {**mk, "plate_asset": f"{a['id']}_plate"}, parents=[f"{a['id']}_plate"], department="apparel")
+            if (a.get("technique") or "").lower() == "dtg" and not typed and not a.get("flat_art"):
+                S.put_asset(f"{a['id']}_hires", "upscale", {"plate_asset": f"{a['id']}_plate", "potential": "normal", "aspect": "1:1", "medium": "", "assignment": "faithful 4K re-render of the accepted plate for print resolution"}, parents=[f"{a['id']}_plate"], department="apparel")
+            if a.get("onbody"):
+                S.put_asset(f"{a['id']}_onbody", "onbody", {"scene": a["onbody"].get("scene") if isinstance(a["onbody"], dict) else None, "plate_asset": f"{a['id']}_plate", "flat_asset": f"{a['id']}_mockup", "potential": "normal", "aspect": "4:5", "medium": "editorial fashion photograph"},
+                           parents=[f"{a['id']}_plate", f"{a['id']}_mockup"], department="apparel")
+        return {"apparel_assets": len(apl[:6])}
 
     CRAFTS = {"still": lambda d: disciplines.ImageCraft(d), "plate": lambda d: disciplines.PlateCraft(), "typeplate": lambda d: disciplines.TypePlateCraft(), "mockup": lambda d: disciplines.MockupCraft(), "clip": lambda d: disciplines.FilmCraft(),
-              "bible": lambda d: disciplines.BibleCraft(), "onbody": lambda d: disciplines.OnBodyCraft()}
+              "bible": lambda d: disciplines.BibleCraft(), "onbody": lambda d: disciplines.OnBodyCraft(), "upscale": lambda d: disciplines.UpscaleCraft()}
 
     def _build_all(self):
         S = self.store; outcomes = self.st.setdefault("outcomes", {})
@@ -183,7 +200,14 @@ class Engine:
             panels = barrier.slice_barrier(out, S.root / aid / "panels")
             S.add_version(aid, src=out, ext=".png", tool="brand.finish_barrier+slice", provenance={"lettering": "code", "panels": [str(p) for p in panels]}, make_head=True); S.set_status(aid, "accepted", "deterministic assembly; lettering by code"); return {"state": "accepted"}
         if kind == "sound":
-            out = S.root / aid / "_s.wav"; r = disciplines.render_sound(b["plan"], float(b.get("seconds", 4)), out)
+            out = S.root / aid / "_s.wav"; plan = dict(b["plan"]); gen = (plan.get("generated") or {}).get("music")
+            if gen and gen.get("prompt") and not self.st.get("no_generated_audio"):
+                try:
+                    self.budget.check(0.1, "generated music")
+                    m = llm.audio(router.pick("", "music", None, ()), str(gen["prompt"])[:600] + " Instrumental, no vocals.", S.root / aid / "_music", discipline="sound", seconds=30, edition=self.id)
+                    plan["stems"] = [{"path": m["path"], "t": 0, "gain": float(gen.get("gain", .45))}]
+                except Exception as e: self.log(f"generated music unavailable ({type(e).__name__}); procedural sound only")
+            r = disciplines.render_sound(plan, float(b.get("seconds", 4)), out)
             S.add_version(aid, src=r["path"], ext=".wav", tool="procedural", provenance={"lufs": r["lufs"], "true_peak_db": r["true_peak_db"], "hits": r["hit_times"]}, make_head=True)
             S.set_status(aid, "accepted" if r["ok"] else "held", f"loudness {r['lufs']} LUFS"); return {"state": "accepted" if r["ok"] else "held"}
         if kind == "film_final":
@@ -213,7 +237,7 @@ class Engine:
             self.budget.check(0.08, "copy")
             with llm.tag(edition=self.id, department="writing", asset="copy"):
                 r = crew.call("copywriter", "Write a caption for each still (and one line for each film, a title for the edition and a short description for each apparel product). Voice per your role. Return JSON {\"captions\": {id: text}, \"products\": {id: text}, \"title\": \"\"}\n\n"
-                              + json.dumps({"stills": {s["id"]: s.get("assignment") for s in pl["stills"]}, "apparel": {a["id"]: a.get("rationale") for a in pl["apparel"]}, "world": prop["world"]["bible"].get("premise")}), edition=self.id)
+                              + json.dumps({"stills": {s["id"]: s.get("assignment") for s in pl["stills"]}, "apparel": {a["id"]: a.get("rationale") for a in self.st.get("apparel_plan", [])}, "world": prop["world"]["bible"].get("premise")}), edition=self.id)
                 ed = crew.call("copy_editor", "Judge this copy.\n" + json.dumps(r)[:4000], edition=self.id, avoid_family=crew.registry()["copywriter"]["model"].split("/")[0])
             for k, v in (ed.get("rewrite") or {}).items():
                 if k in (r.get("captions") or {}): r["captions"][k] = v

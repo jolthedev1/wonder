@@ -3,6 +3,7 @@ schedule, per-product readiness (supplier facts are 'needs confirmation' until t
 is listed, never hidden and never counted as accepted."""
 import json, shutil, zipfile
 from pathlib import Path
+from PIL import Image
 from . import llm, mfg
 from .tools import artwork, barrier, grid, media
 
@@ -40,7 +41,9 @@ def build(eng):
         if pfile and a["status"] == "accepted" and S.asset(plate)["status"] == "accepted" and S.path(plate):
             meta = ((S.head(plate) or {}).get("provenance") or {}).get("meta") or {}
             key = aid.replace("_mockup", "")
-            try: pkg = mfg.package(eng.dir, key, b, S.path(plate), S.path(aid), plate_meta=meta, onbody_path=S.path(ob) if obf else None)
+            hi = aid.replace("_mockup", "_hires"); hires = hi in S.ids() and S.asset(hi)["status"] == "accepted" and S.path(hi)
+            if hires: meta = {**meta, "upscaled_from_px": Image.open(S.path(plate)).width, "upscaled": True}
+            try: pkg = mfg.package(eng.dir, key, b, S.path(hi) if hires else S.path(plate), S.path(aid), plate_meta=meta, onbody_path=S.path(ob) if obf else None)
             except Exception as ex: pkg = {"error": f"{type(ex).__name__}: {str(ex)[:200]}"}
         P = (pkg or {}).get("package") or {}
         products.append({"key": aid.replace("_mockup", ""), "name": b.get("name", aid), "category": b.get("garment"), "rationale": b.get("rationale", ""), "state": S.state_of(aid), "package_ready": bool((pkg or {}).get("ready")),
@@ -83,6 +86,7 @@ def build(eng):
     status = "INCOMPLETE: budget or failures left unfinished work" if any(v == "incomplete" for v in unfinished.values()) else ("NEEDS DECISIONS: held or killed work remains" if unfinished else "COMPLETE: all assets accepted internally; awaiting owner review")
     if g4 == "revise" and not eng.st.get("revised"): status = "NEEDS DECISIONS: the executive creative director asked for revisions that have not been made"
     if g4 == "revise" and eng.st.get("revised"): status = "NEEDS DECISIONS: revised once after gate 4 and not re-assessed; " + status
+    if eng.st.get("awaiting_catalogue"): status = "PARTIAL: editorial work built; apparel awaits the real Apliiq catalogue (import it, then resume). " + status
     if g4 == "not_ready": status = "NOT READY: the executive creative director judged the edition not ready"
     prop = next((p for p in st.get("identities", []) if p["world"]["id"] == st.get("pick")), None)
     ed = {"schema": 1, "id": eng.id, "kind": "normal", "title": ((prop or {}).get("world", {}).get("name") or eng.id), "status": status,

@@ -122,3 +122,30 @@ def create_product(edir, key, host_fn=None, confirm=False):
     d = create_design(body, confirm=True)
     (edir / "manufacturing" / key / "apliiq_design.json").write_text(json.dumps({"artwork": art, "design": d}, indent=1))
     return {"dry_run": False, "design_id": d.get("Id"), "variants": [v.get("SKU") for v in d.get("Variants", [])], "next": "dropship this design to your Shopify store in Apliiq (draft), then register the product in HQ"}
+
+
+def ingest_mockups(edir, key, confirm=False, download=None):
+    """SUPPLIER MOCKUP INGESTION. After create_design the response (saved as apliiq_design.json) is scanned for image URLs (design/mockup/preview/variant images: the response shape is verified on the first live design, so
+    this walks the JSON generically). The supplier's own mockups are the truthful ones: they land in manufacturing/<key>/supplier_mockups/ and the package is flagged `supplier_mockups: true`, replacing the indicative flat-lay in the review pack.
+    Reading from the design needs apliiq_read; downloading is a plain https GET of Apliiq's own image URLs. Dry-run by default: lists what it WOULD fetch."""
+    import re, urllib.request
+    edir = Path(edir); d = edir / "manufacturing" / key; f = d / "apliiq_design.json"
+    if not f.exists(): return {"dry_run": True, "urls": [], "note": "no apliiq_design.json yet: create the design first"}
+    urls = []
+    def walk(o, path=""):
+        if isinstance(o, dict): [walk(v, f"{path}.{k}") for k, v in o.items()]
+        elif isinstance(o, list): [walk(v, f"{path}[]") for v in o]
+        elif isinstance(o, str) and re.match(r"https://[^\s]+\.(png|jpe?g|webp)(\?[^\s]*)?$", o, re.I): urls.append({"url": o, "field": path})
+    walk(json.loads(f.read_text()))
+    seen, uniq = set(), []
+    for u in urls:
+        if u["url"] not in seen: seen.add(u["url"]); uniq.append(u)
+    if not confirm or not uniq: return {"dry_run": True, "urls": uniq[:40]}
+    out = d / "supplier_mockups"; out.mkdir(exist_ok=True); got = []
+    for n, u in enumerate(uniq[:40]):
+        p = out / f"supplier_{n:02d}{Path(u['url'].split('?')[0]).suffix.lower()}"
+        try:
+            (download or (lambda url, to: Path(to).write_bytes(urllib.request.urlopen(url, timeout=60).read())))(u["url"], p); got.append({"file": p.name, "field": u["field"]})
+        except Exception as e: got.append({"file": None, "field": u["field"], "error": type(e).__name__})
+    pk = json.loads((d / "package.json").read_text()); pk["supplier_mockups"] = [g for g in got if g["file"]]; (d / "package.json").write_text(json.dumps(pk, indent=1))
+    return {"dry_run": False, "saved": len([g for g in got if g["file"]]), "files": got}

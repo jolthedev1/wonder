@@ -235,3 +235,38 @@ class OnBodyCraft(ImageCraft):
                 if (np.sqrt(((a - c) ** 2).sum(1)) < 60).mean() > 0.002: hit += 1
             if hit == 0: out.append({"cls": "local", "where": "none of the artwork's dominant colours appear in the on-body image: artwork likely not reproduced", "severity": "major"})
         return out
+
+
+class UpscaleCraft(ImageCraft):
+    """Hosted upscaling for continuous-tone DTG art: a reference-conditioned re-render of the accepted plate at 4K that must reproduce it. There is no dedicated upscaler on the provider, so this is an honest
+    image-model 'faithful re-render' and is GATED: the result downscaled to the source size must match the source (mean absolute difference), keep its transparency and not add or lose large regions.
+    Interpolation is never passed off as detail: a failed gate leaves the product with its measured effective dpi and a blocker."""
+    name = "apparel"; kind = "upscale"; est_attempt = 0.14; supported = {"model", "redraw"}; ext = ".png"
+    MAX_MAD = 0.12
+
+    def __init__(self): super().__init__("apparel")
+
+    def make(self, brief, i, ctx):
+        src = ctx["store"].path(brief["plate_asset"]); model = router.pick("", "upscale", None, (brief.get("avoid_model"),) if i else ())
+        sim = Image.open(src).convert("RGBA"); bg = Image.new("RGBA", sim.size, (255, 255, 255, 255)); bg.alpha_composite(sim); flat = ctx["store"].root / ctx["aid"] / f"_src{i}.png"; flat.parent.mkdir(parents=True, exist_ok=True); bg.convert("RGB").save(flat)
+        out = ctx["store"].root / ctx["aid"] / f"_u{i}"
+        r = llm.image(model, "Reproduce the reference image EXACTLY at higher resolution and with crisp detail: same composition, colours, shapes, line work and texture; change nothing, add nothing, remove nothing. Plain white background. No text." + NOTEXT,
+                      out, discipline=self.name, est_cost=self.est_attempt, edition=ctx["budget"].edition, refs=[str(flat)], aspect_ratio="1:1", resolution="4K")
+        cut = technique.cutout_flat_background(r["path"], f"{out}_cut.png")
+        self.family = _family(model)
+        return {"path": cut["path"], "model": model, "tool": "image:upscale", "cost": r["cost"], "estimated": True, "notes": "faithful 4K re-render", "meta": {"source_asset": brief["plate_asset"], "src_path": str(src)}}
+
+    def det_qc(self, cand):
+        import numpy as np
+        out = []
+        try:
+            src = (cand.get("meta") or {}).get("src_path")
+            if not src: return out
+            a = Image.open(cand["path"]).convert("RGBA"); b = Image.open(src).convert("RGBA")
+            if a.width < 1.8 * b.width: out.append({"cls": "mechanical", "where": f"output {a.width}px is not a real increase over {b.width}px", "severity": "major"})
+            sm = a.resize(b.size, Image.LANCZOS)
+            def flat(x): bg = Image.new("RGBA", x.size, (255, 255, 255, 255)); bg.alpha_composite(x); return np.asarray(bg.convert("RGB"), float) / 255
+            mad = float(np.abs(flat(sm) - flat(b)).mean())
+            if mad > self.MAX_MAD: out.append({"cls": "local", "where": f"upscale does not reproduce the source (mean difference {mad:.3f} > {self.MAX_MAD})", "severity": "major"})
+        except Exception as e: out.append({"cls": "mechanical", "where": f"upscale check failed: {type(e).__name__}", "severity": "major"})
+        return out

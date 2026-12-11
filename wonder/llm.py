@@ -14,6 +14,7 @@ REAL_LEDGER = ROOT / "ledger.jsonl"
 MOCK_LEDGER = ROOT / "state" / "mock_ledger.jsonl"   # mock runs use the SAME guard logic but a separate ledger, stage "mock" and cap WONDER_MOCK_CAP_USD (default 5)
 LEDGER = REAL_LEDGER                                   # kept for callers/tests that monkeypatch it
 _TAGS = contextvars.ContextVar("wonder_tags", default={})
+_CALL = contextvars.ContextVar("wonder_call", default=None)      # the role of the chat call in flight (used by test doubles)
 OPENROUTER = "https://openrouter.ai/api/v1"
 _CTX = ssl.create_default_context(cafile=certifi.where())
 
@@ -51,6 +52,25 @@ def tag(**kw):
         yield
     finally:
         _TAGS.reset(tok)
+
+
+def trace(kind, model, discipline, edition, **fields):
+    """FULL PRODUCTION TRACE: one JSON line per model call in editions/<edition>/trace.jsonl (and state/trace_noedition.jsonl) with the complete prompt, response or output file, references, params, cost and the
+    asset/department tags in force. Large system prompts are stored once by hash under state/prompts/. Never contains secrets (no headers or keys are ever in scope here)."""
+    import hashlib
+    try:
+        row = {"ts": time.time(), "kind": kind, "model": model, "discipline": discipline, "mock": mock(), **{k: v for k, v in _TAGS.get().items()}, **fields}
+        if isinstance(row.get("system"), str):
+            h = hashlib.sha256(row["system"].encode()).hexdigest()[:16]; pd = ROOT / "state" / "prompts"; pd.mkdir(parents=True, exist_ok=True)
+            if not (pd / f"{h}.txt").exists(): (pd / f"{h}.txt").write_text(row["system"])
+            row["system"] = h
+        for k in ("user", "response", "prompt"):
+            if isinstance(row.get(k), str) and len(row[k]) > 30000: row[k] = row[k][:30000] + f"...[{len(row[k])} chars]"
+        base = (ROOT / "editions" / edition) if edition and (ROOT / "editions" / edition).exists() and not mock() else (ROOT / "state" / ("trace_mock" if mock() else "trace_noedition"))
+        base.mkdir(parents=True, exist_ok=True)
+        with open(base / "trace.jsonl", "a") as f: f.write(json.dumps(row, default=str) + "\n")
+    except Exception:
+        pass        # tracing must never break production
 
 
 FAULTS = []   # failure injection for tests: [{"match": "chat:director", "times": 1, "exc": RuntimeError("...")}] (mock mode only)
@@ -293,10 +313,13 @@ def chat(model, system, user, images=(), *, discipline, est_cost=0.05, edition=N
         raise BudgetExceeded(f"No price known for {model}: run `python -m wonder.prices` (refusing to guess).")
     ticket = reserve(w, f"{discipline}:{model}")
     try:
-        if mock():
-            return _mock_chat(model, system, user, images, discipline, edition, json_mode, min(w, est_cost) if est_cost else w * 0.3)
-        return _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort, w)
+        t0 = time.time(); _CALL.set(discipline)
+        text = (_mock_chat(model, system, user, images, discipline, edition, json_mode, min(w, est_cost) if est_cost else w * 0.3) if mock()
+                else _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort, w))
+        trace("chat", model, discipline, edition, system=system, user=user, images=[str(i) for i in images], response=text, seconds=round(time.time() - t0, 2), effort=effort)
+        return text
     except Exception as e:
+        trace("chat", model, discipline, edition, system=system, user=user, images=[str(i) for i in images], error=f"{type(e).__name__}: {str(e)[:300]}", response=getattr(e, "text", None) if isinstance(e, Truncated) else None)
         log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, Truncated) else w, error=type(e).__name__)
         raise
     finally:
@@ -352,12 +375,14 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
         w = 0.05
     if w is None:
         raise BudgetExceeded(f"No worst-case price known for image model {model}: add it to wonder/prices.py IMAGE_CEILING (refusing to guess).")
+    if str(params.get("resolution", "")).upper() in ("4K", "8K"): w *= 2.0      # high-resolution output is billed higher: reserve for it
     ticket = reserve(w, f"{discipline}:{model}")
     try:
-        if mock():
-            return _mock_media("image", model, prompt, out, discipline, edition, w, refs, exp=est_cost)
-        return _image(model, prompt, out, discipline, w, refs, edition, params)
+        res = (_mock_media("image", model, prompt, out, discipline, edition, w, refs, exp=est_cost) if mock() else _image(model, prompt, out, discipline, w, refs, edition, params))
+        trace("image", model, discipline, edition, prompt=prompt, refs=[str(r) for r in refs], params=params, file=res["path"], cost=res["cost"])
+        return res
     except Exception as e:
+        trace("image", model, discipline, edition, prompt=prompt, refs=[str(r) for r in refs], params=params, error=f"{type(e).__name__}: {str(e)[:300]}")
         log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)
         raise
     finally:
@@ -379,8 +404,7 @@ def _mock_media(kind, model, prompt, out, discipline, edition, w, refs, exp=None
     return {"path": str(path), "cost": cost, "media_type": {"image": "image/png", "video": "video/mp4", "audio": "audio/wav"}[kind]}
 
 
-VIDEO_CEILING_PER_S = {"default": 0.60}     # USD/second worst case, deliberately high; refine per model when verified (research/film-sound-capabilities.md)
-AUDIO_CEILING_PER_CALL = {"default": 0.25}
+VIDEO_CEILING_PER_S = {"default": 0.60, "google/veo-3.1-lite": 0.12, "alibaba/wan-3.0": 0.20, "bytedance/seedance-2.0-fast": 0.20}     # USD/second worst case, deliberately high; refine per model when verified (research/film-sound-capabilities.md)
 
 
 def video(model, prompt, out, *, discipline, seconds=5, image=None, last_image=None, edition=None, **params):
@@ -390,10 +414,12 @@ def video(model, prompt, out, *, discipline, seconds=5, image=None, last_image=N
     w = VIDEO_CEILING_PER_S.get(model, VIDEO_CEILING_PER_S["default"]) * seconds
     ticket = reserve(w, f"{discipline}:{model}")
     try:
-        if mock():
-            return _mock_media("video", model, prompt, out, discipline, edition, w, [x for x in (image, last_image) if x], exp=0.04 * seconds, seconds=seconds)
-        return _video_real(model, prompt, out, discipline, edition, w, seconds, image, last_image, params)
+        res = (_mock_media("video", model, prompt, out, discipline, edition, w, [x for x in (image, last_image) if x], exp=0.04 * seconds, seconds=seconds) if mock()
+               else _video_real(model, prompt, out, discipline, edition, w, seconds, image, last_image, params))
+        trace("video", model, discipline, edition, prompt=prompt, refs=[str(x) for x in (image, last_image) if x], params=params, seconds_requested=seconds, file=res["path"], cost=res["cost"])
+        return res
     except Exception as e:
+        trace("video", model, discipline, edition, prompt=prompt, params=params, seconds_requested=seconds, error=f"{type(e).__name__}: {str(e)[:300]}")
         log(kind="video", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, ProviderRejected) else w, error=type(e).__name__)
         raise
     finally:
@@ -422,18 +448,32 @@ def _video_real(model, prompt, out, discipline, edition, w, seconds, image, last
     return {"path": str(path), "cost": cost, "media_type": "video/mp4"}
 
 
+AUDIO_CEILING_PER_CALL = {"default": 0.25, "google/lyria-3-clip-preview": 0.08, "google/lyria-3-pro-preview": 0.15}
+
+
 def audio(model, prompt, out, *, discipline, seconds=8, edition=None, **params):
-    """Sound-effect / music generation gateway (same status as video(): shape unverified; mock works)."""
+    """Music generation gateway. Real path: chat completions with modalities [text, audio] (Lyria 3 on OpenRouter: ~$0.04 per 30 s clip, ~$0.08 per song). The response shape for audio output is read defensively
+    (message.audio.data base64, or an audio content part) and VERIFIED ON THE FIRST AUTHORISED PROBE; a response with no audio costs what the provider reports. Reserves the worst case first."""
     out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
-    if not mock(): raise NotImplementedError("Real audio provider adapter is not wired until the request shape is verified in an authorised probe.")
     w = AUDIO_CEILING_PER_CALL.get(model, AUDIO_CEILING_PER_CALL["default"])
     ticket = reserve(w, f"{discipline}:{model}")
     try:
         if mock():
-            return _mock_media("audio", model, prompt, out, discipline, edition, w, [], seconds=seconds)
-        raise NotImplementedError("Real audio provider adapter is not wired until the request shape is verified in an authorised probe.")
+            res = _mock_media("audio", model, prompt, out, discipline, edition, w, [], seconds=seconds); trace("audio", model, discipline, edition, prompt=prompt, file=res["path"], cost=res["cost"]); return res
+        r = _post("/chat/completions", {"model": model, "messages": [{"role": "user", "content": prompt}], "modalities": ["text", "audio"], "max_tokens": 2000}, timeout=600)
+        msg = (r.get("choices") or [{}])[0].get("message") or {}; data = (msg.get("audio") or {}).get("data")
+        if not data:
+            for part in (msg.get("content") if isinstance(msg.get("content"), list) else []):
+                if isinstance(part, dict) and part.get("type") in ("audio", "output_audio"): data = (part.get("audio") or part.get("output_audio") or {}).get("data") or part.get("data")
+        reported = (r.get("usage") or {}).get("cost"); cost = float(reported) if reported is not None else w
+        if not data:
+            log(kind="audio", model=model, discipline=discipline, edition=edition, cost=cost, failed=True, estimated=reported is None, error="no audio in response")
+            raise RuntimeError("audio response contained no audio data")
+        path = Path(str(out) + ".mp3"); path.write_bytes(base64.b64decode(data)); trace("audio", model, discipline, edition, prompt=prompt, file=str(path), cost=cost)
+        log(kind="audio", model=model, discipline=discipline, edition=edition, cost=cost, estimated=reported is None, file=str(path), seconds=seconds)
+        return {"path": str(path), "cost": cost, "media_type": "audio/mpeg"}
     except Exception as e:
-        log(kind="audio", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)
+        if not isinstance(e, RuntimeError) or "no audio" not in str(e): log(kind="audio", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, ProviderRejected) else w, error=type(e).__name__)
         raise
     finally:
         release(ticket)

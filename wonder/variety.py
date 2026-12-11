@@ -46,3 +46,19 @@ def challenge(approach_text, history_defaults=None):
         words = [w for w in d.lower().replace("-", " ").split() if len(w) > 4]
         if words and sum(w in t for w in words) >= max(2, len(words) // 2): flags.append(f"Resembles a known default: '{d}'. Is that a deliberate choice for this piece?")
     return flags
+
+
+def influences(k=12, seed=0, disciplines=None):
+    """A random, discipline-balanced sample of real practitioners and traditions from knowledge/vocabulary/influences.json: optional provocations for the art director (cite, bend or ignore), never rules."""
+    import json, random
+    from pathlib import Path
+    f = Path(__file__).resolve().parent.parent / "knowledge" / "vocabulary" / "influences.json"
+    if not f.exists(): return []
+    rows = [r for r in json.loads(f.read_text()) if not disciplines or r.get("discipline") in disciplines]; rng = random.Random(seed); rng.shuffle(rows)
+    by = {}
+    for r in rows: by.setdefault(r.get("discipline"), []).append(r)
+    out = []
+    while len(out) < min(k, len(rows)):
+        for d in list(by):
+            if by[d] and len(out) < k: out.append(by[d].pop())
+    return [{"name": r["name"], "discipline": r["discipline"], "signature": r["signature"], "caution": r.get("caution", "")} for r in out]

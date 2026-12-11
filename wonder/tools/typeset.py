@@ -12,14 +12,40 @@ BRAND = Path(__file__).resolve().parent.parent.parent / "brand" / "fonts"
 FONTS = {"playfair": "playfairdisplay_PlayfairDisplay-Italic[wght].ttf", "bodoni": "bodonimoda_BodoniModa-Italic[opsz,wght].ttf", "cormorant": "cormorantgaramond_CormorantGaramond-Italic[wght].ttf", "baskerville": "librebaskerville_LibreBaskerville-Italic.ttf"}
 
 
+LIB = BRAND / "library"
+CATALOGUE = Path(__file__).resolve().parent.parent.parent / "knowledge" / "typography" / "fonts.json"
+
+
+def _lib():
+    """Library families from knowledge/typography/fonts.json: {slug: {'roman': path|None, 'italic': path|None, 'info': row}}."""
+    import json
+    try: rows = json.loads(CATALOGUE.read_text())
+    except (OSError, ValueError): return {}
+    out = {}
+    for r in rows:
+        files = [BRAND.parent.parent / "brand" / "fonts" / "library" / f if not str(f).startswith(("brand/", "/")) else Path(f) for f in r.get("files", [])]
+        files = [f if f.exists() else (BRAND.parent.parent / f) for f in files]; files = [f for f in files if f.exists()]
+        rom = next((f for f in files if "italic" not in f.name.lower()), None); ita = next((f for f in files if "italic" in f.name.lower()), None)
+        if rom or ita: out[r["slug"]] = {"roman": rom, "italic": ita, "info": r}
+    return out
+
+
+def menu():
+    """Compact font menu for the art director: slug | classification | character | italic available."""
+    return [f"{k}: {v['info'].get('classification', '')}; {v['info'].get('character', '')}" + ("; has italic (\"italic\": true)" if v["italic"] else "") + ("; variable weight" if v["info"].get("variable_axes") else "") for k, v in sorted(_lib().items())]
+
+
 def available_fonts():
     out = {k: str(BRAND / v) for k, v in FONTS.items() if (BRAND / v).exists()}
+    for k, v in _lib().items():
+        if v["roman"]: out[k] = str(v["roman"])
+        if v["italic"]: out[k + "-italic"] = str(v["italic"])
     for p in sorted(list(BRAND.glob("*.ttf")) + list(BRAND.glob("*.otf"))): out.setdefault(p.stem.lower(), str(p))
     return out
 
 
-def _font(name, px, weight=None):
-    av = available_fonts(); path = av.get(str(name).lower()) or (name if Path(str(name)).exists() else next(iter(av.values())))
+def _font(name, px, weight=None, italic=False):
+    av = available_fonts(); nm = str(name).lower(); nm = nm + "-italic" if italic and (nm + "-italic") in av else nm; path = av.get(nm) or (name if Path(str(name)).exists() else next(iter(av.values())))
     f = ImageFont.truetype(path, max(4, int(px)))
     if weight:
         try: f.set_variation_by_axes([float(weight)] + [None] * 0 if False else [float(weight)])
@@ -42,7 +68,7 @@ def render(spec, out, dpi=300):
     for it in spec["items"]:
         col = cols[it.get("color", 0)]; used.add(it.get("color", 0)); t = it["type"]
         if t == "text":
-            px = it["size_in"] * dpi; f = _font(it.get("font", "playfair"), px, it.get("weight")); trk = it.get("tracking_em", 0) * px
+            px = it["size_in"] * dpi; f = _font(it.get("font", "playfair"), px, it.get("weight"), it.get("italic", False)); trk = it.get("tracking_em", 0) * px
             cap = f.getbbox("H")[3] - f.getbbox("H")[1]; metrics.append({"text": it["text"], "cap_height_in": round(cap / dpi, 3), "size_in": it["size_in"]})
             if it.get("arc"):
                 a = it["arc"]; r = a["radius_in"] * dpi; tw = _text_width(d, it["text"], f, trk); span = math.radians(a.get("span_deg") or math.degrees(tw / r)); start = math.radians(a["start_deg"])

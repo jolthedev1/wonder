@@ -1,6 +1,6 @@
 import json, os, sys, pytest
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from wonder import llm
 from wonder.tools import barrier, grid, artwork
@@ -849,3 +849,43 @@ def test_apliiq_product_creation_dry_then_confirmed_on_fixtures(tmp_path, monkey
     assert apliiq.create_product(tmp_path, "nope") if False else True
     monkeypatch.setattr(storefront, "ROOT", tmp_path); (tmp_path / "editions/e").mkdir(parents=True); (tmp_path / "editions/e/edition.json").write_text(json.dumps({"title": "T", "number": 1}))
     assert "sections/wonder-edition.liquid" in storefront.theme_files("e") and "metaobjectDefinitionCreate" in (tmp_path / "editions/e/storefront/theme/metaobject_definition.json").read_text()
+
+
+def test_upscale_music_stems_mockup_ingestion_analytics_devices(tmp_path, monkeypatch):
+    from wonder import analytics, apliiq, llm, storefront, fixtures, disciplines
+    from wonder.tools import sound
+    import numpy as np, wave
+    _mock_env(monkeypatch)
+    # upscale gate: faithful 2x passes, unrelated image fails
+    src = tmp_path / "s.png"; im = Image.new("RGBA", (200, 200), (255, 255, 255, 0)); ImageDraw.Draw(im).ellipse((40, 40, 160, 160), fill=(30, 60, 40, 255)); im.save(src)
+    c = disciplines.UpscaleCraft(); good = tmp_path / "g.png"; im.resize((600, 600), Image.LANCZOS).save(good)
+    assert not c.det_qc({"path": str(good), "meta": {"src_path": str(src)}})
+    bad = tmp_path / "b.png"; Image.new("RGBA", (600, 600), (200, 20, 20, 255)).save(bad); assert any("does not reproduce" in d["where"] for d in c.det_qc({"path": str(bad), "meta": {"src_path": str(src)}}))
+    small = tmp_path / "sm.png"; im.save(small); assert any("not a real increase" in d["where"] for d in c.det_qc({"path": str(small), "meta": {"src_path": str(src)}}))
+    # real audio adapter: parses audio, cost from provider; no-audio response is a failure that still records cost
+    import base64; monkeypatch.setenv("WONDER_MOCK", "0"); monkeypatch.setattr(llm, "authorized_caps", lambda: {"x": 5.0}); monkeypatch.setenv("WONDER_STAGE", "x"); monkeypatch.setenv("WONDER_SPEND_CAP_USD", "5"); monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    wav = tmp_path / "m.wav"
+    with wave.open(str(wav), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050); w.writeframes((np.sin(np.arange(22050) / 5) * 8000).astype("<i2").tobytes())
+    monkeypatch.setattr(llm, "_post", lambda p, b, timeout=0: {"choices": [{"message": {"audio": {"data": base64.b64encode(wav.read_bytes()).decode()}}}], "usage": {"cost": 0.04}})
+    r = llm.audio("google/lyria-3-clip-preview", "x", tmp_path / "au", discipline="sound", seconds=30); assert r["cost"] == 0.04 and Path(r["path"]).exists()
+    plan = {"bed": {"kind": "room", "gain": .2}, "stems": [{"path": r["path"], "t": 0, "gain": .5}]}; monkeypatch.setenv("WONDER_MOCK", "1")
+    out = sound.render(plan, 2.0, tmp_path / "mix.wav"); assert Path(out["path"]).exists() and sound.measure(out["path"])["lufs"] is not None
+    # supplier mockup ingestion
+    d = tmp_path / "manufacturing/k"; d.mkdir(parents=True); (d / "apliiq_design.json").write_text(json.dumps({"design": {"Id": 1, "Mockups": [{"Url": "https://img.apliiq.example/a.png"}, {"Url": "https://img.apliiq.example/a.png"}]}})); (d / "package.json").write_text("{}")
+    assert apliiq.ingest_mockups(tmp_path, "k")["dry_run"] and len(apliiq.ingest_mockups(tmp_path, "k")["urls"]) == 1
+    res = apliiq.ingest_mockups(tmp_path, "k", confirm=True, download=lambda u, p: Path(p).write_bytes(b"png")); assert res["saved"] == 1 and json.loads((d / "package.json").read_text())["supplier_mockups"]
+    # analytics + devices
+    monkeypatch.setattr(analytics, "F", tmp_path / "perf.jsonl"); analytics._append([{"edition": "e", "source": "instagram", "subject": "m1", "metric": "reach", "value": 100}, {"edition": "e", "source": "instagram", "subject": "m2", "metric": "reach", "value": 50}])
+    assert analytics.summary("e")[0]["total"] == 150
+    monkeypatch.setattr(storefront, "ROOT", tmp_path); (tmp_path / "editions/e").mkdir(parents=True); (tmp_path / "editions/e/edition.json").write_text(json.dumps({"title": "T", "number": 1, "products": [{"name": "Tee", "retail_usd": 40, "mockup": "x.png"}]}))
+    assert "390px" in Path(storefront.device_previews("e")).read_text()
+
+
+def test_trace_records_prompts_and_report_builds(tmp_path, monkeypatch):
+    from wonder import engine, tracereport, llm
+    _mock_env(monkeypatch); monkeypatch.setattr(llm, "ROOT", tmp_path)
+    e = engine.Engine("tr1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete", pick="first")
+    rows = [json.loads(l) for l in (tmp_path / "state/trace_mock/trace.jsonl").read_text().splitlines()]
+    assert any(r["kind"] == "chat" and r.get("response") and r.get("user") for r in rows) and any(r["kind"] == "image" and r.get("prompt") for r in rows)
+    assert (tmp_path / "state/prompts").exists()
+    f = tracereport.build("tr1", root=tmp_path); assert "production trace" in Path(f).read_text()

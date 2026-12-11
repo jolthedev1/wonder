@@ -155,3 +155,25 @@ def theme_files(eid, write=True):
         for name, body in out.items():
             f = d / name; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(body)
     return list(out)
+
+
+DEVICES = [("iPhone", 390, 844), ("iPad", 820, 1180), ("Laptop", 1440, 900)]
+
+
+def device_previews(eid):
+    """Device-sized storefront preview WITHOUT a store: a static responsive rendering of the generated edition section (same markup and CSS as the Liquid section, with the edition's real accepted images and prices) at phone,
+    tablet and laptop widths side by side in one page (editions/<id>/storefront/devices.html). Indicative of layout, not of the owner's theme chrome."""
+    import html
+    edir = ROOT / "editions" / eid; ed = json.loads((edir / "edition.json").read_text()); e = lambda x: html.escape(str(x))
+    prods = [p for p in ed.get("products", []) if p.get("mockup") or p.get("image")]
+    cards = "".join(f"<a style='text-decoration:none;color:inherit'><img src='../{e(p.get('mockup') or p.get('image'))}' style='width:100%'><h3 style='margin:.4em 0 0'>{e(p.get('name', ''))}</h3><span>${e(p.get('retail_usd', ''))}</span></a>" for p in prods)
+    hero = ed.get("hero") or {}; himg = hero.get("file") or hero.get("image") or ""
+    page = (f"<!DOCTYPE html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><body style='margin:0;background:#fbefdf;color:#1e2c22;font-family:Georgia,serif'>"
+            f"<section style='padding:6vw 5vw'><p style='font:12px system-ui;letter-spacing:.18em;text-transform:uppercase'>Edition {e(ed.get('number', ''))}</p>"
+            f"<h1 style='font-style:italic;font-size:clamp(34px,6vw,72px);margin:.2em 0'>{e(ed.get('title', ''))}</h1><p style='max-width:44rem;font-size:1.2rem'>{e(ed.get('tagline', ''))}</p>"
+            + (f"<img src='../{e(himg)}' style='width:100%;margin:1rem 0'>" if himg else "") +
+            f"<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-top:2rem'>{cards}</div></section>")
+    d = edir / "storefront"; d.mkdir(parents=True, exist_ok=True); (d / "section_preview.html").write_text(page)
+    frames = "".join(f"<figure style='margin:0'><figcaption style='font:13px system-ui;margin-bottom:6px'>{n} {w}px</figcaption><iframe src='section_preview.html' style='width:{w}px;height:{min(h, 900)}px;border:1px solid #cdbf9f;background:#fff'></iframe></figure>" for n, w, h in DEVICES)
+    (d / "devices.html").write_text(f"<!DOCTYPE html><meta charset=utf-8><title>Storefront devices</title><body style='background:#eee;padding:20px;display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap'>{frames}")
+    return str(d / "devices.html")

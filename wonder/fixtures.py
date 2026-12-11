@@ -55,6 +55,7 @@ def _ad_default(u):
     if "OWNER CHANGE REQUEST" in u:
         import re as _re; m = _re.search(r'ASSET BRIEFS: \{"([^"]+)"', u)
         return {"targets": [{"asset": m.group(1), "brief_patch": {"constraints": ["[FIXTURE] owner wants it changed"]}, "reason": "fixture"}] if m else [], "preserve": ["everything else"], "question": None}
+    if "apparel products for this edition" in u: a = _plan(u, [], "")["approach"]["apparel"]; return {"approach": {"apparel": a}}
     if "production plan" in u: return _plan(u, [], "")
     if "DISTINCT art-direction identities" in u: return {"approach": [{"name": f"Identity {k}", "argument": "fixture", "traditions": ["x"], "palette": ["#111111"], "frame_prompts": [f"[FIXTURE] frame {k}{j}" for j in range(2)]} for k in range(3)]}
     return {"approach": {"medium": "fixture"}, "brief": {"prompt": "[FIXTURE] fresh brief", "medium": "analogue colour photograph"}}

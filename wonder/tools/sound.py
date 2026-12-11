@@ -49,6 +49,13 @@ def footstep(sec=0.3, seed=6): r = np.random.default_rng(seed); t = _t(sec); ret
 GENERATORS = {"room": room_tone, "wind": wind, "rain": rain, "tap": tap, "thunk": thunk, "whoosh": whoosh, "chime": chime, "footstep": footstep}
 
 
+def load_stem(path, seconds):
+    """Decode any audio file to mono float at SR via ffmpeg, truncated to `seconds`."""
+    tmp = Path(str(path) + ".stem.wav"); media.run("-i", path, "-t", seconds, "-ar", SR, "-ac", 1, tmp)
+    with wave.open(str(tmp), "rb") as w: x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768
+    tmp.unlink(); return x
+
+
 def render(plan, seconds, out_wav, loudness_lufs=-14.0):
     """plan = {'bed': {'kind':'room','gain':.5}, 'hits': [{'t': 1.2, 'what': 'tap', 'gain': .8}], 'duty': 'optional'} -> normalised WAV. Returns {'path','hit_times'}."""
     mix = np.zeros(int(seconds * SR), np.float32)
@@ -58,6 +65,13 @@ def render(plan, seconds, out_wav, loudness_lufs=-14.0):
     for h in plan.get("hits", []):
         g = GENERATORS.get(h.get("what", "tap"), tap); s = g(); i = int(h["t"] * SR)
         if i < len(mix): seg = s[:len(mix) - i]; mix[i:i + len(seg)] += (seg * h.get("gain", .7)).astype(np.float32); hits.append(h["t"])
+    for st in plan.get("stems", []):                # generated music / recorded stems (already rendered files), trimmed to the film and faded
+        try:
+            x = load_stem(st["path"], seconds); i = int(st.get("t", 0) * SR); seg = x[:max(0, len(mix) - i)]
+            fade = min(len(seg) // 4, int(SR * 0.4));  seg = seg.copy()
+            if fade > 0: seg[-fade:] *= np.linspace(1, 0, fade); seg[:fade] *= np.linspace(0, 1, fade)
+            mix[i:i + len(seg)] += (seg * st.get("gain", .5)).astype(np.float32)
+        except Exception: continue
     mix = np.clip(mix, -1, 1)
     raw = Path(str(out_wav) + ".raw.wav"); Path(out_wav).parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(raw), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix * 32767).astype("<i2").tobytes())

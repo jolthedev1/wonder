@@ -14,3 +14,5 @@ state/mock_ledger.jsonl*
 state/reservations_mock.json*
 state/*.lock
 state/integration_log.jsonl
+state/trace_mock/
+state/prompts/

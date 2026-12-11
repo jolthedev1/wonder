@@ -1,0 +1,367 @@
+[
+  {
+    "slug": "playfairdisplay",
+    "family": "Playfair Display",
+    "classification": "high-contrast editorial serif (transitional/Didone-leaning)",
+    "files": [
+      "brand/fonts/library/playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
+      "brand/fonts/library/playfairdisplay/PlayfairDisplay[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/playfairdisplay",
+    "character": "Sharp hairlines and large x-height give a classic magazine-masthead feel; loses delicacy below ~14px.",
+    "good_for": "headlines, covers, pull quotes, large product lettering",
+    "avoid_for": "small body text, dense captions"
+  },
+  {
+    "slug": "cormorantgaramond",
+    "family": "Cormorant Garamond",
+    "classification": "old-style display serif (Garamond)",
+    "files": [
+      "brand/fonts/library/cormorantgaramond/CormorantGaramond-Italic[wght].ttf",
+      "brand/fonts/library/cormorantgaramond/CormorantGaramond[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+    "character": "Delicate, elegant Garamond with very small x-height and tiny counters; beautiful large, fragile small.",
+    "good_for": "display titles, poems, luxurious italic accents",
+    "avoid_for": "small sizes, low-contrast backgrounds, print on rough fabric"
+  },
+  {
+    "slug": "librebaskerville",
+    "family": "Libre Baskerville",
+    "classification": "transitional serif (Baskerville)",
+    "files": [
+      "brand/fonts/library/librebaskerville/LibreBaskerville-Italic[wght].ttf",
+      "brand/fonts/library/librebaskerville/LibreBaskerville[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/librebaskerville",
+    "character": "Sturdy, web-tuned Baskerville with a wide, formal and trustworthy presence.",
+    "good_for": "body copy, essays, formal titles",
+    "avoid_for": "tight display settings, condensed layouts"
+  },
+  {
+    "slug": "bodonimoda",
+    "family": "Bodoni Moda",
+    "classification": "Didone serif",
+    "files": [
+      "brand/fonts/library/bodonimoda/BodoniModa-Italic[opsz,wght].ttf",
+      "brand/fonts/library/bodonimoda/BodoniModa[opsz,wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "opsz",
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/bodonimoda",
+    "character": "Extreme thick/thin contrast with optical sizing; fashion-magazine glamour that is unforgiving when small.",
+    "good_for": "fashion headlines, large numerals, covers",
+    "avoid_for": "small text, low-resolution screen printing of hairlines"
+  },
+  {
+    "slug": "fraunces",
+    "family": "Fraunces",
+    "classification": "soft/wonky display serif",
+    "files": [
+      "brand/fonts/library/fraunces/Fraunces-Italic[SOFT,WONK,opsz,wght].ttf",
+      "brand/fonts/library/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "SOFT",
+      "WONK",
+      "opsz",
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/fraunces",
+    "character": "Old-style serif with SOFT and WONK axes: warm, slightly eccentric, 1970s-flavoured and friendly.",
+    "good_for": "characterful headlines, playful editorial, product names",
+    "avoid_for": "austere or clinical tone"
+  },
+  {
+    "slug": "crimsonpro",
+    "family": "Crimson Pro",
+    "classification": "old-style book serif",
+    "files": [
+      "brand/fonts/library/crimsonpro/CrimsonPro-Italic[wght].ttf",
+      "brand/fonts/library/crimsonpro/CrimsonPro[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/crimsonpro",
+    "character": "Quiet, classical book face with a wide weight range; readable and unshowy.",
+    "good_for": "long-form body text, captions, story text",
+    "avoid_for": "loud display impact"
+  },
+  {
+    "slug": "sourceserif4",
+    "family": "Source Serif 4",
+    "classification": "transitional/book serif with optical sizes",
+    "files": [
+      "brand/fonts/library/sourceserif4/SourceSerif4-Italic[opsz,wght].ttf",
+      "brand/fonts/library/sourceserif4/SourceSerif4[opsz,wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "opsz",
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/sourceserif4",
+    "character": "Clean, versatile text serif with optical-size axis; neutral and dependable.",
+    "good_for": "body text, subheads, credits",
+    "avoid_for": "expressive display needs"
+  },
+  {
+    "slug": "bitter",
+    "family": "Bitter",
+    "classification": "slab serif",
+    "files": [
+      "brand/fonts/library/bitter/Bitter-Italic[wght].ttf",
+      "brand/fonts/library/bitter/Bitter[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/bitter",
+    "character": "Sturdy contemporary slab designed for reading; friendly and workmanlike.",
+    "good_for": "headings, labels, body text with a utilitarian tone",
+    "avoid_for": "delicate or luxurious moods"
+  },
+  {
+    "slug": "instrumentserif",
+    "family": "Instrument Serif",
+    "classification": "condensed display serif",
+    "files": [
+      "brand/fonts/library/instrumentserif/InstrumentSerif-Italic.ttf",
+      "brand/fonts/library/instrumentserif/InstrumentSerif-Regular.ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/instrumentserif",
+    "character": "Narrow, elegant display serif with a lively italic; modern-editorial and a little cheeky.",
+    "good_for": "titles, big italic accents, captions in tight spaces",
+    "avoid_for": "long paragraphs, heavy weights (single weight only)"
+  },
+  {
+    "slug": "gloock",
+    "family": "Gloock",
+    "classification": "high-contrast display serif",
+    "files": [
+      "brand/fonts/library/gloock/Gloock-Regular.ttf"
+    ],
+    "has_italic": false,
+    "variable_axes": [],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/gloock",
+    "character": "Chunky, high-contrast display serif with bold poster attitude; one weight, roman only.",
+    "good_for": "bold titles, posters, product names",
+    "avoid_for": "body text, small sizes"
+  },
+  {
+    "slug": "hankengrotesk",
+    "family": "Hanken Grotesk",
+    "classification": "grotesque sans-serif",
+    "files": [
+      "brand/fonts/library/hankengrotesk/HankenGrotesk-Italic[wght].ttf",
+      "brand/fonts/library/hankengrotesk/HankenGrotesk[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/hankengrotesk",
+    "character": "Clean, slightly warm grotesque with a neutral voice that sits well beside strong serifs.",
+    "good_for": "labels, UI-like details, subheads, body",
+    "avoid_for": "highly expressive display"
+  },
+  {
+    "slug": "jost",
+    "family": "Jost",
+    "classification": "geometric sans-serif (Futura-inspired)",
+    "files": [
+      "brand/fonts/library/jost/Jost-Italic[wght].ttf",
+      "brand/fonts/library/jost/Jost[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/jost",
+    "character": "Futura-like geometry with crisp circles and pointed apexes; confident, Bauhaus-minded.",
+    "good_for": "titles, captions, product tags, modernist layouts",
+    "avoid_for": "long reading text, humanist warmth"
+  },
+  {
+    "slug": "sourcesans3",
+    "family": "Source Sans 3",
+    "classification": "humanist sans-serif",
+    "files": [
+      "brand/fonts/library/sourcesans3/SourceSans3-Italic[wght].ttf",
+      "brand/fonts/library/sourcesans3/SourceSans3[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/sourcesans3",
+    "character": "Open, legible humanist sans with calligraphic roots; unflashy and highly readable.",
+    "good_for": "body copy, notes, captions, specs",
+    "avoid_for": "striking display moments"
+  },
+  {
+    "slug": "oswald",
+    "family": "Oswald",
+    "classification": "condensed sans-serif",
+    "files": [
+      "brand/fonts/library/oswald/Oswald[wght].ttf"
+    ],
+    "has_italic": false,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/oswald",
+    "character": "Tall, tightly spaced gothic condensed; strong and poster-like, roman only.",
+    "good_for": "tall headlines, tags, labels, narrow columns",
+    "avoid_for": "long text, delicate moods"
+  },
+  {
+    "slug": "nunito",
+    "family": "Nunito",
+    "classification": "rounded/friendly sans-serif",
+    "files": [
+      "brand/fonts/library/nunito/Nunito-Italic[wght].ttf",
+      "brand/fonts/library/nunito/Nunito[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/nunito",
+    "character": "Soft rounded terminals make it approachable and warm, with a true italic.",
+    "good_for": "friendly captions, kid-adjacent or playful content, body",
+    "avoid_for": "luxury or severe tone"
+  },
+  {
+    "slug": "dmserifdisplay",
+    "family": "DM Serif Display",
+    "classification": "Didone-leaning display serif",
+    "files": [
+      "brand/fonts/library/dmserifdisplay/DMSerifDisplay-Italic.ttf",
+      "brand/fonts/library/dmserifdisplay/DMSerifDisplay-Regular.ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/dmserifdisplay",
+    "character": "Heavy, high-contrast display serif derived from Source Serif styles; punchy with a handsome italic.",
+    "good_for": "big titles, covers, product names",
+    "avoid_for": "small text, light weights (single weight)"
+  },
+  {
+    "slug": "spectral",
+    "family": "Spectral",
+    "classification": "screen-first old-style serif",
+    "files": [
+      "brand/fonts/library/spectral/Spectral-Bold.ttf",
+      "brand/fonts/library/spectral/Spectral-BoldItalic.ttf",
+      "brand/fonts/library/spectral/Spectral-ExtraBold.ttf",
+      "brand/fonts/library/spectral/Spectral-ExtraBoldItalic.ttf",
+      "brand/fonts/library/spectral/Spectral-ExtraLight.ttf",
+      "brand/fonts/library/spectral/Spectral-ExtraLightItalic.ttf",
+      "brand/fonts/library/spectral/Spectral-Italic.ttf",
+      "brand/fonts/library/spectral/Spectral-Light.ttf",
+      "brand/fonts/library/spectral/Spectral-LightItalic.ttf",
+      "brand/fonts/library/spectral/Spectral-Medium.ttf",
+      "brand/fonts/library/spectral/Spectral-MediumItalic.ttf",
+      "brand/fonts/library/spectral/Spectral-Regular.ttf",
+      "brand/fonts/library/spectral/Spectral-SemiBold.ttf",
+      "brand/fonts/library/spectral/Spectral-SemiBoldItalic.ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/spectral",
+    "character": "Refined, slightly angular text serif in static weights from ExtraLight to ExtraBold with italics; literary and calm.",
+    "good_for": "body text, essays, mid-sized titles",
+    "avoid_for": "tight display condensing, very heavy impact"
+  },
+  {
+    "slug": "worksans",
+    "family": "Work Sans",
+    "classification": "grotesque sans-serif",
+    "files": [
+      "brand/fonts/library/worksans/WorkSans-Italic[wght].ttf",
+      "brand/fonts/library/worksans/WorkSans[wght].ttf"
+    ],
+    "has_italic": true,
+    "variable_axes": [
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/worksans",
+    "character": "Grotesque with wide stance and generous spacing; sturdy and quietly industrial.",
+    "good_for": "headlines, labels, body, credits",
+    "avoid_for": "ornamental or romantic tones"
+  },
+  {
+    "slug": "bricolagegrotesque",
+    "family": "Bricolage Grotesque",
+    "classification": "characterful grotesque display sans",
+    "files": [
+      "brand/fonts/library/bricolagegrotesque/BricolageGrotesque[opsz,wdth,wght].ttf"
+    ],
+    "has_italic": false,
+    "variable_axes": [
+      "opsz",
+      "wdth",
+      "wght"
+    ],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/bricolagegrotesque",
+    "character": "Quirky ink-trap grotesque with optical size and width axes; lively, indie-publication energy. Roman only.",
+    "good_for": "headlines, sticker-like labels, playful editorial",
+    "avoid_for": "very long text, formal tone"
+  },
+  {
+    "slug": "youngserif",
+    "family": "Young Serif",
+    "classification": "soft heavy display serif",
+    "files": [
+      "brand/fonts/library/youngserif/YoungSerif-Regular.ttf"
+    ],
+    "has_italic": false,
+    "variable_axes": [],
+    "license": "OFL-1.1",
+    "source_url": "https://github.com/google/fonts/tree/main/ofl/youngserif",
+    "character": "Warm, chunky old-style serif with a friendly 1970s feel; single roman weight.",
+    "good_for": "bold titles, product names, warm accents",
+    "avoid_for": "small text, italic needs"
+  }
+]
