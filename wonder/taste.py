@@ -57,3 +57,19 @@ def visual_refs(role, tags=None, k_pos=4, k_neg=2):
     neg = sorted([r for r in man if r["polarity"] in ("negative", "mixed")], key=score, reverse=True)[:k_neg]
     return [(KNOW / "references" / r["file"],
              f"{r['polarity'].upper()} reference: {r['shows']}. Owner: {r['owner_note']}") for r in pos + neg]
+
+
+def open_refs(terms, k=3, per_style=1):
+    """Pick k openly licensed reference images from the 250-item library whose style/category/title match any of `terms` (a style slug, medium or tradition), one per style first for variety.
+    Returns [(path, caption)]. Tags come from search queries, so these are HINTS for the art director to accept or discard, not curated exemplars."""
+    idx = KNOW / "references" / "open_index.jsonl"
+    if not idx.exists(): return []
+    ts = [t.lower() for t in terms if t]
+    rows = [json.loads(l) for l in idx.read_text().splitlines() if l.strip()]
+    def score(r): return sum(t in (r.get("style", "") + " " + r.get("category", "") + " " + r.get("query", "") + " " + r.get("title", "")).lower() for t in ts)
+    rows = sorted([r for r in rows if score(r)], key=lambda r: -score(r)); out, seen = [], {}
+    for r in rows:
+        if seen.get(r["style"], 0) >= per_style: continue
+        seen[r["style"]] = seen.get(r["style"], 0) + 1; out.append((ROOT / r["file"], f"{r['title']} ({r['creator']}, {r['date']}); {r['licence']}"))
+        if len(out) >= k: break
+    return out

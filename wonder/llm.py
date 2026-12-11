@@ -176,7 +176,7 @@ def reserve(worst_case: float, label=""):
     stage = "mock" if mock() else os.environ.get("WONDER_STAGE", "none")
     caps = authorized_caps()
     cap = caps.get(stage, 0.0)
-    env = os.environ.get("WONDER_SPEND_CAP_USD")
+    env = None if mock() else os.environ.get("WONDER_SPEND_CAP_USD")      # mock mode is capped by WONDER_MOCK_CAP_USD only
     if env:
         try:
             e = float(env)

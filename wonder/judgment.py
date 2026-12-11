@@ -7,16 +7,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def compare(judge, x, y):
+def compare(judge, x, y, orders=2):
     """Both orders. Returns (winner|None, consistent). winner is x or y only when the two verdicts agree."""
-    v1 = judge(x, y); v2 = judge(y, x)
+    v1 = judge(x, y)
+    if orders == 1:        # cheap single-order mode (text tournaments): positional bias is tolerated and the result is only evidence for the ECD
+        w = {"a": x, "b": y}.get(v1); return w, True
+    v2 = judge(y, x)
     w1 = {"a": x, "b": y}.get(v1); w2 = {"a": y, "b": x}.get(v2)   # second call has the items swapped
     if w1 is not None and w1 == w2:
         return w1, True
     return None, (w1 is None and w2 is None) or w1 == w2
 
 
-def swiss(items, judge, rounds=3, seed=0, keyf=lambda x: x):
+def swiss(items, judge, rounds=3, seed=0, keyf=lambda x: x, orders=2):
     """Swiss tournament. Returns ranking [{item, wins, losses, ties}], and order_consistency (share of pairs where both orders agreed or both said neither)."""
     rng = random.Random(seed)
     rec = {keyf(i): {"item": i, "wins": 0, "losses": 0, "ties": 0} for i in items}
@@ -28,7 +31,7 @@ def swiss(items, judge, rounds=3, seed=0, keyf=lambda x: x):
             a = free.pop(0)
             b = next((x for x in free if (a, x) not in met and (x, a) not in met), free[0])
             free.remove(b); met.add((a, b))
-            w, ok = compare(judge, rec[a]["item"], rec[b]["item"]); total += 1; cons += ok
+            w, ok = compare(judge, rec[a]["item"], rec[b]["item"], orders); total += 1; cons += ok
             if w is None: rec[a]["ties"] += 1; rec[b]["ties"] += 1
             elif keyf(w) == a: rec[a]["wins"] += 1; rec[b]["losses"] += 1
             else: rec[b]["wins"] += 1; rec[a]["losses"] += 1

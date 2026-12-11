@@ -166,7 +166,7 @@
  },
  "copywriter": {
   "stage": 8,
-  "status": "planned",
+  "status": "built",
   "model": "anthropic/claude-fable-5.2",
   "effort": "low",
   "est": 0.1,
@@ -457,5 +457,24 @@
    "moonshotai/kimi-k3.1-pro",
    "x-ai/grok-4.7"
   ]
+ },
+ "copy_editor": {
+  "stage": "engine",
+  "status": "built",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.02,
+  "max_tokens": 3000,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "copy"
+  ],
+  "outputs": [
+   "verdict"
+  ],
+  "job": "independent editor of copy (different family from the writer)"
  }
 }

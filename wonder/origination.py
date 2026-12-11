@@ -1,0 +1,57 @@
+"""Creative origination: structured but flexible exploration across model families and METHODS. The seed deck is one prompt among several, not a cage: methods also include free origination
+from the model's own territories, conceptual blending, association chains and research-informed premises. Cheap text, many ideas. Selection happens in ecd.gate0 (tournament + the ECD)."""
+import concurrent.futures as cf, json, random, re
+from . import agents, crew, seeds, taste
+from .build import BudgetExhausted
+
+FAMILIES = ["openai/gpt-6.2-sol", "moonshotai/kimi-k3.1-pro", "anthropic/claude-fable-5.2", "google/gemini-4-neon"]
+SHAPE = ('Return JSON {"premises":[{"stranger": "ONE sentence a stranger understands instantly", "image": "the single image they would see", "transformation": "the ONE extraordinary change to the familiar", '
+         '"emerges": ["6 things that arise from it"], "appeal": "why a broad audience would love it", "p": 0.05}]}')
+METHODS = {
+    "lens": "For each tuple below, propose {n} DISTINCT edition premises from the less obvious tail (probability under 0.10 each). The anchor must stay recognisable. {shape}\n\n{tuples}",
+    "free": "Ignore any deck. From your own knowledge of the human world (trades, rituals, places, institutions, hobbies, sciences, crafts, sports, cuisines, transport) pick {n} territories nobody picks and propose one edition premise in each: familiar things, one extraordinary transformation, played completely straight. {shape}",
+    "blend": "Take two unrelated familiar worlds and blend them into ONE coherent premise where the rules of each still operate: do this {n} times with different pairs, avoiding mash-ups that are merely visual puns. {shape}",
+    "association": "Start from a mundane object and follow a chain of 5 associations (material, function, history, place, person) to an unexpected but inevitable-feeling edition premise. Do this {n} times from different starting objects. {shape}",
+    "research": "Using the vocabulary below (real specifics from a territory), propose {n} edition premises that could only come from knowing this territory deeply: a real practice, taken one step further. {shape}\n\n{pack}",
+}
+ANTI = ("Avoid the common AI patterns: an animal doing a human job, astronauts doing chores, a tiny hat on something, dreamy melancholic surrealism, everything cream and pastel. "
+        "Aim for extraordinary imagination, charm, beauty and broad appeal, presented with complete seriousness. ")
+
+
+def generate(edition, budget, seed=7, plan=None, log=print):
+    """plan: [(model, method, n)] default = 3 families x methods. Returns premises [{id, stranger, image, transformation, emerges, method, by}]. Failures of one cell never stop the others."""
+    plan = plan or [(FAMILIES[i % len(FAMILIES)], m, 5) for i, m in enumerate(["lens", "free", "blend", "association", "lens", "free", "blend", "association"])]
+    tuples = seeds.draw(8, seed=seed); recent = taste_recent()
+    def cell(args):
+        k, (model, method, n) = args
+        try:
+            budget.check(0.12, f"origination {method}")
+            body = METHODS[method].format(n=n, shape=SHAPE, tuples="\n".join(f"T{i}: anchor='{t['anchor']}'; transform='{t['transform']}'; register='{t['register']}'" for i, t in enumerate(tuples[k % 4::4][:3])), pack="(no pack; use your own knowledge)")
+            task = ANTI + ("Premises already used recently (do not repeat their territory): " + "; ".join(recent) + ". " if recent else "") + body
+            text = agents.ask("director", task, model, est_cost=0.09, edition=edition, json_mode=True, max_tokens=8000, k_pos=4, k_neg=3)
+            out = agents.parse_json(text)["premises"]
+            return [{**x, "method": method, "by": model.split("/")[0]} for x in out if isinstance(x, dict) and x.get("stranger")]
+        except BudgetExhausted: raise
+        except Exception as e:
+            log("origination cell failed", method, str(e)[:120]); return []
+    with cf.ThreadPoolExecutor(3) as ex: res = list(ex.map(cell, enumerate(plan)))
+    ps = [x for r in res for x in r]; random.Random(seed).shuffle(ps)
+    ps = dedupe(ps)
+    for i, p in enumerate(ps, 1): p["id"] = f"P{i:03d}"
+    return ps
+
+
+def taste_recent():
+    f = seeds.USED
+    return json.loads(f.read_text())[-12:] if f.exists() else []
+
+
+def _words(s): return set(re.findall(r"[a-z]{4,}", s.lower()))
+
+
+def dedupe(ps, thresh=0.6):
+    keep = []
+    for p in ps:
+        w = _words(p["stranger"] + " " + p.get("image", ""))
+        if not any(len(w & k) / max(1, len(w | k)) >= thresh for k in (_words(q["stranger"] + " " + q.get("image", "")) for q in keep)): keep.append(p)
+    return keep

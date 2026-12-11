@@ -43,6 +43,20 @@ def video(prompt, out, refs, model, seconds=5):
     return path
 
 
+def _ecd_default(u):
+    if "Gate 0" in u: return {"decision": "go", "selected": ["P001", "P002"], "potential": {}, "why": "fixture"}
+    if "Gate 1" in u: return {"decision": "go", "why": "fixture", "potential": {"hero": "high"}}
+    if "Gate 2" in u: return {"decision": "go", "pick": 1, "why": "fixture"}
+    if "Gate 4" in u: return {"decision": "ready", "commissions": [], "why": "fixture"}
+    return {"decision": "go", "why": "fixture"}
+
+
+def _ad_default(u):
+    if "production plan" in u: return _plan(u, [], "")
+    if "DISTINCT art-direction identities" in u: return {"approach": [{"name": f"Identity {k}", "argument": "fixture", "traditions": ["x"], "palette": ["#111111"], "frame_prompts": [f"[FIXTURE] frame {k}{j}" for j in range(2)]} for k in range(3)]}
+    return {"approach": {"medium": "fixture"}, "brief": {"prompt": "[FIXTURE] fresh brief", "medium": "analogue colour photograph"}}
+
+
 SCRIPT = {}     # role -> list of replies (dict or str) consumed in order; tests script critic outcomes with queue()
 
 
@@ -60,15 +74,40 @@ def _json(d): return d if isinstance(d, str) else __import__("json").dumps(d)
 def _h(images): return _seed(*[str(i) for i in images]) if images else 0
 
 
+def _premises(u, im, s):
+    base = [("a ferry where the passengers are the cargo of a lighthouse", "lighthouse keepers' ferry"), ("a weekend school for brass-band tuners", "brass tuning"), ("a bakery that bakes weather", "weather bakery"),
+            ("a library whose shelves are tidal", "tidal library"), ("a tram depot run like an observatory", "tram observatory"), ("a postal service for the moon's mail", "lunar post"), ("a chess club in a greenhouse", "greenhouse chess"), ("a lido at the top of a lift shaft", "lift lido")]
+    return {"premises": [{"stranger": f"[FIXTURE {i}] {a}", "image": f"[FIXTURE] image of {b}", "transformation": f"[FIXTURE] transform {i}", "emerges": ["x"] * 6, "appeal": "fixture", "p": 0.05} for i, (a, b) in enumerate(base)]}
+
+
+def _world_bible(u, im, s):
+    return {"bible": {"name": "Fixture World", "premise": "[FIXTURE] a world", "familiar": "f", "extraordinary": "e", "cast": ["a"], "places": ["p"], "rituals": ["r"], "objects": ["o"], "sounds": ["s"], "palette_and_light": "pl", "tone": "t", "commercial_identity": "c"},
+            "beats": [f"[FIXTURE] beat {i}" for i in range(10)], "thin": "fixture: rich enough", "apparel_hints": ["h1", "h2", "h3", "h4"], "barrier": "[FIXTURE] barrier idea"}
+
+
+def _plan(u, im, s):
+    stills = [{"id": f"s{i:02d}", "department": ["photography", "illustration", "graphic"][i % 3], "slot": f"slot {i}", "assignment": f"moment {i}", "potential": "high" if i == 0 else "normal",
+               "brief": {"prompt": f"[FIXTURE] moment {i}", "medium": ["analogue colour photograph", "woodcut or linocut", "mid-century poster illustration"][i % 3], "aspect": "4:5", "recipe": ["kodachrome", "none", "riso"][i % 3], "ref_terms": ["poster"], "use_refs": False}} for i in range(1, 7)]
+    apparel = [{"id": f"a{i}", "name": f"[FIXTURE] garment {i}", "garment": g, "colour": c, "placement": pl, "technique": t, "content": ct, "plate_prompt": f"[FIXTURE] plate {i}", "rationale": "fixture", "variants": [{"colour": c, "placement": pl, "scale": 1.0}, {"colour": "#222222", "placement": pl, "scale": 0.9}]}
+               for i, (g, c, pl, t, ct) in enumerate([("tee", "#1d3b2f", "chest", "screenprint", "image"), ("hoodie", "#223355", "left_chest", "embroidery", "insignia"), ("crewneck", "#8a2b2b", "chest", "screenprint", "type-led"), ("cap", "#e8dfc8", "front", "embroidery", "no image")], 1)]
+    films = [{"id": "f1", "still": "s01", "seconds": 3, "technique": "ken_burns", "motion_prompt": "fixture", "sound": {"bed": {"kind": "room", "gain": 0.4}, "hits": [{"t": 1.0, "what": "tap", "gain": 0.7}]}}]
+    return {"approach": {"identity": {"name": "Fixture identity", "palette": ["#1e2c22", "#f4efe4"]}, "stills": stills, "barrier": {"prompt": "[FIXTURE] barrier", "medium": "mid-century poster illustration", "title": "Fixture Chapter", "edition_label": "No. 001"}, "apparel": apparel, "films": films}}
+
+
 DEFAULTS = {
+    "director": _premises,
+    "researcher": lambda u, im, s: {"territory": "fixture", "specifics": {"terms": ["t"]}},
+    "world_builder": _world_bible,
+    "copywriter": lambda u, im, s: {"captions": {"s01": "[FIXTURE] caption"}, "products": {}, "title": "[FIXTURE]"},
+    "copy_editor": lambda u, im, s: {"verdict": "competent", "notes": "fixture", "rewrite": {}},
     "blind_read": lambda u, im, s: {"caption": "a mock scene", "happening": "something mock happens", "stop_scroll": _h(im) % 2 == 0, "stop_why": "fixture", "cliche": "", "comprehension": "clear", "confusing": ""},
     "idea_critic": lambda u, im, s: {"idea": "KEEP", "level": "strong", "evidence": ["a fixture detail one is visible", "a fixture detail two is visible"], "protect": ["fixture-protect"], "defects": [], "axes": {}, "recommend": "accept", "contested": False},
     "pairwise_judge": lambda u, im, s: {"reason": "fixture", "verdict": "a"},
     "contact_critic": lambda u, im, s: {"same_pairs": [], "missing": [], "weakest": "", "range": "ok", "lead": "", "verdict": "ok", "notes": "fixture"},
     "fashion_critic": lambda u, im, s: {"products": [], "range": "fixture", "verdict": "ok", "notes": ""},
     "magazine_test": lambda u, im, s: {"what_it_is": "a mock publication", "for_whom": "mocks", "feel": "fixture", "remember": [], "repetitive": "", "want_more": "", "would_follow": True, "why": "fixture"},
-    "ecd": lambda u, im, s: {"decision": "go", "reason": "fixture", "potential": "normal"},
-    "art_director2": lambda u, im, s: {"approach": {"medium": "fixture", "tradition": "fixture"}, "brief": "fixture brief"},
+    "ecd": lambda u, im, s: _ecd_default(u),
+    "art_director2": lambda u, im, s: _ad_default(u),
     "cinematographer": lambda u, im, s: {"shots": [{"id": "s1", "technique": "ken_burns", "seconds": 3}]},
     "sound_designer": lambda u, im, s: {"bed": {"kind": "room"}, "hits": [{"t": 1.0, "what": "tap", "source": "procedural", "gain": 0.5}], "music": {}, "mix": {}, "notes": ""},
 }

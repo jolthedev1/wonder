@@ -651,3 +651,20 @@ def test_variety_rangegrid_ledger_learning_are_advisory_and_traceable(tmp_path):
     b = learn.propose("brand", "wordmark", {"colour": "red"}, "trial", changes=ch, pending=pe, vocab_path=v)
     assert b["status"] == "pending-owner" and learn.owner_pending(pe, ch)[0]["id"] == b["id"]
     learn.decide(b["id"], False, "no", pending=pe, changes=ch); assert learn.owner_pending(pe, ch) == []
+
+
+def test_engine_end_to_end_on_mocks_resumes_and_stays_within_cap(tmp_path, monkeypatch):
+    from wonder import fixtures, engine, llm as L
+    monkeypatch.setenv("WONDER_MOCK", "1"); monkeypatch.setenv("WONDER_MOCK_CAP_USD", "50"); fixtures.reset()
+    monkeypatch.setattr("wonder.assemble.llm", L)
+    e = engine.Engine("t1", cap_usd=12.0, root=tmp_path / "eds", log=lambda *a: None)
+    r = e.run(through="proposals"); assert r["state"] == "awaiting_owner_choice"
+    ed = json.loads((e.dir / "edition.json").read_text()); assert ed["kind"] == "proposals" and ed["audit_sample"] and ed["proposals"]
+    e2 = engine.Engine("t1", cap_usd=12.0, root=tmp_path / "eds", log=lambda *a: None); n0 = len(L.ledger_rows())
+    assert e2.proposals()["state"] == "awaiting_owner_choice" and len(L.ledger_rows()) == n0      # resume spends nothing again
+    out = e2.run(through="complete")
+    final = json.loads((e2.dir / "edition.json").read_text())
+    assert final["kind"] == "normal" and final["products"] and final["barrier"]["tiles"] and final["grid"]["file"] and final["production"]["states"]
+    assert final["costs"]["total_usd"] <= 12.0 and final["costs"]["estimated_usd"] > 0
+    assert all(p["readiness"]["blank and SKU"] == "needs confirmation" for p in final["products"])
+    assert any(m["type"] == "video" for m in final["media"])

@@ -1,0 +1,92 @@
+"""Assembly: the edition manifest is DERIVED from the store (single source of truth), never hand-edited. It copies each asset's head media to a stable path, builds the profile grid, the proposed
+schedule, per-product readiness (supplier facts are 'needs confirmation' until the owner supplies them), economics (measured vs estimated), and an honest status. Held, killed and incomplete work
+is listed, never hidden and never counted as accepted."""
+import json, shutil, zipfile
+from pathlib import Path
+from . import llm
+from .tools import artwork, barrier, grid, media
+
+CONFIRM = "needs confirmation"
+
+
+def _out(eng, aid, name=None):
+    S = eng.store; p = S.path(aid)
+    if not p: return None
+    d = eng.dir / "assets" / "out"; d.mkdir(parents=True, exist_ok=True); dst = d / (name or f"{aid}{p.suffix}"); shutil.copyfile(p, dst); return str(dst.relative_to(eng.dir))
+
+
+def build(eng):
+    S, st = eng.store, eng.st
+    by_state = {}; verd = {}
+    for aid in S.ids():
+        a = S.asset(aid); by_state.setdefault(S.state_of(aid), []).append(aid)
+        verd[aid] = next((d for d in reversed(S.decisions(aid)) if d["action"] == "verdict"), None)
+    copy = {}
+    if S.head("copy"): copy = json.loads(S.path("copy").read_text())
+    caps = copy.get("captions", {})
+    photos = []
+    for aid in S.ids():
+        a = S.asset(aid)
+        if a["kind"] == "still" and aid != "barrier_pano" and a["status"] in ("accepted", "held"):
+            photos.append({"id": aid, "file": _out(eng, aid), "caption": caps.get(aid, ""), "state": S.state_of(aid), "department": a.get("department"), "level": (verd[aid] or {}).get("level"), "slot": a["brief"].get("slot")})
+    products = []
+    for aid in S.ids():
+        a = S.asset(aid)
+        if a["kind"] != "mockup": continue
+        b = a["brief"]; plate = b["plate_asset"]; pfile = _out(eng, plate, f"{plate}.png"); mfile = _out(eng, aid)
+        dl = None
+        if pfile and a["status"] in ("accepted", "held"):
+            z = eng.dir / "assets" / "out" / f"{aid}_package.zip"
+            spec = {"product": b.get("name"), "garment": b.get("garment"), "placement": b.get("placement"), "technique": b.get("technique"), "supplier": CONFIRM, "blank_sku": CONFIRM, "print_area": CONFIRM,
+                    "min_resolution": CONFIRM, "artwork_status": "conceptual (experimental generated art; not commercially cleared)", "provenance": S.head(plate)["model"] if S.head(plate) else None}
+            artwork.spec_zip(z, [eng.dir / pfile], spec); dl = str(z.relative_to(eng.dir))
+        products.append({"key": aid.replace("_mockup", ""), "name": b.get("name", aid), "category": b.get("garment"), "rationale": b.get("rationale", ""), "state": S.state_of(aid),
+                         "mockups": [{"file": mfile, "caption": "INDICATIVE flat-lay (not the supplier blank)"}] if mfile else [], "colorway": b.get("colour"),
+                         "supplier": {"name": None, "garment": None, "sku": None}, "decoration": {"method": b.get("technique"), "placement": b.get("placement"), "size": None},
+                         "artwork": {"png": pfile, "package": dl, "status": "conceptual: experimental artwork, not commercially cleared"} if pfile else {}, "pricing": {"retail": None, "cost": None},
+                         "verdict": str((verd[aid] or {}).get("why", "")) or None, "readiness": {k: CONFIRM for k in ("blank and SKU", "available colours", "print area", "decoration method pricing", "minimum artwork resolution", "retail price")}})
+    bar = {}
+    if S.head("barrier_final"):
+        h = S.head("barrier_final"); panels = []
+        for i, p in enumerate((h["provenance"] or {}).get("panels", []), 1):
+            if Path(p).exists(): d = eng.dir / "assets" / "out" / f"barrier_panel{i}.png"; shutil.copyfile(p, d); panels.append(str(d.relative_to(eng.dir)))
+        bar = {"finished": _out(eng, "barrier_final"), "panorama": _out(eng, "barrier_pano"), "tiles": panels, "order": [f"panel {i}" for i in (3, 2, 1)] if panels else []}
+    mediaL = []
+    for aid in S.ids():
+        a = S.asset(aid)
+        if a["kind"] == "film_final" and S.path(aid):
+            f = _out(eng, aid); mediaL.append({"id": aid, "type": "video", "file": f, "purpose": "film with sound", "caption": caps.get(aid.replace("_final", ""), ""), "alt": "", "probe": media.probe(eng.dir / f), "state": S.state_of(aid)})
+    posts = []
+    if bar.get("tiles"): posts += list(reversed([str(eng.dir / t) for t in bar["tiles"]]))        # newest-first grid: panel 1 is posted last
+    posts += [str(eng.dir / p["file"]) for p in photos if p["file"]][:6] + [str(eng.dir / m["mockups"][0]["file"]) for m in products if m["mockups"]][:2]
+    gfile = None
+    if len(posts) >= 3:
+        posts = posts[:len(posts) // 3 * 3]; g = eng.dir / "assets" / "out" / "grid.png"; grid.render_grid(posts, g); gfile = str(g.relative_to(eng.dir))
+    sched = [{"date": f"day {i + 1}", "time": "09:00", "tz": "owner local", "platform": "Instagram (dry-run until authorised)", "asset": Path(p).stem, "format": "image", "caption": caps.get(Path(p).stem, "")} for i, p in enumerate(reversed(posts))]
+    rows = llm.ledger_rows()
+    mine = [r for r in rows if r.get("edition") == eng.id]
+    est = round(sum(float(r.get("cost") or 0) for r in mine if r.get("estimated")), 4); meas = round(sum(float(r.get("cost") or 0) for r in mine if not r.get("estimated")), 4)
+    fails = sum(1 for r in mine if r.get("failed"))
+    unfinished = {i: S.state_of(i) for i in S.ids() if S.state_of(i) in ("held", "incomplete", "killed", "pending")}
+    lead_bad = [i for i in unfinished if i in ("barrier_final",) or i.startswith("s0")][:99]
+    g4 = (st.get("gate4") or {}).get("decision")
+    status = "INCOMPLETE: budget or failures left unfinished work" if any(v == "incomplete" for v in unfinished.values()) else ("NEEDS DECISIONS: held or killed work remains" if unfinished else "COMPLETE: all assets accepted internally; awaiting owner review")
+    if g4 == "not_ready": status = "NOT READY: the executive creative director judged the edition not ready"
+    prop = next((p for p in st.get("identities", []) if p["world"]["id"] == st.get("pick")), None)
+    ed = {"schema": 1, "id": eng.id, "kind": "normal", "title": ((prop or {}).get("world", {}).get("name") or eng.id), "status": status,
+          "premise": ((prop or {}).get("world", {}).get("bible", {}) or {}).get("premise", ""), "overview": json.dumps((prop or {}).get("identity", {}))[:900],
+          "art_direction": (prop or {}).get("gate2", {}).get("why", ""), "palette": ((prop or {}).get("identity", {}) or {}).get("palette", []), "hero": [{"file": p["file"], "caption": p["caption"]} for p in photos[:1] if p["file"]],
+          "products": products, "barrier": bar, "media": [{k: v for k, v in m.items() if k != "probe"} for m in mediaL] + [{"id": p["id"], "type": "image", "file": p["file"], "format": f"{p['department']} ({p['state']}, {p['level']})", "purpose": p.get("slot") or "", "caption": p["caption"], "alt": ""} for p in photos if p["file"]],
+          "grid": {"file": gfile}, "schedule": sched, "costs": {"total_usd": round(est + meas, 4), "by_discipline": llm.spent_by("department", edition=eng.id), "cap_usd": eng.budget.cap,
+                                                                   "measured_usd": meas, "estimated_usd": est, "failed_calls": fails},
+          "critics": {"edition": {"magazine_test": {"batch": json.dumps(((st.get("gate4") and {}) or {}) or (eng._report().get("magazine_test") if False else {}))}}},
+          "strengths": [], "weaknesses": [f"{i}: {v}" for i, v in unfinished.items()], "open_issues": ["Supplier blanks, colours, print areas, pricing and minimum resolution: needs confirmation (owner supplies from Apliiq)", "Generated artwork is experimental, not commercially cleared"],
+          "assumptions": ["Mockups are indicative flat-lays, not supplier renders"],
+          "production": {"states": {k: len(v) for k, v in by_state.items()}, "unfinished": unfinished, "gate4": st.get("gate4"), "department_review": st.get("department_review"), "outcomes": st.get("outcomes"),
+                         "versions": {i: len(S.versions(i)) for i in S.ids()}, "cost_by_asset": S.cost_by_asset(), "note": "held = competent or weak after bounded refinement (NOT accepted); incomplete = budget or failure; killed = slot dropped"}}
+    (eng.dir / "edition.json").write_text(json.dumps(ed, indent=1))
+    try:
+        from . import reviewpack; reviewpack.build(eng.id)
+    except Exception as e:
+        ed["review_pack_error"] = str(e)[:200]
+    return ed

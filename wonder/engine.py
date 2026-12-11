@@ -1,0 +1,219 @@
+"""The production engine: ONE resumable routine that runs the whole creative institution for one edition. Plain control flow over the store; every step is idempotent (recorded in engine_state.json),
+so an interrupted run resumes where it stopped. The ECD makes the gate decisions; the owner chooses among 1-3 proposals (and sees an audit sample of what was rejected); production then runs each asset
+through build.refine() with an allowance the ECD sets by potential. Budget exhaustion yields an INCOMPLETE edition, never silently lower-quality approved work.
+
+  run(through='proposals')  -> origination, gate0, worlds, gate1, identities + mood frames, gate2, owner proposals (STOP: owner chooses)
+  run(through='complete', pick=world_id) -> plan, produce, department review, copy, gate4, assemble, Review Pack"""
+import json, random, time
+from pathlib import Path
+from . import build, critique, crew, disciplines, ecd, ledger, llm, origination, studio, variety, worlds
+from .build import Budget, BudgetExhausted
+from .store import Store
+from .tools import barrier, brand, film, grid, sheet, sound
+
+ROOT = Path(__file__).resolve().parent.parent
+EDITIONS = ROOT / "editions"
+FONT = ROOT / "brand" / "fonts" / "playfairdisplay_PlayfairDisplay-Italic[wght].ttf"
+
+
+class Engine:
+    def __init__(self, edition_id, cap_usd=12.0, seed=7, root=EDITIONS, crit=None, log=print):
+        self.id, self.dir = edition_id, Path(root) / edition_id; self.dir.mkdir(parents=True, exist_ok=True)
+        self.store = Store(self.dir); self.budget = Budget(edition_id, cap_usd); self.seed = seed; self.crit = crit or critique; self.log = log
+        self.sf = self.dir / "engine_state.json"; self.st = json.loads(self.sf.read_text()) if self.sf.exists() else {"done": [], "started": time.time()}
+
+    # ------------------------------------------------------------------ state
+    def _save(self): tmp = self.sf.with_suffix(".tmp"); tmp.write_text(json.dumps(self.st, indent=1)); tmp.replace(self.sf)
+
+    def step(self, name, fn):
+        if name in self.st["done"]: return self.st[name]
+        with llm.tag(edition=self.id):
+            out = fn()
+        self.st[name] = out; self.st["done"].append(name); self._save(); self.log("step", name); return out
+
+    def decide(self, target, action, why, **extra): self.store.decide(target, action, why, by="ecd", **extra)
+
+    # ------------------------------------------------------------------ phase 1: proposals
+    def proposals(self):
+        premises = self.step("premises", lambda: origination.generate(self.id, self.budget, seed=self.seed, log=self.log))
+        if not premises: return self._stop("no premises were produced")
+        prods = {p["by"] for p in premises}; judge = studio.make_judge(studio.pick_judge(["openai/x"] if "openai" in prods and len(prods) == 1 else [f"{b}/x" for b in prods][:3] or ["openai/x"]), edition=self.id)
+        g0 = self.step("gate0", lambda: ecd.gate0(premises, self.id, judge=judge))
+        self.decide("edition", "gate0", g0.get("why", ""), decision=g0["decision"], selected=g0.get("selected"))
+        if g0["decision"] != "go": return self._stop(f"gate 0: {g0['decision']}: {g0.get('why', '')}")
+        sel = [p for p in premises if p["id"] in g0["selected"]][:3]
+        ws = self.step("worlds", lambda: [self._world(p) for p in sel])
+        ws = [w for w in ws if w.get("gate1", {}).get("decision") == "go"]
+        if not ws: return self._stop("gate 1: no world strong enough")
+        props = self.step("identities", lambda: [self._identities(w) for w in ws])
+        props = [p for p in props if p["gate2"].get("decision") == "go"]
+        if not props: return self._stop("gate 2: no art-direction interpretation strong enough")
+        self.step("proposals_ready", lambda: self._proposals_manifest(props, premises, g0))
+        return {"state": "awaiting_owner_choice", "proposals": [p["world"]["id"] for p in props], "spent": self.budget.spent()}
+
+    def _world(self, p):
+        pack = worlds.research_pack(p, self.id); b = worlds.bible(p, pack, self.id)
+        w = {"id": p["id"], "premise": p, "pack": pack, "bible": b["bible"], "beats": b.get("beats", []), "thin": b.get("thin", ""), "apparel_hints": b.get("apparel_hints", []), "barrier": b.get("barrier", ""), "name": b["bible"].get("name", p["id"])}
+        w["gate1"] = ecd.gate1({k: w[k] for k in ("name", "bible", "beats", "thin", "apparel_hints", "barrier")}, self.id); self.decide(f"world:{p['id']}", "gate1", w["gate1"].get("why", ""), decision=w["gate1"]["decision"])
+        return w
+
+    def _identities(self, w):
+        ids = worlds.identities({k: w[k] for k in ("name", "bible", "beats")}, self.id)
+        items = []
+        for k, idn in enumerate(ids):
+            for j, fp in enumerate((idn.get("frame_prompts") or [])[:4]):
+                aid = f"mood_{w['id']}_{k}_{j}"; self.budget.check(0.05, "mood frame")
+                self.store.put_asset(aid, "mood", {"prompt": fp, "identity": k}, department="art_direction")
+                if not self.store.head(aid):
+                    with llm.tag(edition=self.id, department="art_direction", asset=aid):
+                        r = llm.image(llm_model("meta/muse-image"), fp + disciplines.NOTEXT, self.store.root / aid / "_m", discipline="mood", est_cost=0.012, edition=self.id, aspect_ratio="4:5")
+                    self.store.add_version(aid, src=r["path"], ext=".png", model="mood", cost=r["cost"], estimated=True, make_head=True)
+                items.append((f"{'ABC'[k]}{j + 1}", self.store.path(aid)))
+        sh = sheet.contact_sheet(items, self.dir / "assets" / f"mood_{w['id']}.jpg", cols=4, cell=240)
+        g2 = ecd.gate2({"name": w["name"]}, ids, str(sh), self.id); self.decide(f"world:{w['id']}", "gate2", g2.get("why", ""), decision=g2["decision"], pick=g2.get("pick"))
+        pick = int(g2.get("pick", 0)) if str(g2.get("pick", 0)).isdigit() else 0
+        return {"world": w, "identities": ids, "gate2": g2, "identity": ids[min(pick, len(ids) - 1)], "sheet": str(sh)}
+
+    def _proposals_manifest(self, props, premises, g0):
+        rng = random.Random(self.seed); culled = [p for p in premises if p["id"] not in g0["selected"]]; audit = rng.sample(culled, min(4, len(culled)))
+        ed = {"schema": 2, "kind": "proposals", "id": self.id, "title": "Edition proposals", "status": "awaiting owner choice",
+              "proposals": [{"id": p["world"]["id"], "name": p["world"]["name"], "premise": p["world"]["bible"].get("premise"), "identity": p["identity"], "why_this_identity": p["gate2"].get("why", ""), "mood_sheet": str(Path(p["sheet"]).relative_to(self.dir)),
+                             "gate1": p["world"]["gate1"], "beats": p["world"]["beats"], "apparel_hints": p["world"]["apparel_hints"], "barrier": p["world"]["barrier"]} for p in props],
+              "audit_sample": [{"id": a["id"], "premise": a["stranger"], "image": a.get("image")} for a in audit], "costs": self._costs()}
+        (self.dir / "edition.json").write_text(json.dumps(ed, indent=1)); return {"path": "edition.json"}
+
+    def _stop(self, why):
+        self.st["stopped"] = why; self._save(); self.decide("edition", "stop", why); return {"state": "stopped", "why": why, "spent": self.budget.spent()}
+
+    # ------------------------------------------------------------------ phase 2: production
+    def produce(self, pick):
+        prop = next((p for p in self.st["identities"] if p["world"]["id"] == pick), None)
+        if not prop: return self._stop(f"unknown proposal {pick}")
+        self.decide("edition", "owner_pick", f"world {pick}", by_owner=True)
+        pl = self.step("plan", lambda: worlds.plan(prop["world"], prop["identity"], self.id))
+        self.step("assets", lambda: self._create_assets(pl, prop))
+        self._build_all()
+        self.step("department_review", self._department_review)
+        self.step("copy", lambda: self._write_copy(pl, prop))
+        report = self._report()
+        g4 = self.step("gate4", lambda: ecd.gate4(report, self.id)); self.decide("edition", "gate4", g4.get("why", ""), decision=g4["decision"])
+        if g4["decision"] == "revise" and not self.st.get("revised"):
+            self.st["revised"] = True; self._commission(g4.get("commissions", [])[:3]); self._build_all(); self._save()
+        return self.finish()
+
+    def _create_assets(self, pl, prop):
+        S = self.store; S.put_asset("identity", "identity", prop["identity"], department="art_direction")
+        if not S.head("identity"): S.add_version("identity", data=json.dumps(prop["identity"], indent=1).encode(), ext=".json", make_head=True)
+        for s in pl["stills"]:
+            S.put_asset(s["id"], "still", {**s["brief"], "assignment": s.get("assignment"), "slot": s.get("slot"), "potential": s.get("potential", "normal")}, soft_parents=["identity"], department=s.get("department", "photography"))
+        S.put_asset("barrier_pano", "still", {**pl["barrier"], "prompt": pl["barrier"]["prompt"], "aspect": "21:9", "potential": "high"}, soft_parents=["identity"], department="graphic")
+        S.put_asset("barrier_final", "barrier", {"title": pl["barrier"].get("title", ""), "edition_label": pl["barrier"].get("edition_label", "")}, parents=["barrier_pano"], department="graphic")
+        for a in pl["apparel"][:4]:
+            S.put_asset(f"{a['id']}_plate", "plate", {"prompt": a["plate_prompt"], "medium": a.get("medium", "vector emblem"), "technique": a.get("technique"), "aspect": "1:1", "potential": "normal"}, soft_parents=["identity"], department="apparel")
+            S.put_asset(f"{a['id']}_mockup", "mockup", {**{k: a.get(k) for k in ("name", "garment", "colour", "placement", "technique", "content", "rationale", "variants")}, "plate_asset": f"{a['id']}_plate"}, parents=[f"{a['id']}_plate"], department="apparel")
+        for f in pl["films"][:2]:
+            S.put_asset(f["id"], "clip", {"still_asset": f["still"], "seconds": f.get("seconds", 4), "technique": f.get("technique"), "motion_prompt": f.get("motion_prompt", "")}, parents=[f["still"]], department="film")
+            S.put_asset(f"{f['id']}_sound", "sound", {"plan": f.get("sound", {}), "seconds": f.get("seconds", 4)}, parents=[f["id"]], department="sound")
+            S.put_asset(f"{f['id']}_final", "film_final", {"clip": f["id"], "sound": f"{f['id']}_sound"}, parents=[f["id"], f"{f['id']}_sound"], department="film")
+        return {"assets": len(S.ids())}
+
+    CRAFTS = {"still": lambda d: disciplines.ImageCraft(d), "plate": lambda d: disciplines.PlateCraft(), "mockup": lambda d: disciplines.MockupCraft(), "clip": lambda d: disciplines.FilmCraft()}
+
+    def _build_all(self):
+        S = self.store; outcomes = self.st.setdefault("outcomes", {})
+        for aid in S.stale():
+            a = S.asset(aid); kind = a["kind"]
+            if kind in ("identity", "mood"): continue
+            if S.asset(aid).get("status") in ("killed", "incomplete") and not S.is_stale(aid) is True: pass
+            try:
+                with llm.tag(edition=self.id, department=a.get("department"), asset=aid):
+                    if kind in self.CRAFTS:
+                        craft = self.CRAFTS[kind](a.get("department") or "photography")
+                        al = ecd.allocate(a["brief"].get("potential", "normal"), self.budget.remaining(), craft.est_attempt)
+                        outcomes[aid] = build.refine(S, aid, craft, self.budget, al, crit=self.crit)
+                    else:
+                        outcomes[aid] = self._derived(aid, a)
+            except BudgetExhausted as e:
+                S.set_status(aid, "incomplete", str(e)); outcomes[aid] = {"state": "incomplete", "reason": str(e)}
+            self._save()
+
+    def _derived(self, aid, a):
+        S = self.store; kind = a["kind"]; b = a["brief"]
+        if kind == "barrier":
+            pano = S.path(a["parents"][0])
+            if pano is None: S.set_status(aid, "incomplete", "no panorama"); return {"state": "incomplete"}
+            out = S.root / aid / "_b.png"
+            rep = brand.finish_barrier(pano, out, title=b.get("title", ""), edition_label=b.get("edition_label", ""), font_path=FONT)
+            panels = barrier.slice_barrier(out, S.root / aid / "panels")
+            S.add_version(aid, src=out, ext=".png", tool="brand.finish_barrier+slice", provenance={"lettering": "code", "panels": [str(p) for p in panels]}, make_head=True); S.set_status(aid, "accepted", "deterministic assembly; lettering by code"); return {"state": "accepted"}
+        if kind == "sound":
+            out = S.root / aid / "_s.wav"; r = disciplines.render_sound(b["plan"], float(b.get("seconds", 4)), out)
+            S.add_version(aid, src=r["path"], ext=".wav", tool="procedural", provenance={"lufs": r["lufs"], "true_peak_db": r["true_peak_db"], "hits": r["hit_times"]}, make_head=True)
+            S.set_status(aid, "accepted" if r["ok"] else "held", f"loudness {r['lufs']} LUFS"); return {"state": "accepted" if r["ok"] else "held"}
+        if kind == "film_final":
+            clip, snd = S.path(b["clip"]), S.path(b["sound"])
+            if clip is None: S.set_status(aid, "incomplete", "no clip"); return {"state": "incomplete"}
+            out = S.root / aid / "_f.mp4"; film.assemble([clip], out, xfade=0, audio=snd) if snd else film.assemble([clip], out, xfade=0)
+            S.add_version(aid, src=out, ext=".mp4", tool="ffmpeg", make_head=True); S.set_status(aid, "accepted" if S.asset(b["clip"])["status"] == "accepted" else "held", "assembled"); return {"state": S.asset(aid)["status"]}
+        return {"state": "skipped"}
+
+    # ------------------------------------------------------------------ review, copy, decision
+    def _department_review(self):
+        S = self.store; out = {}
+        for dep in ("photography", "illustration", "graphic", "apparel"):
+            items = [(i, S.path(i)) for i in S.ids() if (S.asset(i).get("department") == dep) and S.asset(i)["kind"] in ("still", "mockup") and S.path(i)]
+            if len(items) < 2: continue
+            try:
+                self.budget.check(0.05, f"{dep} review"); fn = self.crit.fashion_review if dep == "apparel" else self.crit.contact_review
+                with llm.tag(edition=self.id, department=dep):
+                    out[dep] = fn(items, self.dir / "assets" / f"dept_{dep}.jpg", **({} if dep == "apparel" else {"discipline": dep}), edition=self.id)
+                self.decide(f"dept:{dep}", "review", str(out[dep].get("notes", ""))[:300], verdict=out[dep].get("verdict"))
+            except BudgetExhausted: out[dep] = {"verdict": "incomplete", "notes": "budget exhausted before review"}
+        return out
+
+    def _write_copy(self, pl, prop):
+        S = self.store
+        try:
+            self.budget.check(0.08, "copy")
+            with llm.tag(edition=self.id, department="writing", asset="copy"):
+                r = crew.call("copywriter", "Write a caption for each still (and one line for each film, a title for the edition and a short description for each apparel product). Voice per your role. Return JSON {\"captions\": {id: text}, \"products\": {id: text}, \"title\": \"\"}\n\n"
+                              + json.dumps({"stills": {s["id"]: s.get("assignment") for s in pl["stills"]}, "apparel": {a["id"]: a.get("rationale") for a in pl["apparel"]}, "world": prop["world"]["bible"].get("premise")}), edition=self.id)
+                ed = crew.call("copy_editor", "Judge this copy.\n" + json.dumps(r)[:4000], edition=self.id, avoid_family=crew.registry()["copywriter"]["model"].split("/")[0])
+            for k, v in (ed.get("rewrite") or {}).items():
+                if k in (r.get("captions") or {}): r["captions"][k] = v
+            S.put_asset("copy", "text", {"copy": True}, department="writing"); S.add_version("copy", data=json.dumps({**r, "edit": ed}, indent=1).encode(), ext=".json", model="copywriter", make_head=True); S.set_status("copy", "accepted" if ed.get("verdict") != "weak" else "held", "edited")
+            return {"verdict": ed.get("verdict")}
+        except BudgetExhausted: return {"verdict": "incomplete"}
+
+    def _report(self):
+        S = self.store; held = [i for i in S.ids() if S.asset(i)["status"] in ("held", "incomplete", "killed")]
+        mag = {}
+        try:
+            self.budget.check(0.05, "magazine test"); items = [(i, S.path(i)) for i in S.ids() if S.asset(i)["kind"] in ("still", "mockup", "barrier") and S.path(i)]
+            with llm.tag(edition=self.id, department="edition"): mag = self.crit.magazine_test(items[:16], self.dir / "assets" / "magazine.jpg", edition=self.id)
+        except BudgetExhausted: mag = {"note": "budget exhausted before the magazine test"}
+        return {"magazine_test": mag, "departments": self.st.get("department_review"), "held_or_incomplete": {i: S.asset(i)["status"] for i in held}, "costs": self._costs(), "outcomes": {k: v.get("state") for k, v in self.st.get("outcomes", {}).items()}}
+
+    def _commission(self, commissions):
+        S = self.store
+        for c in commissions:
+            a = S.asset(c.get("asset", ""))
+            if a and a["kind"] in ("still", "plate"):
+                nb = {**a["brief"], "prompt": a["brief"]["prompt"] + " REVISION NOTE from the creative director: " + str(c.get("note", ""))}; S.put_asset(a["id"], a["kind"], nb, a["parents"], a.get("soft_parents", ()), department=a.get("department")); self.decide(a["id"], "commission", str(c.get("note", "")))
+
+    def _costs(self):
+        k = llm.spent_by("department", edition=self.id)
+        return {"spent_usd": round(self.budget.spent(), 4), "cap_usd": self.budget.cap, "by_department": k, "estimated_share_note": "mock/estimated costs flagged per row in the ledger"}
+
+    def finish(self):
+        from . import assemble
+        ed = assemble.build(self); self.st["final"] = {"status": ed["status"]}; self._save(); return {"state": ed["status"], "spent": self.budget.spent()}
+
+    def run(self, through="complete", pick=None):
+        r = self.proposals() if "proposals_ready" not in self.st["done"] else {"state": "awaiting_owner_choice"}
+        if through == "proposals" or r.get("state") == "stopped": return r
+        pick = pick or self.st.get("pick") or (r.get("proposals") or [None])[0] or (self.st["identities"][0]["world"]["id"] if self.st.get("identities") else None)
+        self.st["pick"] = pick; self._save(); return self.produce(pick)
+
+
+def llm_model(m): return m

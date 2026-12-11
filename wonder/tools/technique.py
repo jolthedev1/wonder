@@ -43,3 +43,13 @@ def min_stroke_filter(src, out, min_px=3):
     k = max(3, int(min_px) | 1); opened = al.filter(ImageFilter.MinFilter(k)).filter(ImageFilter.MaxFilter(k))
     removed = float((np.asarray(al, np.int16) - np.asarray(opened, np.int16)).clip(0).mean() / 255)
     r = im.copy(); r.putalpha(opened); r.save(out); return {"path": str(out), "removed_share": round(removed, 4)}
+
+
+def cutout_flat_background(src, out, tol=38, feather=1.5):
+    """Make a plate transparent when a model returned it on a flat background: sample the corners, key out that colour with a soft edge. Deterministic; reports how much was removed."""
+    im = Image.open(src).convert("RGB"); a = np.asarray(im, np.float32); h, w = a.shape[:2]
+    corners = np.concatenate([a[:6, :6].reshape(-1, 3), a[:6, -6:].reshape(-1, 3), a[-6:, :6].reshape(-1, 3), a[-6:, -6:].reshape(-1, 3)])
+    bg = np.median(corners, 0); d = np.sqrt(((a - bg) ** 2).sum(-1))
+    alpha = np.clip((d - tol * 0.6) / (tol * 0.8), 0, 1)
+    al = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(feather)); r = im.convert("RGBA"); r.putalpha(al); r.save(out)
+    return {"path": str(out), "transparent_share": round(float((alpha < 0.05).mean()), 3), "bg": [int(x) for x in bg]}
