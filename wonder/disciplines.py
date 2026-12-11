@@ -4,7 +4,7 @@ model class) INSIDE the brief; these classes execute it and expose only interven
 import shutil
 from pathlib import Path
 from PIL import Image, ImageOps
-from . import agents, checks, crew, llm, router, taste
+from . import agents, checks, crew, critique, llm, router, taste
 from .build import Craft
 from . import garments
 from .tools import film, finish, media, mockup, recipes, sound, technique, typeset
@@ -28,8 +28,13 @@ class ImageCraft(Craft):
         c = brief.get("constraints") or []
         return " ".join([brief["prompt"], ("Constraints: " + "; ".join(c) + ".") if c else "", extra]).strip() + NOTEXT
 
-    def _gen(self, brief, ctx, tier, tag, refs=(), exclude=(), avoid_family=None, extra=""):
-        model = router.pick(brief.get("medium", ""), tier, avoid_family, exclude)
+    ref_kind = "editorial"            # which owner style references condition generation (None = none)
+    STYLE_REFS = True
+
+    def _gen(self, brief, ctx, tier, tag, refs=(), exclude=(), avoid_family=None, extra="", model=None):
+        model = model or router.pick(brief.get("medium", ""), tier, avoid_family, exclude)
+        sty = taste.style_refs(self.ref_kind, 2) if (self.STYLE_REFS and self.ref_kind and brief.get("use_refs") is not False and not llm.mock()) else []
+        if sty and not any(str(s) in map(str, refs) for s in sty): refs = list(refs) + sty; extra = extra + taste.STYLE_NOTE
         cont = [ctx["store"].path(i) for i in (brief.get("continuity") or []) if ctx["store"].path(i)][:3]       # cast/place/object reference sheets keep recurring subjects consistent
         refs = list(cont) + [r for r in refs if r not in cont]
         extra = (" Keep the recurring people, places and objects visually identical to the attached continuity reference sheets (same faces, clothing, proportions, materials)." if cont else "") + extra
@@ -46,7 +51,28 @@ class ImageCraft(Craft):
 
     def make(self, brief, i, ctx):
         refs = [p for p, _ in taste.open_refs(brief.get("ref_terms", []), 2)] if brief.get("use_refs") else []
+        if i == 0 and brief.get("potential") == "high" and not llm.mock(): return self._tournament(brief, ctx, refs[:1])
         return self._gen(brief, ctx, "draft", f"d{i}", refs=refs[:1])
+
+    def _tournament(self, brief, ctx, refs):
+        """Heroes are drafted by two different model families from the same brief and the same style references; a cross-family pairwise judge (which also sees the owner's reference) picks the one that is closer to Wonder.
+        The loser is kept in the notes (it was paid for). Only for pieces the art director marked high potential."""
+        R = router.routes(); order = (R["media"].get(brief.get("medium", ""), {}).get("draft")) or R["default"]["draft"]; models = []
+        for m in order + R["default"]["draft"]:
+            if m not in models and m.split("/")[0] not in {x.split("/")[0] for x in models}: models.append(m)
+        cands = []
+        for m in models[:2]:
+            try: cands.append(self._gen(brief, ctx, "draft", f"t{len(cands)}", refs=refs, model=m))
+            except llm.BudgetExceeded: raise
+            except Exception: continue
+        if len(cands) < 2: return cands[0] if cands else self._gen(brief, ctx, "draft", "d0", refs=refs)
+        try:
+            v = critique.compare(cands[0]["path"], cands[1]["path"], discipline=self.name, edition=ctx["budget"].edition, orders=2,
+                                 focus="the one a stranger understands in one second, with one clear subject, clean confident light and the finish of a real film photograph or physical print (not AI gloss): the more Wonder one")
+            win = 1 if v == "b" else 0
+        except llm.BudgetExceeded: raise
+        except Exception: win = 0
+        best = cands[win]; best["cost"] = sum(c["cost"] for c in cands); best["notes"] = f"tournament: {cands[win]['model']} beat {cands[1 - win]['model']}"; return best
 
     def fix(self, kind, cand, brief, diagnosis, ctx):
         where = (diagnosis.get("defect") or {}).get("where", "") or "; ".join(map(str, diagnosis.get("recommend", [])))[:200]
@@ -90,6 +116,7 @@ class ImageCraft(Craft):
 
 
 class PlateCraft(ImageCraft):
+    ref_kind = "apparel"
     """Apparel art plates: model draws on a flat background, code cuts it out (transparent PNG), advisory technique report. The fashion director may ask for quantising; it is never automatic."""
     name = "apparel"; ext = ".png"
 
@@ -169,6 +196,7 @@ def render_sound(plan, seconds, out):
 class BibleCraft(ImageCraft):
     """Continuity reference sheets for recurring cast, places and objects: a neutral, evenly lit turnaround or establishing sheet on a plain ground, generated ONCE per subject and attached as references to every
     still that lists it under brief['continuity']. Kind 'bible'. The art director writes what each subject is; this craft only makes the sheet and checks it is a usable reference."""
+    ref_kind = None
     name = "photography"; kind = "bible"; est_attempt = 0.06
     supported = {"edit", "model", "redraw"}
 
@@ -211,6 +239,7 @@ class OnBodyCraft(ImageCraft):
     """On-body visualisation of a product: a photographic image of a person wearing THIS garment with THIS artwork, from the flat-lay and the plate as references. It is a composite for judging and presenting the
     product, labelled as such: it is NOT a supplier render and its print placement is not pixel-exact (the supplier's mockup replaces it after Apliiq connection). Deterministic gate: the plate's dominant colours must
     appear in the image (cheap fidelity check); the fashion critic judges whether the garment looks worn, believable and desirable."""
+    ref_kind = None
     name = "apparel"; kind = "onbody"; est_attempt = 0.07; supported = {"edit", "model", "redraw"}
 
     def __init__(self): super().__init__("apparel")
@@ -241,6 +270,7 @@ class UpscaleCraft(ImageCraft):
     """Hosted upscaling for continuous-tone DTG art: a reference-conditioned re-render of the accepted plate at 4K that must reproduce it. There is no dedicated upscaler on the provider, so this is an honest
     image-model 'faithful re-render' and is GATED: the result downscaled to the source size must match the source (mean absolute difference), keep its transparency and not add or lose large regions.
     Interpolation is never passed off as detail: a failed gate leaves the product with its measured effective dpi and a blocker."""
+    ref_kind = None
     name = "apparel"; kind = "upscale"; est_attempt = 0.14; supported = {"model", "redraw"}; ext = ".png"
     MAX_MAD = 0.12
 

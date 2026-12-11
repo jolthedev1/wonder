@@ -1,0 +1,3 @@
+finish_reason=stop
+---
+{"reason":"A instantly turns the familiar rituals of migration and grand-hotel hospitality into a warm, witty world, with the tired stork, brass key and tagged nests delivering character as well as a strong image. It also has far greater editorial and apparel depth—different guests, rooms, dining, arrivals and departures, plus a naturally desirable vintage hotel identity—whereas B offers spectacular scale but feels more contrived and primarily built around one extraordinary scene.","verdict":"a"}

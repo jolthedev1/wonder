@@ -35,12 +35,25 @@ class MetaPublisher:
     def __init__(self, container_test_only=False, poll_s=3.0, max_polls=40):
         self.test_only = container_test_only; self.poll_s = poll_s; self.max_polls = max_polls
 
+    def _create_carousel(self, post):
+        urls = post.get("image_urls") or []
+        if not 2 <= len(urls) <= 10: raise ValueError(f"{post['id']}: carousel needs 2-10 hosted image URLs")
+        kids = []
+        for n, u in enumerate(urls):
+            p = {"image_url": u, "is_carousel_item": "true"}
+            if len(post.get("alt") or []) > n and post["alt"][n]: p["alt_text"] = post["alt"][n][:1000]
+            cid = _call(self._scope(), "POST", "/{uid}/media", p, True)["id"]; self._wait(cid); kids.append(cid)
+        p = {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": (post.get("caption", "") + marker(post))[:2200]}
+        if post.get("ai_generated", True): p["is_ai_generated"] = "true"
+        return _call(self._scope(), "POST", "/{uid}/media", p, True)["id"]
+
     def _create(self, post):
+        if post.get("format") == "carousel": return self._create_carousel(post)
         if not (post.get("image_url") or post.get("video_url")): raise ValueError(f"{post['id']}: no public media URL (host the file first)")
         p = {"caption": (post.get("caption", "") + marker(post))[:2200]}
         if post.get("video_url"): p.update(video_url=post["video_url"], media_type="REELS")
         else: p["image_url"] = post["image_url"]
-        if post.get("alt"): p["alt_text"] = post["alt"][:1000]
+        if post.get("alt") and not post.get("video_url"): p["alt_text"] = (post["alt"][0] if isinstance(post["alt"], list) else post["alt"])[:1000]
         if post.get("ai_generated", True): p["is_ai_generated"] = "true"
         return _call("meta_container_test" if self.test_only else "meta_publish", "POST", "/{uid}/media", p, True)["id"]
 

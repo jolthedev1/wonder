@@ -5,7 +5,7 @@ import json, shutil, zipfile
 from pathlib import Path
 from PIL import Image
 from . import llm, mfg
-from .tools import artwork, barrier, grid, media
+from .tools import artwork, barrier, brand, grid, media
 
 CONFIRM = "needs confirmation"
 LEVEL = {"exceptional": 4, "strong": 3, "competent": 2, "weak": 1}
@@ -30,7 +30,12 @@ def build(eng):
     for aid in S.ids():
         a = S.asset(aid)
         if a["kind"] == "still" and aid != "barrier_pano" and a["status"] in ("accepted", "held") and not S.is_stale(aid):
-            photos.append({"id": aid, "file": _out(eng, aid), "caption": caps.get(aid, ""), "state": S.state_of(aid), "department": a.get("department"), "level": (verd[aid] or {}).get("level"), "slot": a["brief"].get("slot")})
+            cardf = None
+            try:
+                if S.path(aid):
+                    cd = eng.dir / "assets" / "out"; cd.mkdir(parents=True, exist_ok=True); cardf = str(Path(brand.house_card(S.path(aid), cd / f"{aid}_card.jpg", str((copy.get("card_lines") or {}).get(aid, "") or ""))).relative_to(eng.dir))
+            except Exception: cardf = None
+            photos.append({"id": aid, "file": _out(eng, aid), "card": cardf, "caption": caps.get(aid, ""), "state": S.state_of(aid), "department": a.get("department"), "level": (verd[aid] or {}).get("level"), "slot": a["brief"].get("slot")})
     products = []
     for aid in S.ids():
         a = S.asset(aid)
@@ -74,6 +79,16 @@ def build(eng):
     if len(posts) >= 3:
         posts = posts[:len(posts) // 3 * 3]; g = eng.dir / "assets" / "out" / "grid.png"; grid.render_grid(posts, g); gfile = str(g.relative_to(eng.dir))
     sched = [{"date": f"day {i + 1}", "time": "09:00", "tz": "owner local", "platform": "Instagram (dry-run until authorised)", "asset": Path(p).stem, "format": "image", "caption": caps.get(Path(p).stem, "")} for i, p in enumerate(reversed(posts))]
+    ro = eng.dir / "publication" / "rollout.json"; rollout_info = None
+    if ro.exists():
+        try:
+            R = json.loads(ro.read_text())
+            if R.get("posts"):
+                sched = [{"date": f"day {r['day']}", "time": f"{r['hour']:02d}:00", "tz": "owner local (needs confirmation)", "platform": "Instagram (dry-run until authorised)", "asset": ", ".join(Path(a).stem for a in r["assets"]), "format": r["format"], "caption": r["caption"],
+                          "purpose": r.get("purpose"), "needs_confirmation": r.get("needs_confirmation", [])} for r in R["posts"]]
+                rollout_info = {"concept": (R.get("plan") or {}).get("concept"), "arc": (R.get("plan") or {}).get("arc"), "grid_note": (R.get("plan") or {}).get("grid_note"), "critic": R.get("critic"), "left_out": R.get("left_out"), "revised_after_critic": R.get("revised_after_critic"), "verdict": R.get("verdict")}
+                if R.get("grid_preview") and (eng.dir / R["grid_preview"]).exists(): gfile = R["grid_preview"]
+        except (ValueError, KeyError): pass
     rows = llm.ledger_rows()
     mine = [r for r in rows if r.get("edition") == eng.id]
     est = round(sum(float(r.get("cost") or 0) for r in mine if r.get("estimated")), 4); meas = round(sum(float(r.get("cost") or 0) for r in mine if not r.get("estimated")), 4)
@@ -92,8 +107,8 @@ def build(eng):
     ed = {"schema": 1, "id": eng.id, "kind": "normal", "title": ((prop or {}).get("world", {}).get("name") or eng.id), "status": status,
           "premise": ((prop or {}).get("world", {}).get("bible", {}) or {}).get("premise", ""), "overview": json.dumps((prop or {}).get("identity", {}))[:900],
           "art_direction": (prop or {}).get("gate2", {}).get("why", ""), "palette": ((prop or {}).get("identity", {}) or {}).get("palette", []), "hero": [{"file": p["file"], "caption": p["caption"]} for p in sorted([x for x in photos if x["state"] in OK and x["file"]], key=lambda x: -LEVEL.get(x.get("level"), 0))[:1]],
-          "products": products, "barrier": bar, "media": [{k: v for k, v in m.items() if k != "probe"} for m in mediaL] + [{"id": p["id"], "type": "image", "file": p["file"], "format": f"{p['department']} ({p['state']}, {p['level']})", "purpose": p.get("slot") or "", "caption": p["caption"], "alt": ""} for p in photos if p["file"]],
-          "grid": {"file": gfile}, "schedule": sched, "costs": {"total_usd": round(est + meas, 4), "by_discipline": llm.spent_by("department", edition=eng.id), "cap_usd": eng.budget.cap,
+          "products": products, "barrier": bar, "media": [{k: v for k, v in m.items() if k != "probe"} for m in mediaL] + [{"id": p["id"], "type": "image", "file": p["file"], "format": f"{p['department']} ({p['state']}, {p['level']})", "purpose": p.get("slot") or "", "caption": p["caption"], "card": p.get("card"), "alt": ""} for p in photos if p["file"]],
+          "grid": {"file": gfile}, "schedule": sched, "rollout": rollout_info, "costs": {"total_usd": round(est + meas, 4), "by_discipline": llm.spent_by("department", edition=eng.id), "cap_usd": eng.budget.cap,
                                                                    "measured_usd": meas, "estimated_usd": est, "failed_calls": fails},
           "critics": {"edition": {"magazine_test": {"batch": json.dumps(((st.get("gate4") and {}) or {}) or (eng._report().get("magazine_test") if False else {}))}}},
           "strengths": [], "weaknesses": [f"{i}: {v}" for i, v in unfinished.items()] + [f"{i}: held work approved by the owner (not accepted by the institution)" for i in held_ok], "open_issues": ["Supplier blanks, colours, print areas, pricing and minimum resolution: needs confirmation (owner supplies from Apliiq)", "Generated artwork is experimental, not commercially cleared"],

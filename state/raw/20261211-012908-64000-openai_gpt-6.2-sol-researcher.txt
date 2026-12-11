@@ -1,0 +1,53 @@
+finish_reason=stop
+---
+{
+  "territory": "A model railway club runs a full-size sleeper train through its meticulously landscaped miniature countryside.",
+  "specifics": {
+    "terms": [
+      "Layout: the whole model railway, not just the track.",
+      "British OO: 4 mm to the foot, usually on 16.5 mm track.",
+      "Scenic break: a bridge, tunnel mouth or other feature that masks the exit from the visible railway.",
+      "Fiddle yard: off-scene tracks where trains are stored, rearranged or made ready to reappear.",
+      "Points and point blades: the trackwork and moving rails that send a train down one route or another.",
+      "Sleeper: either a railway vehicle with beds or, in British track terminology, one of the crosspieces beneath the rails.",
+      "Berth: a bed on the sleeper; a berth may be an upper or a lower in a shared compartment."
+    ],
+    "roles": [
+      "Exhibition operator: runs the layout from a control panel or handheld controller, sometimes from behind the backscene.",
+      "Scenery modeller: blends the grass, ballast and road surfaces across the joints between boards.",
+      "Fiddle-yard operator: keeps the off-scene trains in order and sends the next one out on cue.",
+      "Sleeper host or attendant: welcomes passengers, shows them to their rooms and, on some services, takes breakfast orders."
+    ],
+    "objects": [
+      "Baseboards with alignment dowels and bolts; a painted backscene; a black cloth skirt hiding the trestles and wiring.",
+      "Static-grass applicator, fine ballast, flock, a soft brush and a dropper for diluted PVA.",
+      "Removable cassette: a short section of track on a rigid carrier that can hold a complete model train.",
+      "Fold-down berth, reading light, berth ladder and blackout blind; fittings vary by sleeper stock."
+    ],
+    "rituals": [
+      "At exhibition setup, bolt the boards together, reconnect the wiring between them and test the track joints before opening.",
+      "Keep a crippled train out of sight in the fiddle yard rather than leave it stalled in front of the audience.",
+      "On some sleeper services, agree a wake-up time and breakfast order with the host the night before."
+    ],
+    "places": [
+      "Clubroom or exhibition hall: trestle legs, extension leads and storage boxes behind a narrow strip of finished countryside.",
+      "Scenic side: a halt with a short platform, a goods yard with a loading bank, a road overbridge that hides the exit.",
+      "Off-scene side: parallel storage roads and handwritten labels on a control panel.",
+      "Sleeper interior: a narrow side corridor, numbered doors and a compartment where the luggage has to fit around the beds."
+    ],
+    "visual_traditions": [
+      "Station running-in boards carrying the place name; platform enamel advertisements and railway-company lettering belong to specific eras.",
+      "A track diagram on the operator's panel reduces the lovingly modelled landscape to plain lines, junctions and switches.",
+      "A model exhibition fascia often carries the layout name; a skirt below it conceals the apparatus.",
+      "On the full-size train, repeated room numbers, brushed-metal door fittings and low corridor lights provide a counterpoint to the hand-painted village signs outside."
+    ],
+    "details": [
+      "Dinner fact 1: OO's standard 16.5 mm track works out to about 4 ft 1½ in at its nominal scale, rather than the real standard gauge of 4 ft 8½ in. EM and P4 modellers use wider gauges for a closer match.",
+      "Dinner fact 2: Static grass is laid with an electrostatic applicator so the short fibres stand on end in the wet adhesive instead of lying flat.",
+      "Dinner fact 3: The bridge at the end of an exhibition layout can be a piece of stagecraft: the train passes beneath it and emerges in an unscenicked fiddle yard, where it may sit until its next appearance.",
+      "Human drama: The gauge compromise gives the club a real argument: compatibility with ready-to-run stock versus getting the distance between the rails right.",
+      "Human drama: A grain of ballast lodged between a point blade and the adjacent rail can spoil a running session. The audience sees a stalled train; the operator sees the last thing they glued down.",
+      "unsure: No extracts or URLs were supplied. The club, its layout, the sleeper stock, route, livery, onboard service and any club-specific rules or superstitions are unverified."
+    ]
+  }
+}

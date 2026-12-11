@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_1_3",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796981716.729095,
+ "rights": {},
+ "brief": {
+  "prompt": "Wide exterior at dusk from the end of a short lighthouse platform: the whole train stopped, every dining-car window glowing honey-yellow with cream lamp shades and diners visible, reflections lying on calm dark-teal water where the rails disappear beneath the surface; the white tower with a vermilion band rises at the frame's right edge, its lamp just lit. 40mm lens, 500T film, tripod, half-second exposure, small figures exchanging a mail sack.",
+  "identity": 1
+ },
+ "brief_hash": "0730a46e6af45532",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

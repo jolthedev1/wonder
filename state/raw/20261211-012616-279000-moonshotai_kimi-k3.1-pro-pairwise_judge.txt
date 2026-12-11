@@ -1,0 +1,3 @@
+finish_reason=stop
+---
+{"reason":"A turns a familiar domestic ritual into a tender, absurd institution; the pie, keys and moving gloves make the situation instantly legible, with warmth and scope for characters, rituals, dishes and details. B is elegantly art-directed and coherent, but pneumatic post is essentially historical reconstruction rather than extraordinary imagination, so its appeal is more atmospheric than wondrous.","verdict":"a"}

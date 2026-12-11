@@ -1,0 +1,107 @@
+{
+ "schema": 2,
+ "kind": "proposals",
+ "id": "edition-001",
+ "title": "Edition proposals",
+ "status": "awaiting owner choice",
+ "proposals": [
+  {
+   "id": "P006",
+   "name": "The Ocean Limited",
+   "premise": "A midnight-blue sleeper train crosses the open ocean on rails just beneath the water, calling at tiny lighthouse stations while dinner is served.",
+   "identity": {
+    "name": "Company Colour: the railway's own publicity department",
+    "argument": "Point of view: this edition should feel like a ticket you were handed, not a dream you were shown. Treat the Ocean Limited as a real railway that commissioned its own publicity in the great age of colour travel photography: big daylight, saturated transparency film, everything sharp and proudly presented. The service is the subject; the sea is simply the route. That seriousness is the joke and the beauty. The three images a reader remembers: the locomotive crossing open turquoise with a waiter pouring at the window; Kit on tiptoe at the ticket window in hard sun; Nell on her one-carriage platform receiving a covered soup bowl from the dining car door. Exceptional if the water is clear enough to read rails and sleepers beneath it and the staff never look at the sea. Risks: tipping into postcard nostalgia or Wes Anderson symmetry; counter with off-centre working moments, real sweat, salt streaks, scuffed brass. Type: condensed railway grotesque capitals with a fat italic serif for destinations, as on carriage boards. Illustration vocabulary for the Barrier: flat-colour lithographic railway poster in the Cassandre / Tom Purvis line, four inks, big simplified shapes. Motion: locked tripod shots and slow lateral tracking alongside the train at carriage speed, hard cuts on the platform bell, no handheld. Refuse: fog, blue hour, passengers gaping out of windows, any bridge, any nautical props, teal-and-orange grading.",
+    "traditions": [
+     "Mid-century large-format colour travel and railway publicity photography (Kodachrome/Ektachrome transparency)",
+     "Slim Aarons and Ernst Haas daylight colour",
+     "Interwar lithographic railway posters: A.M. Cassandre, Tom Purvis, Roger Broders",
+     "Pullman and Wagons-Lits company brochures, enamel station signage"
+    ],
+    "palette": [
+     "#17BEBB",
+     "#14213D",
+     "#E63B1F",
+     "#F4EBD6",
+     "#C8963E",
+     "#5B2A4A"
+    ],
+    "frame_prompts": [
+     "Wide low three-quarter view from a boat at water level, noon sun, open ocean to a flat horizon: a midnight-blue enamelled steam-era locomotive and one dining car run on two steel rails laid just beneath clear turquoise water, sleepers visible through the shallows ahead of the wheels, two thin white wakes behind. Through a picture window a waiter in a white jacket bends to pour wine. No bridge, no land. Shot on 4x5 Ektachrome, 90mm lens, deep focus, saturated colour, hard small shadows.",
+     "Eye-level portrait inside a tiled railway departure hall, hard 4pm sun slanting through a doorway and cutting a diagonal across cream and green glazed tiles: an eleven-year-old girl in a buttoned wool travelling jacket stands on tiptoe at a brass-grilled ticket window, pasteboard ticket in hand, a leather valise at her knee. Behind her the platform canopy ends where turquoise sea begins. 80mm lens on medium-format Kodachrome, crisp shadow edges, child off-centre left.",
+     "Medium shot from the carriage doorway looking down a very short stone platform at the foot of a white lighthouse with one vermilion band, bright overcast-free morning, sea on both sides: a woman of sixty-two in a railway cap worn over a silk scarf takes a porcelain bowl under a dented silver cover from a steward's hands; a mail sack lies on the wet stone, a salt-streaked enamel nameboard behind. 50mm lens, Ektachrome, direct sun, foreground brass door handle out of focus.",
+     "Close still life on a dining-car table by the window, direct sunlight through glass: ivory linen cloth, a softened pasteboard ticket with clipped corner, a silver fork, a cream-shaded brass table lamp unlit, and outside the window turquoise water rushing past with one submerged rail visible as a dark line. 100mm macro lens, Kodachrome, shallow focus on the ticket's worn edge, slight salt spotting on the glass."
+    ]
+   },
+   "why_this_identity": "Row A (Company Colour) is the only identity where a stranger gets the premise in one frame: A1 shows a steam train running on rails through open turquoise sea, instantly legible, bright and charming. It then demonstrates range within one cohesive look: tiled station interior with sea outside the window, mail handover at a lighthouse stop framed by the carriage door, dining-car still life with spray on the glass. Sunny saturated blues, greens and brass feel warm, broad and consumer-facing, and suggest strong apparel material (railway livery, insignia, lighthouse stops, dining-car ware). Row B is handsome but dim and moody; three of its four frames are just an ordinary sleeper train (corridor, galley, sleeping child) with the ocean invisible, drifting toward the muted documentary register the owner rejected. Row C is incoherent as an identity: two charming paper-cut illustrations mixed with two photographs, and the photos (lens cleaner, steward) do not read as a train at sea. The C illustration style should be kept for the Chapter Barrier, not as the editorial identity. In developing A: keep the sea visible or implied in every frame, push more people, character and humour (passengers, conductors, station rituals), and avoid quiet still lifes like A4 dominating.",
+   "mood_sheet": "assets/mood_P006.jpg",
+   "gate1": {
+    "decision": "go",
+    "why": "This passes the core test: a stranger sees a sleeper train crossing open turquoise sea and gets it in a second, then keeps looking. The familiar (golden-age overnight express, dinner sittings, berths, a shake of the shoulder) is transformed by a single clear impossibility, and the absurdity lives in the situation, not in confusion. It is a beautiful impossible landscape with a punctual service inside it, which is exactly 'extraordinary imagination presented with complete seriousness'. The world has real depth: terminus where the canopy ends at the water, dining car, galley, berths, two lighthouse stations, mail and soup handover, lens polishing, tickets, nameboards. That is easily 8-16 non-repeating pieces across wide spectacle, portrait, still life, diptych and film. The palette is vivid and explicitly not blue-hour gloom. Apparel is genuinely strong: railway lettering, travel-club identity, woven badges, destination-board typography, a lighthouse with a vermilion band as insignia; desirable without the story. The Chapter Barrier writes itself as a panoramic vintage railway travel poster. Main risk: many interior beats (berth making, ticket still life, dining-car seating, lens polishing) could be an ordinary period train drama with no sea in them, drifting toward the quiet, tasteful, documentary register the owner rejected. The charm is currently gentle and literary; it needs the extraordinary visible more often.",
+    "revise": "Not a blocker, but carry into development: (1) Every interior frame must keep the sea present: water at window-sill level, wakes sliding past the picture windows, light rippling on the ceiling, a fish or gull at the glass, spray on the vestibule step. No image should pass as a normal train. (2) Add two or three bigger, more playful beats that only this world can give: the terminus where track walks into the sea, a level crossing with a waiting fishing boat or sailboat, a signalman on a buoy, a trackworker in waders checking the rails, passengers stepping onto a one-carriage platform surrounded by ocean, the train seen from above as a blue line across turquoise. (3) Keep the daylight turquoise and vermilion dominant; limit night scenes. (4) Let humour land more visibly than the handbag-on-chair level, still deadpan. (5) Apparel should include at least one miniature illustrated piece (train on water, lighthouse halt) alongside the lettering pieces, and vary garment and colourway.",
+    "potential": {
+     "hero": "high",
+     "stills": "normal",
+     "apparel": "high",
+     "film": "normal"
+    }
+   },
+   "beats": [
+    "Opening spread, low three-quarter photograph: a midnight-blue locomotive and its dining car cross an unbroken turquoise horizon; the paired rails show ahead of the wheels, two fine wakes trail below them, and a waiter bends to pour by the window.",
+    "Fashion portrait at West Quay: Kit, already dressed for the journey, stands on tiptoe at the ticket window with a valise that comes to her knee; hard afternoon sun cuts across the station tiles.",
+    "Interior diptych: Ada lifts a cushion from Kit's daytime seat on the left; on the right, the same rectangle of carriage holds a tightly made lower berth and two little shoes.",
+    "Dining-car photograph at second sitting: Luc watches a late arrival approach the only vacant chair, which a woman in evening dress has just given to her handbag.",
+    "Galley film moment: a cook sets the last curl of lemon on Nell's soup tray, lowers the silver cover, and turns sideways to let Luc pass without either looking up.",
+    "Wide night photograph at Halfway Light: one open carriage door casts a warm square across the wet platform as Nell takes her dinner with one hand and the mailbag with the other.",
+    "Lantern-room portrait: Nell polishes a facet of the Fresnel lens, which catches a sliver of her vermilion scarf; her covered bowl waits on the stair.",
+    "Document still life: Kit's punched ticket lies over the pocket timetable she has folded to put First Light on top, with a pencil circle around the pre-dawn arrival.",
+    "Sound-led film close-up: Ada taps the berth frame twice; a hand emerges from the plum curtain already clutching a ticket.",
+    "Dawn platform photograph: Kit's grandfather reaches past her proffered ticket to take the valise, while Ada stands in the carriage doorway holding the coat Kit forgot.",
+    "Quiet closing photograph: in the empty lower berth, Ada shakes out the sheet and finds a single hair ribbon caught against the wall.",
+    "Product still life: the petrol cap rests brim-first on a strip of sunlit walnut, with enough side light to show the raised ivory lettering and the creases in the washed twill."
+   ],
+   "apparel_hints": [
+    "Washed petrol six-panel twill cap with high, gently arched OCEAN LIMITED lettering in raised ivory embroidery; no pictogram.",
+    "Sand corduroy cap with a flat woven vermilion-and-ink badge built around a bold FIRST LIGHT station wordmark; a short, broad brim gives it a different silhouette from the twill cap.",
+    "Heavy ecru tee with a generous two-colour back print: a cut-paper study of a curved staircase in ultramarine and rust, with a plain front.",
+    "Oxblood fleece crewneck with broad collegiate-style LIMITED lettering in cream twill appliqu\u00e9; look for a blank with a full body and a firm rib.",
+    "Faded black hoodie with a long, narrow brass-coloured graphic down one sleeve, adapted from the stepped geometry of a Fresnel lens; leave the chest unprinted."
+   ],
+   "barrier": "A continuous three-panel vintage travel lithograph, with visible ink grain and a warm-white border: the vermilion-banded lighthouse anchors the left, the midnight-blue train sweeps through the middle, and its paired rails lead into a broad field of sunlit turquoise on the right. Keep one continuous horizon and let the carriage rhythm carry through the seams. Reserve clear sky for the canonical Wonder. wordmark, exact title The Ocean Limited and assigned edition number, all applied deterministically after illustration."
+  }
+ ],
+ "audit_sample": [
+  {
+   "id": "P026",
+   "premise": "A proper bowling alley has been built on the deck of an ocean liner, and the league plays on however much the sea tilts the lanes.",
+   "image": "The sunlit teak deck of a grand white ocean liner fitted with six gleaming bowling lanes running toward the bow, players in two-tone bowling shirts mid-throw, the horizon at a slant and a ball curving gracefully with the roll of the ship."
+  },
+  {
+   "id": "P015",
+   "premise": "At this cookery school, toddlers teach their grandparents how to make breakfast.",
+   "image": "In a sunny teaching kitchen, a tiny instructor on a broad step gives a solemn thumbs-up as a white-haired student turns a pancake."
+  },
+  {
+   "id": "P032",
+   "premise": "A full symphony orchestra is giving its evening concert in the middle of a car wash, and nobody misses a note as the brushes roll through.",
+   "image": "Eighty musicians in white tie seated in rows inside a long glass car-wash tunnel, giant blue and red brushes spinning either side of the cellos, foam drifting over the violins, the conductor in a tailcoat soaked to the knees and utterly composed."
+  },
+  {
+   "id": "P050",
+   "premise": "A grand old-world European hotel suspended entirely across a fleet of tethered hot-air balloons drifting above the clouds.",
+   "image": "A bellhop in a crisp burgundy uniform pushing a brass luggage trolley across a sunlit wooden boardwalk suspended between two wicker-and-silk balloon suites high above a sea of clouds."
+  }
+ ],
+ "costs": {
+  "spent_usd": 1.8109,
+  "cap_usd": 4.0,
+  "by_department": {
+   "?": 0.716671,
+   "gate0": 0.223167,
+   "worlds": 0.432361,
+   "identities": 0.318744,
+   "art_direction": 0.12
+  },
+  "estimated_share_note": "mock/estimated costs flagged per row in the ledger"
+ }
+}

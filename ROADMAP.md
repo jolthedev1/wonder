@@ -125,3 +125,10 @@ Spend: nothing since the owner's hold; lifetime ≈ $6.34; every stage closed; `
 
 ## PLATFORM READINESS AUDIT, 2026-12-11 (no spend)
 See `knowledge/readiness-audit.md` (matrix, remaining development, owner asks). Built this round: `integrations.py` (authorised external gateway), `apliiq.py`, `garments.py`, `pricing.py`, `mfg.py`, `shopify.py`, `meta.py`, `publication.py`, `doctor.py`, `tools/typeset.py`, four new finishing recipes, bible/typeplate/on-body crafts, real video adapter, natural-language change proposals. 62 tests pass. Mock ledger isolated per test (it had been shared and committed).
+
+
+## VALIDATION STAGE (owner authorised $15 on 2026-12-11; constraints in the owner's message)
+- Proposals phase run for real (edition-001): $1.81, 48 traced calls, ONE proposal reached the owner (P006 The Ocean Limited). P003 and P005 were sent to "revise" by the ECD and dropped by the engine: fixed (a revise verdict is now answered once by the world builder, then re-judged). Production is NOT started: it waits for the owner's pick.
+- Built after authorisation (no spend): apparel planned only against the real Apliiq catalogue (engine stops PARTIAL until imported); 20-family OFL font library + menu; 220-entry influences library; UpscaleCraft (4K faithful re-render, gated); generated music gateway (Lyria) mixed into procedural sound; supplier-mockup ingestion; analytics read-back; device-sized storefront previews; full call trace (editions/<id>/trace.jsonl) + production_trace.html; real-path rehearsal with a fake provider; `python -m wonder.run`.
+- Release programming (publication director + cross-family rollout critic, validated by code): carousels, reels, barrier expansion, no unconfirmed price/link/availability claims, approvals bound to bytes of every image.
+- Open: video/audio/upscale request shapes are still unverified until production; Apliiq catalogue import awaits owner credentials.

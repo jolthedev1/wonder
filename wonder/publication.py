@@ -15,6 +15,12 @@ def _ed(eid): return ROOT / "editions" / eid
 def _sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def _files(r): return r.get("assets") or [r["asset"]]
+
+
+def _sha_all(eid, r): return hashlib.sha256("|".join(_sha(_ed(eid) / f) for f in _files(r)).encode()).hexdigest()
+
+
 def _load(eid):
     f = _ed(eid) / "publication" / "schedule.json"
     return json.loads(f.read_text()) if f.exists() else []
@@ -27,6 +33,17 @@ def _save(eid, rows):
 def build_schedule(eid, start_ts, gap_s=86400):
     """Rows in the order the profile grid needs (Barrier panel 3, 2, 1 first so panel 1 lands top-left; then stills and product shots; films as reels). Nothing is approved. Captions come from the edition copy; missing captions are left empty
     so validation refuses to publish them. Only accepted work is scheduled."""
+    ro = _ed(eid) / "publication" / "rollout.json"
+    if ro.exists():
+        plan = json.loads(ro.read_text())
+        if plan.get("posts"):
+            day0 = start_ts - start_ts % 86400; rows = []
+            for r in plan["posts"]:
+                if all((_ed(eid) / f).exists() for f in r["assets"]):
+                    rows.append({"id": r["id"], "ts": day0 + (r["day"] - 1) * 86400 + r["hour"] * 3600 + len(rows), "asset": r["assets"][0], "assets": r["assets"], "format": "reel" if r["format"] == "reel" else ("carousel" if r["format"] == "carousel" else "image"), "caption": r["caption"],
+                                 "alt": r.get("alt", []), "group": r.get("group"), "approved": False, "ai_generated": True, "needs_confirmation": r.get("needs_confirmation", []), "purpose": r.get("purpose")})
+            rows.sort(key=lambda x: x["ts"]); errs = publish.validate(rows) + [f"{x['id']}: needs confirmation before posting: {x['needs_confirmation']}" for x in rows if x.get("needs_confirmation")]
+            _save(eid, rows); return {"posts": len(rows), "problems": errs, "source": "rollout (publication director)", "timezone": "UTC unless the owner supplies one: hours in the plan are the owner's local time"}
     ed = json.loads((_ed(eid) / "edition.json").read_text()); rows = []; t = start_ts
     def add(i, rel, fmt, cap, group=None):
         nonlocal t
@@ -44,7 +61,7 @@ def approve(eid, ids, by="owner"):
     rows = _load(eid)
     for r in rows:
         if r["id"] in ids:
-            r["approved"] = True; r["approved_sha"] = _sha(_ed(eid) / r["asset"]); r["approved_caption_sha"] = hashlib.sha256(r["caption"].encode()).hexdigest()[:16]; r["approved_by"] = by
+            r["approved"] = True; r["approved_sha"] = _sha_all(eid, r); r["approved_caption_sha"] = hashlib.sha256(r["caption"].encode()).hexdigest()[:16]; r["approved_by"] = by
     _save(eid, rows); return [r["id"] for r in rows if r.get("approved")]
 
 
@@ -53,16 +70,17 @@ def host(eid, host_fn=None):
     from . import shopify
     host_fn = host_fn or shopify.host_file; rows = _load(eid)
     for r in rows:
-        if r.get("approved") and not (r.get("image_url") or r.get("video_url")):
+        if r.get("approved") and not (r.get("image_url") or r.get("video_url") or r.get("image_urls")):
+            if r["format"] == "carousel": r["image_urls"] = [host_fn(_ed(eid) / f, r.get("caption", "")[:100]) for f in _files(r)]; continue
             url = host_fn(_ed(eid) / r["asset"], r.get("caption", "")[:100]); r["video_url" if r["format"] == "reel" else "image_url"] = url
-    _save(eid, rows); return sum(1 for r in rows if r.get("image_url") or r.get("video_url"))
+    _save(eid, rows); return sum(1 for r in rows if r.get("image_url") or r.get("video_url") or r.get("image_urls"))
 
 
 def verify_unchanged(eid, rows):
     bad = []
     for r in rows:
         if r.get("approved"):
-            if _sha(_ed(eid) / r["asset"]) != r.get("approved_sha") or hashlib.sha256(r["caption"].encode()).hexdigest()[:16] != r.get("approved_caption_sha"): bad.append(r["id"]); r["approved"] = False
+            if _sha_all(eid, r) != r.get("approved_sha") or hashlib.sha256(r["caption"].encode()).hexdigest()[:16] != r.get("approved_caption_sha"): bad.append(r["id"]); r["approved"] = False
     return bad
 
 

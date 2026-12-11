@@ -89,6 +89,17 @@ def _world_bible(u, im, s):
             "beats": [f"[FIXTURE] beat {i}" for i in range(10)], "thin": "fixture: rich enough", "apparel_hints": ["h1", "h2", "h3", "h4"], "barrier": "[FIXTURE] barrier idea"}
 
 
+def _pub_default(u):
+    import json as _j, re as _re
+    m = _re.search(r"CATALOGUE \(accepted work only; use these tokens\): (\{.*?\})\nBRAND VOICE", u, _re.S)
+    cat = _j.loads(m.group(1)) if m else {}
+    toks = [t for t in cat if t.startswith("still:")]; posts = []
+    if "barrier" in cat: posts.append({"id": "p01", "day": 1, "hour": 18, "format": "single", "assets": ["barrier"], "caption": "[FIXTURE] An invitation.", "alt": ["[FIXTURE] title card"], "hashtags": [], "purpose": "invitation"})
+    for n, t in enumerate(toks[:6]): posts.append({"id": f"p{n + 2:02d}", "day": 2 + n, "hour": 19, "format": "single", "assets": [t], "caption": f"[FIXTURE] World, piece {n + 1}.", "alt": ["[FIXTURE] alt text"], "hashtags": [], "purpose": "world"})
+    if len(toks) >= 8: posts.append({"id": "p90", "day": 9, "hour": 19, "format": "carousel", "assets": toks[6:8], "caption": "[FIXTURE] A sequence.", "alt": ["a", "b"], "hashtags": [], "purpose": "world"})
+    return {"concept": "[FIXTURE] concept", "arc": "[FIXTURE] arc", "verdict": "ready", "posts": posts, "left_out": [], "grid_note": "fixture"}
+
+
 def _plan(u, im, s):
     stills = [{"id": f"s{i:02d}", "department": ["photography", "illustration", "graphic"][i % 3], "slot": f"slot {i}", "assignment": f"moment {i}", "potential": "high" if i == 0 else "normal",
                "brief": {"prompt": f"[FIXTURE] moment {i}", "medium": ["analogue colour photograph", "woodcut or linocut", "mid-century poster illustration"][i % 3], "aspect": "4:5", "recipe": ["kodachrome", "none", "riso"][i % 3], "ref_terms": ["poster"], "use_refs": False}} for i in range(1, 7)]
@@ -106,7 +117,7 @@ DEFAULTS = {
     "director": _premises,
     "researcher": lambda u, im, s: {"territory": "fixture", "specifics": {"terms": ["t"]}},
     "world_builder": _world_bible,
-    "copywriter": lambda u, im, s: {"captions": {"s01": "[FIXTURE] caption"}, "products": {}, "title": "[FIXTURE]"},
+    "copywriter": lambda u, im, s: {"captions": {"s01": "[FIXTURE] caption"}, "card_lines": {"s01": "Fixture line."}, "products": {}, "title": "[FIXTURE]"},
     "copy_editor": lambda u, im, s: {"verdict": "competent", "notes": "fixture", "rewrite": {}},
     "blind_read": lambda u, im, s: {"caption": "a mock scene", "happening": "something mock happens", "stop_scroll": _h(im) % 2 == 0, "stop_why": "fixture", "cliche": "", "comprehension": "clear", "confusing": ""},
     "idea_critic": lambda u, im, s: {"idea": "KEEP", "level": "strong", "evidence": ["a fixture detail one is visible", "a fixture detail two is visible"], "protect": ["fixture-protect"], "defects": [], "axes": {}, "recommend": "accept", "contested": False},
@@ -117,6 +128,8 @@ DEFAULTS = {
     "ecd": lambda u, im, s: _ecd_default(u),
     "art_director2": lambda u, im, s: _ad_default(u),
     "change_planner": lambda u, im, s: _ad_default(u),
+    "publication_director": lambda u, im, s: _pub_default(u),
+    "rollout_critic": lambda u, im, s: {"verdict": "approve", "grid": "fixture", "arc": "fixture", "captions": "fixture", "problems": [], "protect": [], "overall": "fixture"},
     "cinematographer": lambda u, im, s: {"shots": [{"id": "s1", "technique": "ken_burns", "seconds": 3}]},
     "sound_designer": lambda u, im, s: {"bed": {"kind": "room"}, "hits": [{"t": 1.0, "what": "tap", "source": "procedural", "gain": 0.5}], "music": {}, "mix": {}, "notes": ""},
 }

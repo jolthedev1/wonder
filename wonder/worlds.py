@@ -7,7 +7,7 @@ from .tools import recipes, typeset
 PLAN_SCHEMA = ('{"identity": {"name":..., "emotional_register":..., "palette":[hex...], "type_pairing":..., "typography": {"display": "font slug", "text": "font slug", "why": "..."}, "motifs":[...], "photographic_vocabulary":..., "illustration_vocabulary":..., "constraints":[...]}, '
                '"point_of_view": "one paragraph: what it feels like to be inside this edition; the three images a reader will remember", '
                '"stills": [{"id":"s01", "department": "photography|illustration|graphic", "slot": "what this piece is in the edition", "assignment": "the moment/subject", "potential": "high|normal|low", '
-               '"brief": {"prompt":..., "medium":..., "tradition":..., "aspect":"4:5", "recipe":"none or a finishing recipe", "recipe_strength":1.0, "recipe_params":{}, "continuity":["bible ids of recurring cast/places/objects shown"], "ref_terms":[...], "use_refs":false, "constraints":[...]}}], '
+               '"one_second": "what a stranger would say this picture shows, in one sentence, with no caption (the premise must be visible, not implied)", "brief": {"prompt":..., "medium":..., "tradition":..., "aspect":"4:5", "subject_scale": "the one main subject fills roughly 30-60% of the frame", "recipe":"none or a finishing recipe", "recipe_strength":1.0, "recipe_params":{}, "continuity":["bible ids of recurring cast/places/objects shown"], "ref_terms":[...], "use_refs":false, "constraints":[...]}}], '
                '"barrier": {"prompt":..., "medium":..., "title":..., "edition_label":...}, '
                '"bible": [{"id":"b1", "subject_kind":"character|place|object", "name":..., "prompt": "what this recurring subject is, concretely", "medium":"editorial fashion photograph"}], '
                '"films": [{"id":"f1", "still": "s01", "seconds": 4, "technique": "ken_burns|i2v_draft_480p", "motion_prompt":..., "sound": {"bed": {"kind": "room|wind|rain", "gain": 0.4}, "hits": [{"t": 1.0, "what": "tap|thunk|whoosh|chime|footstep", "gain": 0.7}], '
@@ -28,8 +28,9 @@ def research_pack(premise, edition):
     r["sources"] = [{"url": s.get("url"), "licence": s.get("licence")} for s in srcs]; return r
 
 
-def bible(premise, pack, edition):
-    return crew.call("world_builder", f"Build this world.\nPremise: {premise['stranger']}\nThe single image: {premise.get('image')}\nThe transformation: {premise.get('transformation')}\nVocabulary pack: {json.dumps(pack.get('specifics'))[:4000]}\n\n"
+def bible(premise, pack, edition, revise_note=None, previous=None):
+    rv = (f"\nTHE EXECUTIVE CREATIVE DIRECTOR ASKED FOR A REVISION of your previous bible. Address exactly this, keep what already worked, and make the storyboard carry the premise (the transformation visible in most pieces):\n{revise_note}\nPREVIOUS BIBLE: {json.dumps(previous)[:5000]}\n") if revise_note else ""
+    return crew.call("world_builder", rv + f"Build this world.\nPremise: {premise['stranger']}\nThe single image: {premise.get('image')}\nThe transformation: {premise.get('transformation')}\nVocabulary pack: {json.dumps(pack.get('specifics'))[:4000]}\n\n"
                      "Plan 8-16 editorial pieces, each a specific moment (not a category), varied in subject, scale, mood and medium opportunity; not every piece shows the transformation. Include an honest thinness verdict. "
                      "Return JSON {\"bible\": {\"name\":..., \"premise\":..., \"familiar\":..., \"extraordinary\":..., \"cast\":[], \"places\":[], \"rituals\":[], \"objects\":[], \"sounds\":[], \"palette_and_light\":..., \"tone\":..., \"commercial_identity\":...}, "
                      "\"beats\": [one line each], \"thin\": \"is this rich enough for 8-16 varied pieces? what repeats?\", \"apparel_hints\": [4-6 garment ideas], \"barrier\": \"a poster idea\"}", edition=edition)

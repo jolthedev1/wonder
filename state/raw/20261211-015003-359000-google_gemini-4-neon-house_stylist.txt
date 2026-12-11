@@ -1,0 +1,75 @@
+finish_reason=stop
+---
+{
+  "house": {
+    "summary": "A stranger recognises Wonder before reading the wordmark by the collision of classic print-magazine gravitas and an instantly legible, impossible-yet-everyday situation: every image is framed on warm archival ivory stock with deep forest-charcoal ink, shot in crisp, sunlit medium-format film clarity (or printed as a tactile vintage poster), with one unmistakable subject treated with complete deadpan seriousness, paired alongside desirable, richly embroidered apparel.",
+    "card": {
+      "paper_hex": "#F5F0E6",
+      "ink_hex": "#1B2A22",
+      "border_pct": 0.045,
+      "bottom_band_pct": 0.13,
+      "caption_font": "playfair-display-italic",
+      "caption_size_pct": 0.34,
+      "caption_placement": "left",
+      "wordmark_placement": "bottom-right",
+      "wordmark_height_pct": 0.48,
+      "corner_radius_px": 0,
+      "inner_hairline": true
+    },
+    "photography": {
+      "light": "Crisp, motivated natural daylight or clean cinematic lighting with defined shadows, bright highlights, and clear separation between subject and background; warm and inviting rather than overcast or gloomy.",
+      "colour": "Confident, saturated, disciplined palettes owned by each edition—rich skies, honest whites, natural skin and fur tones, and deliberate accent pops (such as a red flag, mower, or striped parasol)—never washed-out grey-beige.",
+      "composition": "Staged, deliberate, and instantly readable at thumbnail scale: one unmistakable primary subject or action anchored cleanly in frame, with strong silhouette, generous breathing room, and zero accidental clutter.",
+      "finish": "Analogue medium-format or 35mm editorial film character (Portra/Ektar feel): fine organic grain, natural optical lens falloff, tactile surface detail (snow, grass, wool, fur, sunlit stone), and honest shadow roll-off without digital over-sharpening.",
+      "never": [
+        "Overcast, desaturated documentary gloom or conceptual almanac greyness",
+        "HDR smoothness, plastic AI sheen, or hyper-detailed synthetic gloss",
+        "Cluttered multi-subject scenes where the viewer must hunt for what is happening",
+        "Obscure surrealism that requires a caption to understand",
+        "Image-model-drawn logos, wordmarks, or garbled signage"
+      ]
+    },
+    "illustration": {
+      "finish": "Tactile mid-century lithograph, screenprint, or vintage travel-poster craft with visible uncoated paper grain, disciplined 3-to-5-ink palettes, crisp silhouettes, and confident flat-to-textured colour blocks.",
+      "never": [
+        "Muted, timid watercolour almanac washes",
+        "Muddy painterly AI mush or over-rendered digital concept art",
+        "Generic flat corporate vector art lacking print texture"
+      ]
+    },
+    "product": {
+      "presentation": "Studio-lit garments photographed on warm ivory or stone-cream seamless backgrounds (#EAE2D6 to #F5F0E6) with soft grounded shadows, unmistakable fabric texture (washed cotton twill, corduroy, heavyweight fleece), and macro embroidery or woven-label close-ups that prove physical craft; framed in the house ivory card on the grid.",
+      "never": [
+        "Tiny, washed-out conceptual graphics that read as museum exhibition merch",
+        "Flat digital mockups lacking stitch depth, fabric weave, or natural drape",
+        "Mechanically shrinking the hero editorial photo onto a garment without independent art direction"
+      ]
+    },
+    "barrier": "A three-tile continuous panoramic vintage-illustrated poster that opens every edition on the profile grid; it is visually distinct from the photographic editorial below it, uses tactile print texture and bold edition colour, and carries the deterministic Wonder. masthead, edition number, and title inside the house ivory outer border.",
+    "grid": "Editions read as distinct visual chapters separated by their panoramic Chapter Barriers; beneath each Barrier sit curated rows of editorial photographs and studio product tiles (such as photo, photo, product) unified by the warm ivory card, deep forest-charcoal ink, and bottom-right wordmark, while every edition shifts world and palette completely.",
+    "constant": [
+      "Warm archival ivory card (#F5F0E6) with ~4.5% outer border and ~13% bottom band",
+      "Deep forest-charcoal ink (#1B2A22) for typography, hairlines, and branding",
+      "Deterministic Wonder. wordmark (with period) and W. monogram applied by code",
+      "Three-panel panoramic vintage-illustrated Chapter Barrier opening each edition",
+      "Immediate 1-second visual comprehension and deadpan editorial seriousness",
+      "Filmic, tactile finish across photography, print illustration, and studio product shots"
+    ],
+    "edition_owns": [
+      "The world, subject, characters, and extraordinary premise",
+      "Colour palette, lighting mood, and seasonal atmosphere",
+      "Edition-specific display typography, signage, and graphic emblems",
+      "Emotional register and humour level (warm, witty, cinematic, or wondrous)",
+      "Garment silhouettes, fabrics, colourways, and independently art-directed product graphics",
+      "The mix of photographic stills, environments, portraits, objects, and illustrations"
+    ],
+    "testable_rules": [
+      "A stranger can state what is happening in the image within one second without reading a caption.",
+      "There is one clear primary subject with clean figure-ground separation and no distracting background clutter.",
+      "The light is crisp and motivated—never flat overcast gloom or muddy low-contrast grey.",
+      "The surface reads as real film photography or tactile ink-on-paper print, with zero plastic AI gloss or HDR sheen.",
+      "The Wonder. wordmark, edition numbers, and card borders are applied deterministically, never drawn by an image model.",
+      "Any apparel piece looks desirable and wearable on its own, with visible fabric texture and intentional graphic scale."
+    ]
+  }
+}

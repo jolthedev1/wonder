@@ -1,0 +1,92 @@
+finish_reason=stop
+---
+{
+  "bible": {
+    "name": "The Ocean Limited",
+    "premise": "A midnight-blue sleeper train crosses the open ocean on rails just beneath the water, calling at tiny lighthouse stations while dinner is served.",
+    "familiar": "An overnight express in the golden age of rail travel: dinner in two sittings, beds made while passengers eat, and a shake of the shoulder before an early stop.",
+    "extraordinary": "The railway runs at the surface of the sea. Paired rails are visible through clear water, wheel flanges meet them, and there is no bridge deck or ferry beneath the train. A lighthouse landing is a railway platform; everything else works like an ordinary sleeper service.",
+    "cast": [
+      {
+        "name": "Ada Venn",
+        "age": 46,
+        "role": "Sleeping-car attendant and recurring lead, followed from the first turn-down to the last island departure.",
+        "character": "Remembers who asked to be woken and who only pretended not to want breakfast.",
+        "flaw": "Answers a call bell before giving anyone else a chance to help."
+      },
+      {
+        "name": "Kit Bell",
+        "age": 11,
+        "role": "Lower-berth passenger travelling alone to her grandfather at First Light.",
+        "character": "Keeps her ticket in the breast pocket of a jacket she insists on sleeping in.",
+        "flaw": "Would rather miss a stop than admit she needs waking."
+      },
+      {
+        "name": "Luc Morel",
+        "age": 57,
+        "role": "Dining-car steward.",
+        "character": "Can seat a honeymoon couple and two people who aren't speaking without moving a single place setting.",
+        "flaw": "Treats a request to change tables as a personal defeat."
+      },
+      {
+        "name": "Nell Baptiste",
+        "age": 62,
+        "role": "Keeper and stationmaster at Halfway Light.",
+        "character": "Wears her railway cap over a silk scarf and takes her soup upstairs to the lantern room.",
+        "flaw": "Corrects other people's clocks, including the one in the guard's pocket."
+      }
+    ],
+    "places": [
+      "West Quay terminus: a tiled departure hall and a canopy that ends exactly where the water begins.",
+      "The voiture-restaurant: cream lamp shades, broad picture windows and a galley so narrow two cooks pass back to back.",
+      "Car Seven: open-section berths behind plum curtains, with a little attendant's seat at the end of the runner.",
+      "Halfway Light: a white tower with a single vermilion band, a platform barely longer than one carriage and a lantern room up a spiral stair.",
+      "First Light: a squat yellow tower beside a low landing that catches the sun before the train does."
+    ],
+    "rituals": [
+      "First-sitting diners return to find their seats made up as beds and their shoes paired beneath the curtains.",
+      "At Halfway Light, the guard hands Nell the mail and Luc hands her a covered bowl from the galley.",
+      "Nell wipes fingerprints from the Fresnel lens before entering the weather and light check in her logbook.",
+      "Before dawn, Ada wakes the one passenger booked to get off and leaves the rest of the carriage asleep."
+    ],
+    "objects": [
+      "A pasteboard ticket softened at the corners from being checked too often.",
+      "A berth ladder with brass hooks and bare wood where shoes have polished the rungs.",
+      "A porcelain soup bowl under a dented silver cover.",
+      "A travelling destination board on the coach and a salt-streaked station nameboard on the platform.",
+      "A thick Fresnel prism with a clean arc where Nell's cloth has passed."
+    ],
+    "sounds": [
+      "A low rail hum under the fine hiss of water at the wheels.",
+      "A plate settling into a stack behind the galley door.",
+      "Brass curtain rings ticking down their rod.",
+      "One platform bell, followed by the soft clack of couplings taking up."
+    ],
+    "palette_and_light": "Start in full sun: lucid turquoise over dark rails, midnight-blue enamel and warm brass, with vermilion sharp enough to pick out a station across the water. Inside, ivory linen, glossy walnut and matte plum wool warm under honey-coloured lamps. Dawn is apricot on wet stone and pale green in the water, not another blue hour.",
+    "tone": "Grand outside, intimate inside. The sight is astonishing; the service is punctual. Let the humour come from what people take seriously, not from nautical jokes or passengers gaping out of windows.",
+    "commercial_identity": "Build a travel-club wardrobe, not a souvenir stand: strong railway lettering, washed colour and a little polish. Lead with a petrol twill cap whose ivory lettering reads across a room, then give the other garments different reasons to exist: a woven badge, a bold back print, a substantial block-letter sweatshirt. Nothing needs the train-on-water picture to sell it."
+  },
+  "beats": [
+    "Opening spread, low three-quarter photograph: a midnight-blue locomotive and its dining car cross an unbroken turquoise horizon; the paired rails show ahead of the wheels, two fine wakes trail below them, and a waiter bends to pour by the window.",
+    "Fashion portrait at West Quay: Kit, already dressed for the journey, stands on tiptoe at the ticket window with a valise that comes to her knee; hard afternoon sun cuts across the station tiles.",
+    "Interior diptych: Ada lifts a cushion from Kit's daytime seat on the left; on the right, the same rectangle of carriage holds a tightly made lower berth and two little shoes.",
+    "Dining-car photograph at second sitting: Luc watches a late arrival approach the only vacant chair, which a woman in evening dress has just given to her handbag.",
+    "Galley film moment: a cook sets the last curl of lemon on Nell's soup tray, lowers the silver cover, and turns sideways to let Luc pass without either looking up.",
+    "Wide night photograph at Halfway Light: one open carriage door casts a warm square across the wet platform as Nell takes her dinner with one hand and the mailbag with the other.",
+    "Lantern-room portrait: Nell polishes a facet of the Fresnel lens, which catches a sliver of her vermilion scarf; her covered bowl waits on the stair.",
+    "Document still life: Kit's punched ticket lies over the pocket timetable she has folded to put First Light on top, with a pencil circle around the pre-dawn arrival.",
+    "Sound-led film close-up: Ada taps the berth frame twice; a hand emerges from the plum curtain already clutching a ticket.",
+    "Dawn platform photograph: Kit's grandfather reaches past her proffered ticket to take the valise, while Ada stands in the carriage doorway holding the coat Kit forgot.",
+    "Quiet closing photograph: in the empty lower berth, Ada shakes out the sheet and finds a single hair ribbon caught against the wall.",
+    "Product still life: the petrol cap rests brim-first on a strip of sunlit walnut, with enough side light to show the raised ivory lettering and the creases in the washed twill."
+  ],
+  "thin": "Rich enough for twelve, but the exterior spectacle has only two strong photographic uses: the open-water crossing and the station call. More angles of the wake would repeat the opener, and a run of empty luxury interiors would turn this into a carriage brochure. Ada and Kit give the middle and ending a reason to exist; Nell gives the lighthouse a job beyond looking pretty. The opener is still unproven: show it without copy and ask what is happening. If viewers say 'train on a flooded bridge' or 'train on a ferry,' lower the viewpoint and make wheel-to-rail contact and the water between the rails unmistakable. If it still does not read, do not commission the full edition.",
+  "apparel_hints": [
+    "Washed petrol six-panel twill cap with high, gently arched OCEAN LIMITED lettering in raised ivory embroidery; no pictogram.",
+    "Sand corduroy cap with a flat woven vermilion-and-ink badge built around a bold FIRST LIGHT station wordmark; a short, broad brim gives it a different silhouette from the twill cap.",
+    "Heavy ecru tee with a generous two-colour back print: a cut-paper study of a curved staircase in ultramarine and rust, with a plain front.",
+    "Oxblood fleece crewneck with broad collegiate-style LIMITED lettering in cream twill appliqué; look for a blank with a full body and a firm rib.",
+    "Faded black hoodie with a long, narrow brass-coloured graphic down one sleeve, adapted from the stepped geometry of a Fresnel lens; leave the chest unprinted."
+  ],
+  "barrier": "A continuous three-panel vintage travel lithograph, with visible ink grain and a warm-white border: the vermilion-banded lighthouse anchors the left, the midnight-blue train sweeps through the middle, and its paired rails lead into a broad field of sunlit turquoise on the right. Keep one continuous horizon and let the carriage rhythm carry through the seams. Reserve clear sky for the canonical Wonder. wordmark, exact title The Ocean Limited and assigned edition number, all applied deterministically after illustration."
+}

@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_1_0",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796981664.024111,
+ "rights": {},
+ "brief": {
+  "prompt": "Low angle at carpet height down a sleeping-car aisle at night, lit only by small brass berth lamps with amber glass: heavy plum wool curtains closed on both sides, pairs of shoes set neatly beneath each, a wooden berth ladder with brass hooks in the foreground, and a woman attendant of forty-six in a dark uniform steadying the ladder with one hand. 35mm lens, Kodak Vision3 500T pushed one stop, visible grain, warm highlights on walnut panelling.",
+  "identity": 1
+ },
+ "brief_hash": "efc4ac6fce4f8206",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

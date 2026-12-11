@@ -126,7 +126,15 @@ def blocks(ed):
     rows = [["#", "Date", "Time", "TZ", "Platform", "Asset", "Format", "Caption"]] + [
         [str(i), x.get("date", ""), x.get("time", ""), x.get("tz", ""), x.get("platform", ""), x.get("asset", ""), x.get("format", ""), x.get("caption", "")]
         for i, x in enumerate(sched, 1)]
-    S.append(("7. Publishing schedule", [("table", rows)] if sched else [("note", NYP)]))
+    ri = ed.get("rollout") or {}; rb = []
+    if ri:
+        rb += [("h", "Release concept"), ("p", str(ri.get("concept") or "")), ("p", str(ri.get("arc") or "")), ("p", "First nine tiles: " + str(ri.get("grid_note") or ""))]
+        c = ri.get("critic") or {}
+        if c: rb += [("h", f"Cross-family critic: {c.get('verdict')}" + (" (plan revised after it)" if ri.get("revised_after_critic") else "")), ("p", str(c.get("overall") or "")), ("list", [f"{x.get('post')}: {x.get('issue')}" for x in (c.get("problems") or [])])]
+        if ri.get("left_out"): rb.append(("list", ["Left out on purpose: " + f"{x.get('token')}: {x.get('why')}" for x in ri["left_out"]]))
+    if sched and any("purpose" in x for x in sched):
+        rows = [["#", "Day", "Time", "Format", "Purpose", "Assets", "Caption", "Before posting"]] + [[str(i), x.get("date", ""), x.get("time", ""), x.get("format", ""), x.get("purpose") or "", x.get("asset", ""), x.get("caption", ""), "; ".join(map(str, x.get("needs_confirmation") or []))] for i, x in enumerate(sched, 1)]
+    S.append(("7. Publishing schedule", rb + ([("table", rows)] if sched else [("note", NYP)])))
     # 8 Shopify
     sf = ed.get("storefront", {})
     S.append(("8. Shopify presentation", [("img", f["file"], f.get("caption", "")) for f in sf.get("previews", [])] or [("note", NYP)]))

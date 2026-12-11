@@ -186,24 +186,23 @@
  },
  "publication_director": {
   "stage": 9,
-  "status": "planned",
+  "status": "built",
   "model": "openai/gpt-6.2-sol",
   "effort": "low",
-  "est": 0.05,
-  "max_tokens": 6000,
+  "est": 0.12,
+  "max_tokens": 9000,
   "refs": [
    0,
    0
   ],
   "inputs": [
-   "media",
+   "catalogue",
    "grid"
   ],
   "outputs": [
-   "order",
-   "schedule"
+   "posts"
   ],
-  "job": "grid rhythm, post order, cadence"
+  "job": "programmes the release: arc, order, formats (single/carousel/reel), days and hours, captions, alt text, confirmations needed"
  },
  "cinematographer": {
   "stage": "engine",
@@ -495,5 +494,43 @@
    "targets"
   ],
   "job": "turns an owner's plain-language change request into a targeted brief patch plan (preserves everything not mentioned)"
+ },
+ "rollout_critic": {
+  "stage": 9,
+  "status": "built",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.12,
+  "max_tokens": 6000,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "grid",
+   "plan"
+  ],
+  "outputs": [
+   "verdict"
+  ],
+  "job": "cross-family critic of the planned release: grid, arc, captions, claims"
+ },
+ "house_stylist": {
+  "stage": 9,
+  "status": "built",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.25,
+  "max_tokens": 9000,
+  "refs": [
+   9,
+   4
+  ],
+  "inputs": [
+   "images",
+   "references"
+  ],
+  "outputs": [],
+  "job": "gap analysis of produced work against the owner's references; writes the permanent house look"
  }
 }

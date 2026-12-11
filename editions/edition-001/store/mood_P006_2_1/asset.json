@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_2_1",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796981741.8237062,
+ "rights": {},
+ "brief": {
+  "prompt": "Three-quarter portrait in a lighthouse lantern room at midday, direct on-camera flash plus sun through glass: a woman of sixty-two in a navy railway cap over a patterned silk scarf wipes a thick Fresnel prism with a cloth, the glass throwing small rainbow bars across her cheek and collar; bright teal sea fills the windows behind. 35mm lens, Fujifilm Velvia, hard flash shadow on the brass frame, saturated colour.",
+  "identity": 2
+ },
+ "brief_hash": "dc35149cb11f6843",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

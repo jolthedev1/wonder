@@ -1,0 +1,106 @@
+finish_reason=stop
+---
+{
+  "premises": [
+    {
+      "stranger": "At this cookery school, the final exam is making your toughest critic the breakfast they loved when they were six.",
+      "image": "A row of white-hatted students stands at attention as stern adult guests lift silver cloches over toast soldiers, jam sandwiches and pancakes with faces.",
+      "transformation": "The practical exam is graded on how lovingly a cook can recreate one guest’s childhood breakfast.",
+      "emerges": ["Entrance interviews about which way the toast was cut", "Family snapshots pinned to the recipe rail", "A butter-to-the-edges practical", "Blind tastings for the right degree of toastiness", "A kitchen telephone reserved for calls to Gran", "A marks sheet with a thumbprint in the jam"],
+      "appeal": "Everyone has a breakfast that was only right when one person made it, and it’s a pleasure to watch trained cooks take that seriously.",
+      "cast_hook": "The lecturer who can spot a collapsed soufflé from the corridor but needs a minute after tasting her father’s cinnamon toast.",
+      "first_frame": "A severe examiner in a charcoal suit instinctively dips a toast soldier into his egg before remembering to pick up his pencil.",
+      "p": 0.06
+    },
+    {
+      "stranger": "At this cookery school, students learn to make dinner you can eat without waking the baby asleep on your chest.",
+      "image": "In a teaching kitchen, a chef shows a line of apron-clad parents how to eat a soft folded omelette one-handed, each with a sleeping baby tucked against them.",
+      "transformation": "Every dish is designed around keeping a sleeping baby undisturbed while the person holding them gets a proper meal.",
+      "emerges": ["A crunch test that rules out the good croutons", "Silicone spoons issued like fine silver", "Left-handed and right-handed plating stations", "A lid-lifting lesson conducted in slippers", "A class supper served in staggered shifts as babies nod off", "A graduation photograph with no flash and absolutely no applause"],
+      "appeal": "The stakes are small and enormous at once: a hot dinner, a sleeping baby and nobody willing to risk the toast.",
+      "cast_hook": "A tired father who can fold an omelette beautifully with either hand but still hasn’t managed to eat a whole one.",
+      "first_frame": "A baby opens one eye as a dozen cooks freeze over their stove knobs.",
+      "p": 0.04
+    },
+    {
+      "stranger": "At this cookery school, the grandest dish on the syllabus is a birthday cake for somebody who’s never had one.",
+      "image": "A distinguished pastry instructor and her students carry a lopsided pink cake ablaze with candles to a silver-haired man in a paper crown.",
+      "transformation": "The entire pastry course is devoted to giving each guest the first birthday cake they would have asked for as a child.",
+      "emerges": ["Cake consultations conducted with crayons", "A lesson in mixing exactly the right swimming-pool blue", "Practice piping on overturned dinner plates", "A dawn cake collection for guests who work nights", "A former first-timer returning to teach candle placement", "A group portrait taken after the guests claim the icing roses"],
+      "appeal": "It offers the colour and anticipation of a birthday party, with the particular delight of watching grown adults discover they’re allowed to want the corner piece.",
+      "cast_hook": "A retired bus driver who requests a pink castle with four turrets, then quietly asks if a fifth would be too much trouble.",
+      "first_frame": "The bus driver in his pressed uniform holds out both hands as a student lowers the first slice of pink castle onto his plate.",
+      "p": 0.05
+    },
+    {
+      "stranger": "At this cookery school, students train for months to feed the stranger who’ll move into their flat after them.",
+      "image": "A cookery student in a floury apron hands a steaming pie and a set of keys across a bare kitchen to a woman still wearing her moving gloves.",
+      "transformation": "Every student’s final dish must become the first hot meal in their own former home.",
+      "emerges": ["A rehearsal kitchen stripped of everything except a borrowed fork", "Recipes portioned for eating on an upturned box", "A tasting devoted to pies that hold their heat through a delayed key handover", "A casserole-dish return shelf outside the school", "A handover class on welcoming someone to a room you’ll miss", "A cook and a new tenant sharing the last helpings on the stairs"],
+      "appeal": "Moving day is usually cold pizza and nowhere to sit; this gives it the ceremony and kindness of a proper arrival.",
+      "cast_hook": "A meticulous student leaving the flat she’s lived in for forty years, determined that the new tenant will know which burner actually works.",
+      "first_frame": "A woman in a chef’s apron and a man in a moving-company sweatshirt eat shepherd’s pie on either side of an empty fireplace, with the keys between them.",
+      "p": 0.03
+    },
+    {
+      "stranger": "At this cookery school, the toughest lesson is making the packed lunch your mum never had time to make for herself.",
+      "image": "Grown students in chef whites line a school kitchen pass with bright lunchboxes while their mothers wait on stools, handbags on their knees.",
+      "transformation": "The packed-lunch course reverses who gets looked after: every lunch is made for the person who used to pack the student’s.",
+      "emerges": ["A sandwich-cutting tutorial based on the recipient’s own preferences", "A reverse-engineering lesson using battered childhood lunchboxes", "Thermos trials for soup that stays hot until a late break", "A quiet corner for writing the note that goes under the apple", "Lunch deliveries to workplaces instead of a dining-room service", "A practical resit for the student who keeps packing his own favourite crisps"],
+      "appeal": "It’s a funny, recognisable reversal with a satisfying payoff: someone finally gets to open the good lunch.",
+      "cast_hook": "The mother who always said she didn’t mind the heel of the loaf and immediately swaps it for her son’s middle slice.",
+      "first_frame": "On a depot bench, a bus driver in uniform opens a daisy-print lunch tin to find neatly quartered sandwiches and a note folded the way she used to fold his.",
+      "p": 0.07
+    },
+    {
+      "stranger": "The village post office has a parcel counter, a queue and, in this Ice Age, a collection that leaves by mammoth.",
+      "image": "A clerk at a little post-office window passes a strapped mailbag up to a mounted carrier as customers with parcels queue beside a frost-red pillar box.",
+      "transformation": "An ordinary village post office operates in the Ice Age.",
+      "emerges": ["A mammoth-height loading hatch", "Parcels ranked by whether they can survive a river crossing", "A spring collection rearranged around the herd’s migration", "A foothill sorting room lit by snow glare", "A carrier who knows which addresses have moved since yesterday", "A homecoming marked by a mail sack of letters stiff with frost"],
+      "appeal": "You get the sweep of a prehistoric journey from the familiar vantage point of a little shop where everybody knows whose parcel that is.",
+      "cast_hook": "The clerk who is unfailingly polite to every customer and distinctly short with the mammoth that leans on her roof.",
+      "first_frame": "At dawn, a gloved hand flips the collection plate while a mail-laden mammoth waits outside, its breath filling the entire shopfront.",
+      "p": 0.07
+    },
+    {
+      "stranger": "At the Roman post office, the queue for stamps runs straight out into the Forum.",
+      "image": "Under a sunlit colonnade, a clerk cancels a stamp at a brass-grilled counter while toga-clad customers stand in line with ribbon-tied parcels and a marble bust.",
+      "transformation": "The full-service neighbourhood post office belongs to imperial Rome.",
+      "emerges": ["A parcel scale with a worn groove from marble pedestals", "An express counter that dispatches straight onto the Appian Way", "A return address that changes when its owner wins an election", "A postcard rack facing the building pictured on the cards", "A public letter-writing desk staffed by a retired courtroom scribe", "An undeliverable parcel addressed to a senator everyone knows has fled"],
+      "appeal": "Imperial Rome has all its scale and sunlight, but nobody, however well draped, gets to go ahead of the woman mailing a bust.",
+      "cast_hook": "The parcel clerk who can identify half the city’s prominent citizens by the shape of their wrapping.",
+      "first_frame": "A courier rides into a crowded square in hard morning sun as sacks descend from the post office balcony on a pulley.",
+      "p": 0.05
+    },
+    {
+      "stranger": "The medieval post office stays open on market day, but the last collection leaves when the drawbridge goes up.",
+      "image": "A mail carrier with bulging canvas sacks crosses a rising drawbridge toward a half-timbered post office, its counter and queue glowing through open shutters.",
+      "transformation": "The local post office operates inside a working medieval walled town.",
+      "emerges": ["A final collection timed by the gate bell", "An outside posting slot for customers shut out after dusk", "A parcel bench rubbed smooth by market baskets", "Address books organised by painted shop signs", "A clerks’ loft where damp letters dry above the sorting racks", "A wedding invitation carried across the bridge in the last sack before a storm"],
+      "appeal": "A deadline everybody knows becomes a piece of physical suspense: there’s the letter, there’s the bridge, and there’s the gap getting wider.",
+      "cast_hook": "The postmistress’s apprentice, who knows every painted sign in town and keeps delivering one letter by hand because the address is a person, not a shop.",
+      "first_frame": "From inside the warm sorting room, we see a mud-spattered rider reach through the closing shutters with one dry envelope.",
+      "p": 0.04
+    },
+    {
+      "stranger": "At the 1939 World’s Fair post office, the branch of tomorrow sends your postcard home by pneumatic tube.",
+      "image": "A clerk in a cream uniform closes a brass capsule at a curved stamp counter while a child in a sailor collar follows its glass tube up through a cobalt ceiling.",
+      "transformation": "A working post office is built as the World’s Fair’s 1939 vision of the future.",
+      "emerges": ["Transparent dispatch tubes running over the queue", "A postcard booth with fairground panoramas for backdrops", "A ceremonial first dispatch prompted by a giant clock", "A night shift that sorts the day’s bright postcards after the rides go dark", "A technician who knows a capsule’s destination by ear", "One handwritten card riding the ordinary mailbag home after its spectacular first hundred yards"],
+      "appeal": "The future is bright, polished and full of moving parts, and the thing everybody wants to send is still ‘Wish you were here.’",
+      "cast_hook": "The young counter clerk who can dispatch thirty capsules without looking up but saves the last one every night for a postcard to her sister.",
+      "first_frame": "Outside the illuminated pavilion at blue hour, a father lifts his daughter onto his shoulders so she can watch her own postcard streak overhead.",
+      "p": 0.05
+    },
+    {
+      "stranger": "Centuries from now, the lunar post office still makes you come to the counter if you’ve missed a delivery.",
+      "image": "A customer in stocking feet holds a missed-delivery slip at a familiar parcel counter, with a dusty pressure suit hanging by the door and Earth low in the window.",
+      "transformation": "The everyday post office survives into an era when the Moon has permanent neighbourhoods.",
+      "emerges": ["A collection board timed to Earth departures", "A returns shelf full of boots ordered in the wrong size", "A parcel trolley with a strap over every tier", "A wall of postboxes for households on rotating work shifts", "A carrier’s route visible as a thread of footprints between lit homes", "A counter ledger recording which children have never received a letter from Earth"],
+      "appeal": "The grandest possible change of address hasn’t changed the pleasure of a parcel from home or the embarrassment of forgetting your ID.",
+      "cast_hook": "The clerk who recognises every resident through a dusty visor and still insists on seeing the delivery slip.",
+      "first_frame": "At the end of a black, sunlit street, an entire queue in dust-grey pressure suits waits behind one person trying to fit a birthday parcel through the posting slot.",
+      "p": 0.06
+    }
+  ]
+}

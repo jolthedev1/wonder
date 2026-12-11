@@ -42,6 +42,7 @@ def validate(schedule):
         if p["ts"] < last: errs.append(f"{p['id']} is scheduled before the previous post")
         last = p["ts"]
         if not p.get("caption"): errs.append(f"{p['id']} has no caption")
+        if p.get("format") == "carousel" and not 2 <= len(p.get("assets") or []) <= 10: errs.append(f"{p['id']} carousel needs 2-10 images")
     groups, prev = {}, None
     for i, p in enumerate(schedule):
         g = p.get("group")

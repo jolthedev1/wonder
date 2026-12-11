@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_0_1",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796981609.101418,
+ "rights": {},
+ "brief": {
+  "prompt": "Eye-level portrait inside a tiled railway departure hall, hard 4pm sun slanting through a doorway and cutting a diagonal across cream and green glazed tiles: an eleven-year-old girl in a buttoned wool travelling jacket stands on tiptoe at a brass-grilled ticket window, pasteboard ticket in hand, a leather valise at her knee. Behind her the platform canopy ends where turquoise sea begins. 80mm lens on medium-format Kodachrome, crisp shadow edges, child off-centre left.",
+  "identity": 0
+ },
+ "brief_hash": "84a60be2ac1d7dcd",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

@@ -889,3 +889,44 @@ def test_trace_records_prompts_and_report_builds(tmp_path, monkeypatch):
     assert any(r["kind"] == "chat" and r.get("response") and r.get("user") for r in rows) and any(r["kind"] == "image" and r.get("prompt") for r in rows)
     assert (tmp_path / "state/prompts").exists()
     f = tracereport.build("tr1", root=tmp_path); assert "production trace" in Path(f).read_text()
+
+
+def test_rollout_plan_validation_carousel_and_publication_binding(tmp_path, monkeypatch):
+    from wonder import engine, rollout, publication, meta, fixtures, publish
+    _mock_env(monkeypatch); monkeypatch.setattr(publication, "ROOT", tmp_path)
+    e = engine.Engine("ro1", cap_usd=14.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete", pick="first")
+    R = json.loads((tmp_path / "editions/ro1/publication/rollout.json").read_text()) if (tmp_path / "editions/ro1/publication/rollout.json").exists() else json.loads((tmp_path / "ro1/publication/rollout.json").read_text())
+    assert R["posts"] and R["critic"]["verdict"] in ("approve", "revise", "thin")
+    cat = {"still:s01": {"file": "a.png"}, "still:s02": {"file": "b.png"}, "film:f1_final": {"file": "f.mp4"}, "barrier": {"file": "p1.png", "panels": ["p1.png", "p2.png", "p3.png"]}}
+    ok = {"posts": [{"id": "x1", "day": 1, "hour": 18, "format": "carousel", "assets": ["still:s01", "still:s02"], "caption": "Two rooms, one train.", "alt": ["a", "b"], "hashtags": []}]}
+    assert not rollout.validate(ok, cat)
+    bad = {"posts": [{"id": "x1", "day": 1, "hour": 18, "format": "single", "assets": ["still:zzz"], "caption": "Shop now for $48, link in bio", "alt": ["a"], "hashtags": list("abcd")},
+                     {"id": "x2", "day": 1, "hour": 18, "format": "reel", "assets": ["still:s01"], "caption": "Elevate your day", "alt": []}]}
+    errs = " | ".join(rollout.validate(bad, cat)); assert "unknown or unaccepted" in errs and "price/availability" in errs and "hashtags" in errs and "reel needs" in errs and "banned" in errs
+    rows = rollout.expand({"posts": [{"id": "b", "day": 1, "hour": 9, "format": "single", "assets": ["barrier"], "caption": "Title", "alt": ["t"]}]}, cat); assert [r["id"] for r in rows] == ["b_panel3", "b_panel2", "b_panel1"] and all(r["group"] == "barrier" for r in rows)
+    # carousel publisher: children then parent, reconciled on retry
+    fixtures.external_reset(); monkeypatch.setenv("META_IG_USER_ID", "1789"); monkeypatch.setenv("META_ACCESS_TOKEN", "EAAfixturetoken1")
+    pub = meta.MetaPublisher(poll_s=0); post = {"id": "c1", "format": "carousel", "caption": "c", "image_urls": ["https://cdn/a.png", "https://cdn/b.png"], "alt": ["a", "b"]}
+    assert pub.publish(post) == pub.publish(post) and len(fixtures.EXT_STATE["media"]) <= 3
+
+
+def test_gate1_revise_is_answered_once_not_dropped(tmp_path, monkeypatch):
+    from wonder import engine, fixtures
+    _mock_env(monkeypatch)
+    fixtures.queue("ecd", {"decision": "revise", "why": "storyboard drifts", "revise": "make the premise visible in most pieces", "potential": {}}, {"decision": "go", "why": "fixed", "revise": "", "potential": {}})
+    e = engine.Engine("g1", cap_usd=6.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl")
+    p = {"id": "P001", "stranger": "x", "image": "i", "transformation": "t"}; w = e._world(p)
+    assert w.get("revised") and w["gate1"]["decision"] == "go" and any(d["action"] == "gate1_after_revision" for d in e.store.decisions())
+
+
+def test_house_card_is_deterministic_and_assembly_makes_cards(tmp_path, monkeypatch):
+    from wonder.tools import brand
+    from wonder import engine, taste
+    im = tmp_path / "x.png"; Image.new("RGB", (800, 1000), (40, 90, 140)).save(im)
+    a = brand.house_card(im, tmp_path / "a.jpg", "Winter break."); b = brand.house_card(im, tmp_path / "b.jpg", "Winter break.")
+    A, B = Image.open(a), Image.open(b); assert A.size == B.size and A.size[0] > 800 and A.size[1] > 1000 and list(A.getdata())[:50] == list(B.getdata())[:50]
+    assert A.getpixel((5, 5)) == (245, 240, 230) or abs(A.getpixel((5, 5))[0] - 245) < 6                  # paper from the house spec
+    assert len(taste.style_refs("editorial", 2)) == 2 and len(taste.style_refs("apparel", 2)) == 2
+    _mock_env(monkeypatch)
+    e = engine.Engine("hc1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete", pick="first")
+    ed = json.loads((tmp_path / "hc1/edition.json").read_text()); assert any(m.get("card") and (tmp_path / "hc1" / m["card"]).exists() for m in ed["media"] if m["type"] == "image")

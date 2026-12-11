@@ -1,0 +1,3 @@
+finish_reason=stop
+---
+{"reason":"A turns a universally recognisable hobby into a delightful, immediately legible impossibility, with cinematic scale, understated humour and a rich world of club rituals, landscapes, passengers and equipment to explore. B is tender and emotionally resonant, but its appeal lies mainly in a single poignant scene rather than an extraordinary visual world, and it offers less obvious scope for varied imagery and desirable apparel.","verdict":"a"}

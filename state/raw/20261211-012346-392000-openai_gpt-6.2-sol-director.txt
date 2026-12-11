@@ -1,0 +1,106 @@
+finish_reason=stop
+---
+{
+  "premises": [
+    {
+      "stranger": "At this cookery school, toddlers teach their grandparents how to make breakfast.",
+      "image": "In a sunny teaching kitchen, a tiny instructor on a broad step gives a solemn thumbs-up as a white-haired student turns a pancake.",
+      "transformation": "The youngest people at the breakfast table are put in charge of teaching it.",
+      "emerges": ["Recipe cards drawn in crayon", "A pancake demonstration with a very long pause for applause", "Grandparents learning to cut toast into exactly the right triangles", "A jam-spreading practical conducted with the back of a spoon", "An instructor portrait with one sock missing", "A graduation breakfast at which the students finally get served"],
+      "appeal": "The reversal is funny at a glance, and the grandparents' complete willingness to be taught gives it heart.",
+      "cast_hook": "The three-year-old head teacher who says 'nearly' with immense kindness every time her grandfather gets it wrong.",
+      "first_frame": "Six grandparents in immaculate aprons hold up their toast triangles for inspection by a child who takes a bite out of the best one.",
+      "p": 0.06
+    },
+    {
+      "stranger": "At this cookery school, the final exam is a packed lunch for the person who used to pack yours.",
+      "image": "At a row of stainless-steel exam stations, grown students pack sandwiches into scuffed children's lunchboxes while their grey-haired parents wait on the other side of the pass.",
+      "transformation": "The final practical turns a small act of childhood care back on the person who performed it.",
+      "emerges": ["Lunchboxes retrieved from attic cupboards", "A lesson in peeling an orange without breaking the spiral", "A thermos test in which nothing is allowed to leak", "An apple cut into the thin slices Dad actually likes", "A class on writing a note without embarrassing the recipient", "Parents trading snacks on the school steps after the exam"],
+      "appeal": "You know exactly what the lunch costs and exactly what it means.",
+      "cast_hook": "The swaggering student who can joint a chicken blindfolded but needs three goes at writing 'Love you, Mum.'",
+      "first_frame": "An elderly father in a good suit opens a battered rocket lunchbox to find two jam sandwiches cut into stars.",
+      "p": 0.05
+    },
+    {
+      "stranger": "At this cookery school, the dish has to survive the trip upstairs to someone who's ill.",
+      "image": "A chef in whites follows an apron-clad student up a flowered-carpet staircase, clipboard in hand, as she balances soup, toast and a single daffodil on a tray.",
+      "transformation": "Cooking for someone in bed becomes the school's most exacting discipline.",
+      "emerges": ["A practice staircase beside the teaching ranges", "Soup bowls chosen for their handles rather than their looks", "A silent-toast exercise for the sleeping patient", "A lesson in arranging everything within reach of one hand", "Bedside tasters who send their eggs back with great courtesy", "A recovery breakfast eaten downstairs by the whole class"],
+      "appeal": "The grand apparatus of culinary training is lavished on a favour nearly everyone has given or needed.",
+      "cast_hook": "The formidable instructor who can tell how somebody is feeling by which half of the toast they leave.",
+      "first_frame": "Three students freeze on three different stairs while the instructor removes one treacherously loose grape from a breakfast tray.",
+      "p": 0.04
+    },
+    {
+      "stranger": "At this cookery school, you learn to make your family's signature dish with the relative who refuses to measure anything.",
+      "image": "A row of culinary students stand ready with digital scales while their relatives season identical pots by the palmful, each with a completely different idea of a pinch.",
+      "transformation": "The school treats a loved one's unwritten cooking habits as the curriculum.",
+      "emerges": ["A reference chart of twelve relatives' pinches", "An argument over which mug counts as a cup", "A recorded lesson on the sound onions make when they're ready", "Portraits of spoons worn down on one side", "Two siblings discovering they remember different versions of the same pudding", "A final tasting at which a grandmother quietly asks for the student's recipe"],
+      "appeal": "It's a family argument you can smell, with the pleasure of watching people discover how much they already know.",
+      "cast_hook": "The uncle who insists the recipe is quite simple and then produces his own saucepan from a shopping bag.",
+      "first_frame": "An elderly woman tips an unbroken stream of flour from the bag while her grandson's measuring cup follows it helplessly through the air.",
+      "p": 0.07
+    },
+    {
+      "stranger": "At this cookery school, the only dish you have to master is the one your best friend always orders.",
+      "image": "Two facing rows of chairs and cooking stations: apron-clad students plate individual meals while their best friends sit opposite, already reaching for their forks.",
+      "transformation": "Every student trains to cook for a single familiar diner, down to their most particular preference.",
+      "emerges": ["A menu with a different regular at every station", "A blind comparison between toast and almost-burnt toast", "A practical on cutting the bigger half for somebody who'll insist on the smaller one", "A reference photograph of exactly how much custard is too much", "A double portrait of friends who have split the same order for forty years", "A final service where the diners swap aprons and return the favour"],
+      "appeal": "It's a love story told through the bits of an order most people wouldn't remember.",
+      "cast_hook": "The lifelong friends who agree on everything except whether the chips should touch the gravy.",
+      "first_frame": "A chef-in-training lays a straight ruler on a plate to check that the beans are exactly one inch from his friend's toast.",
+      "p": 0.04
+    },
+    {
+      "stranger": "At the Ice Age post office, the last collection leaves by mammoth.",
+      "image": "An amber-lit timber post office opens onto blue snow, where a clerk in a hide coat loads leather mail sacks onto a mammoth waiting at the collection window.",
+      "transformation": "A recognisable village post office operates in the Ice Age.",
+      "emerges": ["Birch-bark postcards scratched beside the stove", "A waist-high posting slot kept clear with an antler shovel", "Bone parcel tokens threaded on a cord", "A route map rubbed in charcoal onto a hide", "A sorting clerk warming stiff leather address tags over a brazier", "A relay hut where incoming and outgoing riders share one dry pair of mittens"],
+      "appeal": "There's immense winter spectacle outside and the reassuring business of getting a birthday parcel away inside.",
+      "cast_hook": "The junior clerk on her first collection who must coax the veteran mammoth away from the salt bucket before dusk.",
+      "first_frame": "From inside the warm sorting room, a frost-white tusk passes the service window as a clerk raises the last sack into the blue dusk.",
+      "p": 0.05
+    },
+    {
+      "stranger": "In ancient Rome, you can post a letter home from the counter beneath the aqueduct.",
+      "image": "At a vermilion postal counter in a Roman arcade, a clerk weighs a cord-bound parcel while toga hems and dusty sandals make up an orderly queue.",
+      "transformation": "The everyday public post office belongs to imperial Rome.",
+      "emerges": ["Wax tablets fitted with little address sleeves", "A mosaic queue line polished by sandals", "A counter scale with bronze weights shaped like knucklebones", "A through-route board keyed to milestone numbers", "An unclaimed-parcel alcove stacked with stoppered jars", "A night dispatch that gathers its sacks as the market shutters close"],
+      "appeal": "Rome becomes a place where someone waits in line to send their mother a present, with all the colour and scale of a city epic.",
+      "cast_hook": "The public letter writer who remembers every customer's news but lets each one tell it from the beginning.",
+      "first_frame": "Rain sheets off the aqueduct while a courier ducks under the striped awning and the entire queue collectively lifts its parcels out of the splash.",
+      "p": 0.04
+    },
+    {
+      "stranger": "The post office in the age of the dinosaurs has a parcel hatch wide enough for a sauropod's neck.",
+      "image": "Inside a working postal branch, a clerk weighs envelopes at the public counter while a sauropod reaches through the separate dispatch hatch for a strapped canvas mailbag.",
+      "transformation": "A familiar postal branch runs in the Late Jurassic.",
+      "emerges": ["Roof-height gantries for loading the longer routes", "Rubber date stamps drying beside fern fronds on the windowsill", "An oversized-parcel yard patterned with footprints", "A dispatch uniform with a canvas sun cape for the fern plains", "Grease-pencil collection times wiped clean by the afternoon downpour", "A trackside handover between the canopy route and a postie on foot"],
+      "appeal": "A child's favourite scale of creature meets a grown-up's most ordinary errand, with a whole delivery day to follow.",
+      "cast_hook": "The veteran dispatcher who keeps one sleeve rolled higher because that's the arm she lifts to greet the morning carrier.",
+      "first_frame": "A head the size of the counter window waits at the hatch while a clerk finishes tying the last very small knot.",
+      "p": 0.03
+    },
+    {
+      "stranger": "At a post office in 1895, letters to the new electric-lit district leave by pneumatic tube.",
+      "image": "Behind a brass-grilled Victorian counter, a clerk slides a bundle of envelopes into a polished capsule while a bank of copper postal pipes climbs the tiled wall.",
+      "transformation": "The everyday post office is set at the turn-of-the-century moment when city mail travelled by compressed air.",
+      "emerges": ["Felt-lined capsules worn shiny at the ends", "A street map with tube routes picked out in enamel", "A porter transferring letters from a rain-soaked sack to a dry capsule", "A counter for parcels that won't fit and still have to go by cart", "A receiving room where clerks know the arrival by its knock", "One evening letter followed from gaslit counter to electric-lit doorstep"],
+      "appeal": "It's the thrill of seeing a city invent speed, told through the journey of an envelope anyone might have sent.",
+      "cast_hook": "The night clerk who can identify the district by the sound of its capsule arriving and refuses to look up until it lands.",
+      "first_frame": "A tracking shot follows the clerk's hand along a row of brass mouths just as the last capsule of the night drops into a red felt cradle.",
+      "p": 0.06
+    },
+    {
+      "stranger": "In the year 2600, the post office still weighs your parcel before it puts it on the rocket.",
+      "image": "A clerk balances a brown-paper parcel on a counter scale while the next postal rocket stands at the loading apron beyond the branch's picture window.",
+      "transformation": "The neighbourhood post office operates in a far-future era of routine interplanetary travel.",
+      "emerges": ["A wall clock with one dial for each destination", "Return labels with room for a planet as well as a street", "A trolley of birthday parcels waiting for their departure window", "A stamp album with first issues from recently settled towns", "A dead-letter shelf for families who've moved between worlds", "An arrivals bench for people waiting on the same biweekly sack"],
+      "appeal": "There is the glamour of departure and the comfort of knowing that somebody on another world still sends you cake.",
+      "cast_hook": "The counter clerk who knows which packages contain biscuits by weight alone and always asks whether they've packed enough.",
+      "first_frame": "At the blue hour, people in ordinary coats queue with parcels under warm counter lamps while a rocket rises silently beyond the glass.",
+      "p": 0.05
+    }
+  ]
+}

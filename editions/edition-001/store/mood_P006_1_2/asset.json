@@ -1,0 +1,16 @@
+{
+ "id": "mood_P006_1_2",
+ "kind": "mood",
+ "head": 1,
+ "status": "pending",
+ "created": 1796981701.10999,
+ "rights": {},
+ "brief": {
+  "prompt": "Close portrait in an open-section berth just before dawn: an attendant's hand on the shoulder of an eleven-year-old girl asleep in her buttoned jacket, ticket corner showing in the breast pocket, plum curtain pulled half back with brass rings. Behind, the window shows apricot sky over pale green water. One berth lamp still on, mixing amber with dawn light. 50mm lens at f/2, Portra 800, soft grain.",
+  "identity": 1
+ },
+ "brief_hash": "f88afc5a8f0c2c36",
+ "parents": [],
+ "soft_parents": [],
+ "department": "art_direction"
+}

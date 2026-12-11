@@ -13,7 +13,8 @@ def main(argv):
     llm.load_env(); cmd, eid = argv[0], argv[1]; cap = float(argv[argv.index("--cap") + 1]) if "--cap" in argv else (4.0 if cmd == "proposals" else 13.0)
     pf = llm.preflight(); print(json.dumps({k: pf[k] for k in ("stage", "effective_cap_for_stage", "spent_stage", "spent_total", "warnings")}))
     if cmd == "status":
-        e = engine.Engine(eid, cap_usd=cap); print(json.dumps({"done": e.st["done"], "pick": e.st.get("pick"), "awaiting_catalogue": e.st.get("awaiting_catalogue"), "spent_edition": e.budget.spent()}, indent=1)); return
+        e = engine.Engine(eid, cap_usd=cap)
+    if "--reuse" in argv: e.reuse(argv[argv.index("--reuse") + 1]); print(json.dumps({"done": e.st["done"], "pick": e.st.get("pick"), "awaiting_catalogue": e.st.get("awaiting_catalogue"), "spent_edition": e.budget.spent()}, indent=1)); return
     if cmd == "pick":
         from . import hq; print(json.dumps(hq.proposals_pick(eid, argv[2]))); return
     e = engine.Engine(eid, cap_usd=cap)

@@ -1,0 +1,55 @@
+finish_reason=stop
+---
+{
+  "territory": "A golden-age luxury sleeper train crosses turquoise open water on barely submerged tracks, calling at tiny lighthouse-like island stations.",
+  "specifics": {
+    "terms": [
+      "Voiture-lits: sleeping car; voiture-restaurant: dining car. Both belong to the French-language vocabulary of the Compagnie Internationale des Wagons-Lits (CIWL).",
+      "Berth: a sleeping place. Upper and lower berths in a traditional open-section sleeper were curtained off from the aisle.",
+      "Vestibule: the enclosed space at the end of a carriage; gangway: the passage between coupled carriages.",
+      "Trains-ferry vocabulary: boat train usually means a train timed to meet a ship; a train ferry actually carries railway vehicles.",
+      "Lantern room: the glazed room housing a lighthouse light; gallery: the outside walkway around it; light characteristic: the identifying pattern of flashes and eclipses."
+    ],
+    "roles": [
+      "Sleeping-car attendant: makes up berths and looks after passengers overnight. In North American Pullman service, this work was done by the Pullman porter.",
+      "Dining-car steward directs service; waiters carry the plates; cooks work in the narrow galley.",
+      "Stationmaster oversees the station; a British railway guard works on the train rather than keeping watch at the station.",
+      "Lighthouse keeper tends the light and keeps records. Principal keeper and assistant keeper were historical titles at staffed British lights."
+    ],
+    "objects": [
+      "A berth ladder, folded bed linen, a small washbasin and a luggage rack above the compartment seat.",
+      "A corridor runner, brass door fittings, shaded table lamps, white table linen and a printed dining-car menu.",
+      "A station nameboard, a pocket timetable and a pasteboard Edmondson ticket from the British railway tradition.",
+      "A Fresnel lens with stepped glass prisms, curved lantern glazing and a keeper’s logbook."
+    ],
+    "rituals": [
+      "The attendant turns the daytime seating into a bed and makes it up with sheets; in an open-section sleeper, drawing the berth curtains makes a private room out of part of the aisle.",
+      "Dinner by sittings gives a finite dining car more than one turn of passengers.",
+      "At a staffed light, the keeper cleans the optical glass and records the weather and the light’s operation.",
+      "A sleeper attendant waking a passenger before an early stop is a useful small scene: the station can be a major event for one compartment and invisible to the rest of the train."
+    ],
+    "places": [
+      "The original Orient Express set out from Paris’s Gare de Strasbourg, now Gare de l’Est.",
+      "The Venice Simplon-Orient-Express uses restored historic carriages; distinguish this modern luxury service from the original scheduled Orient Express.",
+      "The former Dover–Dunkerque Night Ferry is a real precedent for sleeping-car passengers crossing open water without surrendering their berths.",
+      "The Florida Keys Overseas Railroad is a real reference for long views of a railway over water, but its track ran on bridges and embankments, not below the surface.",
+      "Unsure: no supplied extract establishes a real precedent for barely submerged running rails or a working lighthouse doubling as a sleeper-train station."
+    ],
+    "visual_traditions": [
+      "CIWL’s deep blue carriage sides with gold lettering and crest are a strong interwar reference, not a universal livery for luxury sleepers.",
+      "Some surviving CIWL interiors use decorative wood marquetry; René Lalique made glass panels for the Côte d’Azur Pullman Express, a luxury day train rather than a sleeper.",
+      "Station nameboards and carriage destination boards are distinct: one names the place, the other travels with the train.",
+      "Lighthouses are identified by daymarks as well as by their lights. Bands or contrasting paint can help distinguish a tower by day; not every lighthouse is red and white.",
+      "A lighthouse lens is visibly ribbed and faceted, unlike an ordinary smooth lamp globe. Its glazed lantern and exposed gallery give a tiny island station a silhouette distinct from a signal box."
+    ],
+    "details": [
+      "Surprise 1: The first Orient Express service in 1883 did not take a single train all the way to Constantinople. Passengers crossed the Danube by ferry, continued by rail to Varna and finished by steamship.",
+      "Surprise 2: On the Night Ferry, sleeping cars themselves were shunted aboard a cross-Channel ferry. A passenger could go to bed in a railway carriage and cross the sea in it.",
+      "Surprise 3: At some historic lighthouses, a revolving lens floated on a bath of mercury to reduce friction. The bath supported the optic; it did not power the rotation.",
+      "Human drama: American Pullman porters were often addressed as ‘George’ after George Pullman, regardless of their own names. The Society for the Prevention of Calling Sleeping Car Porters ‘George’ was a real organization; the joke exposes an ugly convention beneath the service ritual.",
+      "Human drama: an upper berth meant a ladder and no window of its own in a traditional Pullman open section; the lower berth was generally more desirable and cost more.",
+      "Human drama: in fog a lighthouse’s identifying flash can disappear altogether. Where fitted, a fog signal offered a separate audible warning—the little station could be heard before it could be seen.",
+      "Unsure: no extracts or URLs were supplied. The ocean-running railway and its stations are fictional; the historical details above are reference material, not evidence for their operation."
+    ]
+  }
+}

@@ -6,7 +6,7 @@ through build.refine() with an allowance the ECD sets by potential. Budget exhau
   run(through='complete', pick=world_id) -> plan, produce, department review, copy, gate4, assemble, Review Pack"""
 import fcntl, json, os, random, time
 from pathlib import Path
-from . import build, critique, crew, disciplines, ecd, ledger, llm, origination, router, studio, variety, worlds
+from . import taste, build, critique, crew, disciplines, ecd, ledger, llm, origination, router, studio, variety, worlds
 from .build import Budget, BudgetExhausted
 from .store import Store
 from .tools import barrier, brand, film, grid, sheet, sound
@@ -35,6 +35,13 @@ class Engine:
         if empty: self.log("step produced nothing; not cached", name); return out      # an empty/incomplete result must be retried after the owner authorises more, never frozen as done
         self.st[name] = out; self.st["done"].append(name); self._save(); self.log("step", name); self.st.setdefault("fresh", []).append(name); return out
 
+    def reuse(self, other_id, steps=("premises", "gate0")):
+        """Controlled re-run: adopt the completed TEXT steps of an earlier edition (same premises, same gate-0 selection) so only what changed (art direction, generation) is re-made and the comparison is fair."""
+        src = json.loads((self.dir.parent / other_id / "engine_state.json").read_text())
+        for s in steps:
+            if s in src["done"] and s not in self.st["done"]: self.st[s] = src[s]; self.st["done"].append(s)
+        self.st["reused"] = {"from": other_id, "steps": list(steps)}; self._save()
+
     def decide(self, target, action, why, **extra): self.store.decide(target, action, why, by="ecd", **extra)
 
     # ------------------------------------------------------------------ phase 1: proposals
@@ -59,7 +66,21 @@ class Engine:
         pack = worlds.research_pack(p, self.id); b = worlds.bible(p, pack, self.id)
         w = {"id": p["id"], "premise": p, "pack": pack, "bible": b["bible"], "beats": b.get("beats", []), "thin": b.get("thin", ""), "apparel_hints": b.get("apparel_hints", []), "barrier": b.get("barrier", ""), "name": b["bible"].get("name", p["id"])}
         w["gate1"] = ecd.gate1({k: w[k] for k in ("name", "bible", "beats", "thin", "apparel_hints", "barrier")}, self.id); self.decide(f"world:{p['id']}", "gate1", w["gate1"].get("why", ""), decision=w["gate1"]["decision"])
+        if w["gate1"]["decision"] == "revise" and w["gate1"].get("revise"):         # a revise verdict is a REQUEST, not a rejection: the world builder answers it once, then the ECD judges again
+            try:
+                self.budget.check(0.3, "world revision")
+                b2 = worlds.bible(p, pack, self.id, revise_note=w["gate1"]["revise"], previous={k: w[k] for k in ("bible", "beats", "thin")})
+                w2 = {**w, "bible": b2["bible"], "beats": b2.get("beats", []), "thin": b2.get("thin", ""), "apparel_hints": b2.get("apparel_hints", []), "barrier": b2.get("barrier", ""), "name": b2["bible"].get("name", w["name"]), "revised": True}
+                w2["gate1"] = ecd.gate1({k: w2[k] for k in ("name", "bible", "beats", "thin", "apparel_hints", "barrier")}, self.id); self.decide(f"world:{p['id']}", "gate1_after_revision", w2["gate1"].get("why", ""), decision=w2["gate1"]["decision"])
+                return w2
+            except BudgetExhausted: pass
         return w
+
+    def _carded(self, aid):
+        """Mood frames are judged as Wonder cards (house frame applied by code) so the ECD sees publication pages, not bare generations."""
+        try:
+            out = self.store.root / aid / "_card.jpg"; return Path(brand.house_card(self.store.path(aid), out, ""))
+        except Exception: return self.store.path(aid)
 
     def _identities(self, w):
         ids = worlds.identities({k: w[k] for k in ("name", "bible", "beats")}, self.id)
@@ -71,12 +92,13 @@ class Engine:
                 if not self.store.head(aid):
                     try:
                         with llm.tag(edition=self.id, department="art_direction", asset=aid):
-                            r = llm.image(llm_model("meta/muse-image"), fp + disciplines.NOTEXT, self.store.root / aid / "_m", discipline="mood", est_cost=0.012, edition=self.id, aspect_ratio="4:5")
+                            sty = [] if llm.mock() else taste.style_refs("editorial", 2)
+                            r = llm.image(llm_model("meta/muse-image"), fp + (taste.STYLE_NOTE if sty else "") + disciplines.NOTEXT, self.store.root / aid / "_m", discipline="mood", est_cost=0.012, edition=self.id, refs=sty, aspect_ratio="4:5")
                         self.store.add_version(aid, src=r["path"], ext=".png", model="mood", cost=r["cost"], estimated=True, make_head=True)
                     except llm.BudgetExceeded: raise
                     except Exception as ex:
                         self.log("mood frame failed", aid, str(ex)[:100]); continue                   # a failed cheap frame is skipped; the ECD sees fewer frames
-                items.append((f"{'ABC'[k]}{j + 1}", self.store.path(aid)))
+                items.append((f"{'ABC'[k]}{j + 1}", self._carded(aid)))
         sh = sheet.contact_sheet(items, self.dir / "assets" / f"mood_{w['id']}.jpg", cols=4, cell=240)
         g2 = ecd.gate2({"name": w["name"]}, ids, str(sh), self.id); self.decide(f"world:{w['id']}", "gate2", g2.get("why", ""), decision=g2["decision"], pick=g2.get("pick"))
         pick = int(g2.get("pick", 0)) if str(g2.get("pick", 0)).isdigit() else 0
@@ -114,7 +136,16 @@ class Engine:
         if fresh4: self.decide("edition", "gate4", g4.get("why", ""), decision=g4["decision"])
         if g4["decision"] == "revise" and not self.st.get("revised"):
             self.st["revised"] = True; self._commission(g4.get("commissions", [])[:3]); self._build_all(); self._save()
+        if "report" in self.st["done"]: self.step("rollout", self._rollout)
         return self.finish()
+
+    def _rollout(self):
+        from . import assemble, rollout
+        try: self.budget.check(0.45, "release programming")
+        except BudgetExhausted: return {"verdict": "incomplete"}
+        assemble.build(self)                       # the manifest the director reads is derived from accepted work only
+        r = rollout.plan(self.id, root=self.dir.parent)
+        return {"verdict": r.get("verdict"), "posts": len(r.get("posts", [])), "critic": (r.get("critic") or {}).get("verdict")}
 
     def _apparel_stage(self, pl, prop):
         """Apparel is planned only against the REAL Apliiq catalogue (so nothing is designed that the supplier cannot make). Without it (real mode) the edition is PARTIAL and resumes here once the catalogue is imported."""
@@ -236,7 +267,7 @@ class Engine:
         try:
             self.budget.check(0.08, "copy")
             with llm.tag(edition=self.id, department="writing", asset="copy"):
-                r = crew.call("copywriter", "Write a caption for each still (and one line for each film, a title for the edition and a short description for each apparel product). Voice per your role. Return JSON {\"captions\": {id: text}, \"products\": {id: text}, \"title\": \"\"}\n\n"
+                r = crew.call("copywriter", "Write a caption for each still (and one line for each film, a title for the edition and a short description for each apparel product). Voice per your role. Return JSON {\"captions\": {id: text}, \"card_lines\": {still id: a 1-5 word italic line for the printed card (like 'Winter break.'), deadpan, no hype}, \"products\": {id: text}, \"title\": \"\"}\n\n"
                               + json.dumps({"stills": {s["id"]: s.get("assignment") for s in pl["stills"]}, "apparel": {a["id"]: a.get("rationale") for a in self.st.get("apparel_plan", [])}, "world": prop["world"]["bible"].get("premise")}), edition=self.id)
                 ed = crew.call("copy_editor", "Judge this copy.\n" + json.dumps(r)[:4000], edition=self.id, avoid_family=crew.registry()["copywriter"]["model"].split("/")[0])
             for k, v in (ed.get("rewrite") or {}).items():
