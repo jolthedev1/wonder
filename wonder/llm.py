@@ -224,7 +224,29 @@ def _post(path, body, timeout=300):
         with urllib.request.urlopen(req, timeout=timeout, context=_CTX) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:  # never include headers (they hold the key)
-        raise RuntimeError(f"OpenRouter {e.code}: {e.read()[:500]!r}".replace(key, "***")) from None
+        msg = f"OpenRouter {e.code}: {e.read()[:500]!r}".replace(key, "***")
+        raise (ProviderRejected(msg) if 400 <= e.code < 500 and e.code not in (408, 429) else RuntimeError(msg)) from None
+
+
+class ProviderRejected(RuntimeError):
+    """HTTP 4xx (validation, auth, not found): the provider refused the request, so nothing was billed."""
+
+
+def _get(url_or_path, timeout=120):
+    key = os.environ["OPENROUTER_API_KEY"]
+    url = url_or_path if url_or_path.startswith("http") else OPENROUTER + url_or_path
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=_CTX) as r: return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"OpenRouter {e.code}: {e.read()[:300]!r}".replace(key, "***")) from None
+
+
+def _download(url, out, timeout=300):
+    key = os.environ.get("OPENROUTER_API_KEY", "")
+    hdr = {"Authorization": f"Bearer {key}"} if url.startswith(OPENROUTER) else {}
+    with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=timeout, context=_CTX) as r: Path(out).write_bytes(r.read())
+    return out
 
 
 EMBED_CEILING_PER_IMAGE = 0.002   # ~16x the listed $0.00012/image; text embeddings are far cheaper
@@ -365,18 +387,39 @@ def video(model, prompt, out, *, discipline, seconds=5, image=None, last_image=N
     """Image-to-video / text-to-video gateway. REAL REQUEST SHAPE UNVERIFIED (providers use async jobs; to be confirmed at the first authorised probe):
     reserved at a per-second worst case, ledgered, estimated flag set when the provider reports no cost. Mock mode is fully functional."""
     out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
-    if not mock(): raise NotImplementedError("Real video provider adapter is not wired until the request shape is verified in an authorised probe.")   # before reserve: no phantom exposure
     w = VIDEO_CEILING_PER_S.get(model, VIDEO_CEILING_PER_S["default"]) * seconds
     ticket = reserve(w, f"{discipline}:{model}")
     try:
         if mock():
             return _mock_media("video", model, prompt, out, discipline, edition, w, [x for x in (image, last_image) if x], exp=0.04 * seconds, seconds=seconds)
-        raise NotImplementedError("Real video provider adapter is not wired until the request shape is verified in an authorised probe.")
+        return _video_real(model, prompt, out, discipline, edition, w, seconds, image, last_image, params)
     except Exception as e:
-        log(kind="video", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)
+        log(kind="video", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, ProviderRejected) else w, error=type(e).__name__)
         raise
     finally:
         release(ticket)
+
+
+def _video_real(model, prompt, out, discipline, edition, w, seconds, image, last_image, params, poll_s=5.0, max_wait_s=900):
+    """OpenRouter async video job (shape from the documented API, VERIFIED ON THE FIRST AUTHORISED PROBE): POST /videos -> id + polling_url -> poll to completed -> download unsigned_urls[0]. Real cost from usage.cost
+    when reported, else the worst case. 4xx = rejected before billing (possible cost 0). A job that outlives max_wait_s keeps its worst-case exposure in the ledger (it may still bill)."""
+    body = {"model": model, "prompt": prompt, "duration": int(seconds), "aspect_ratio": params.get("aspect_ratio", "16:9"), "resolution": params.get("resolution", "480p"), "generate_audio": bool(params.get("generate_audio", False))}
+    frames = []
+    if image: frames.append({"type": "image_url", "image_url": _img_part(image)["image_url"], "frame_type": "first_frame"})
+    if last_image: frames.append({"type": "image_url", "image_url": _img_part(last_image)["image_url"], "frame_type": "last_frame"})
+    if frames: body["frame_images"] = frames
+    if params.get("input_references"): body["input_references"] = [_img_part(r) for r in params["input_references"]]
+    job = _post("/videos", body); jid = job.get("id"); url = job.get("polling_url") or f"/videos/{jid}"; t0 = time.time(); st = job
+    while st.get("status") not in ("completed", "failed", "cancelled", "expired"):
+        if time.time() - t0 > max_wait_s: raise TimeoutError(f"video job {jid} not finished after {max_wait_s}s")
+        time.sleep(poll_s); st = _get(url)
+    if st.get("status") != "completed": raise RuntimeError(f"video job {jid} {st.get('status')}")
+    urls = st.get("unsigned_urls") or []
+    if not urls: raise RuntimeError(f"video job {jid} completed without a download URL")
+    path = _download(urls[0], str(out) + ".mp4"); rep = (st.get("usage") or {}).get("cost")
+    cost = float(rep) if rep is not None else w
+    log(kind="video", model=model, discipline=discipline, edition=edition, cost=cost, estimated=rep is None, job=jid, file=str(path), seconds=seconds)
+    return {"path": str(path), "cost": cost, "media_type": "video/mp4"}
 
 
 def audio(model, prompt, out, *, discipline, seconds=8, edition=None, **params):

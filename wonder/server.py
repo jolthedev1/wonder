@@ -80,7 +80,7 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._local_only():
             return
-        if self.path in ("/api/decision", "/api/link", "/api/approve", "/api/revoke", "/api/change", "/api/pick"):
+        if self.path in ("/api/decision", "/api/link", "/api/approve", "/api/revoke", "/api/change", "/api/pick", "/api/propose", "/api/apply"):
             return self._owner_action()
         if self.path != "/api/feedback":
             return self._send(404, {"error": "not found"})
@@ -104,15 +104,22 @@ class H(BaseHTTPRequestHandler):
     def _owner_action(self):
         try:
             n = int(self.headers.get("Content-Length", 0))
-            data = json.loads(self.rfile.read(n) or b"{}") if 0 <= n <= 8192 else None
+            data = json.loads(self.rfile.read(n) or b"{}") if 0 <= n <= 65536 else None
             if not isinstance(data, dict):
                 return self._send(400, {"error": "bad request"})
             if self.path == "/api/decision":
                 return self._send(200, hq.decide(data.get("edition"), data.get("target"), data.get("verdict"), data.get("note", "")))
             e, a = data.get("edition"), str(data.get("asset", ""))[:80]
-            if self.path == "/api/approve": return self._send(200, hq.approve_asset(e, a, data.get("axis", "creative"), data.get("note", "")))
+            if self.path == "/api/approve":
+                ids = hq.target_assets(e, a) or [a]; out, errs = [], []
+                for i in ids:
+                    try: out.append(hq.approve_asset(e, i, data.get("axis", "creative"), data.get("note", "")))
+                    except ValueError as ex: errs.append(f"{i}: {ex}")
+                return self._send(200, {"approved": len(out), "skipped": errs})
             if self.path == "/api/revoke": return self._send(200, hq.revoke_asset(e, a, data.get("axis", "creative"), data.get("note", "")))
             if self.path == "/api/change": return self._send(200, hq.apply_change(e, a, data.get("instruction", ""), confirm=bool(data.get("confirm"))))
+            if self.path == "/api/propose": return self._send(200, hq.propose_change(e, str(data.get("text", ""))[:800], data.get("target")))
+            if self.path == "/api/apply": return self._send(200, hq.apply_proposal(e, data.get("proposal") or {}, confirm=bool(data.get("confirm"))))
             if self.path == "/api/pick": return self._send(200, hq.proposals_pick(e, str(data.get("world", ""))[:60]))
             ed = hq._edir(data.get("edition"))
             return self._send(200, commerce.link(ed, str(data.get("product", ""))[:60], str(data.get("ref", ""))[:300]))

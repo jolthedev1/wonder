@@ -13,7 +13,7 @@ st, rows = [], []
 def flush():
     global rows
     if rows:
-        t = Table([[Paragraph(inl(c.strip()), B) for c in r] for r in rows], colWidths=[85*mm, 70*mm, 25*mm]); t.setStyle(TableStyle([("GRID", (0,0), (-1,-1), .4, colors.grey), ("BACKGROUND", (0,0), (-1,0), colors.whitesmoke), ("VALIGN", (0,0), (-1,-1), "TOP")])); st.append(t); rows = []
+        n = len(rows[0]); wd = {2: [60*mm, 114*mm], 3: [48*mm, 40*mm, 86*mm], 4: [40*mm, 26*mm, 52*mm, 56*mm]}.get(n, [174*mm / n] * n); SM = ParagraphStyle('sm', parent=B, fontSize=8, leading=10.2, spaceAfter=0); t = Table([[Paragraph(inl(c.strip()), SM) for c in r] for r in rows], colWidths=wd, repeatRows=1); t.setStyle(TableStyle([("GRID", (0,0), (-1,-1), .4, colors.grey), ("BACKGROUND", (0,0), (-1,0), colors.whitesmoke), ("VALIGN", (0,0), (-1,-1), "TOP")])); st.append(t); rows = []
 for ln in open(src).read().splitlines():
     if ln.startswith("|"):
         if set(ln) <= set("|- "): continue

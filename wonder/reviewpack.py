@@ -282,7 +282,11 @@ fetch("/api/state/"+E).then(function(r){return r.json()}).then(function(S){
 document.querySelectorAll(".bar").forEach(function(bar){var t=bar.dataset.t,k=bar.dataset.k;
 function paint(){var d=S.decisions[t];st.textContent=d?(d.verdict+(d.stale?" (stale: edition changed since)":"")+(d.note?": "+d.note:"")):"no decision yet";st.className="st "+(d&&!d.stale?d.verdict:"")}
 var st=document.createElement("span");
-function dec(v,ask){return function(){var n="";if(ask){n=prompt(ask)||"";if(!n)return}post("/api/decision",{edition:E,target:t,verdict:v,note:n}).then(function(r){if(r.target){S.decisions[t]=r;paint()}})}}
+function dec(v,ask){return function(){var n="";if(ask){n=prompt(ask)||"";if(!n)return}
+if(v==="refine"&&S.v2){post("/api/propose",{edition:E,text:n,target:t}).then(function(p){if(p.error){alert(p.error);return}if(p.question){alert("Wonder asks: "+p.question);return}
+var msg="Wonder would change: "+p.plan.map(function(x){return x.asset+" ("+x.reason+")"}).join("; ")+"\nRebuild: "+p.rebuild.join(", ")+"\nEstimated cost: $"+p.estimated_cost_usd+" (guard-enforced)\nProceed?";
+if(confirm(msg))post("/api/apply",{edition:E,proposal:p,confirm:true}).then(function(r){alert(r.error||"Rebuilt; reload to see the new version")})});return}
+if(v==="approve"&&S.v2)post("/api/approve",{edition:E,asset:t});post("/api/decision",{edition:E,target:t,verdict:v,note:n}).then(function(r){if(r.target){S.decisions[t]=r;paint()}})}}
 bar.appendChild(btn("Approve",dec("approve"),"ok"));bar.appendChild(btn("Reject",dec("reject","Why not?")));bar.appendChild(btn("Request change",dec("refine","What should change?")));bar.appendChild(st);
 if(k==="product"){var key=t.split(":")[1],i=document.createElement("input");i.placeholder="Paste Shopify product URL or ID once created in Apliiq";i.value=(S.links[key]||{}).handle||(S.links[key]||{}).id||"";
 var l=btn("Link",function(){post("/api/link",{edition:E,product:key,ref:i.value}).then(function(r){alert(r.error?r.error:"Linked")})});var w=document.createElement("div");w.className="lk";w.appendChild(i);w.appendChild(l);bar.appendChild(w)}

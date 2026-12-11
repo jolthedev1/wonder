@@ -476,5 +476,24 @@
    "verdict"
   ],
   "job": "independent editor of copy (different family from the writer)"
+ },
+ "change_planner": {
+  "stage": "engine",
+  "status": "built",
+  "model": "anthropic/claude-fable-5.2",
+  "effort": "low",
+  "est": 0.08,
+  "max_tokens": 6000,
+  "refs": [
+   4,
+   3
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "targets"
+  ],
+  "job": "turns an owner's plain-language change request into a targeted brief patch plan (preserves everything not mentioned)"
  }
 }

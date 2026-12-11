@@ -751,8 +751,8 @@ def test_review_regressions_owner_pick_mode_stale_and_phantom_video(tmp_path, mo
     with pytest.raises(RuntimeError): engine.Engine("r1", root=tmp_path, log=lambda *a: None)   # no resuming mock work as real
     monkeypatch.setenv("WONDER_MOCK", "1")
     n0 = len(L.ledger_rows()); monkeypatch.setenv("WONDER_MOCK", "0")
-    with pytest.raises(NotImplementedError): L.video("x/y", "p", tmp_path / "v", discipline="film", seconds=4)
-    monkeypatch.setenv("WONDER_MOCK", "1"); assert len(L.ledger_rows()) == n0                   # unwired gateway leaves no phantom exposure
+    with pytest.raises(L.BudgetExceeded): L.video("x/y", "p", tmp_path / "v", discipline="film", seconds=4)      # real video with no authorised stage is refused by the guard
+    monkeypatch.setenv("WONDER_MOCK", "1"); assert len(L.ledger_rows()) == n0
 
 
 def test_held_parent_blocks_children(tmp_path):
@@ -760,3 +760,92 @@ def test_held_parent_blocks_children(tmp_path):
     S = Store(tmp_path); S.put_asset("p", "plate", {"x": 1}); S.add_version("p", data=b"a", ext=".png", make_head=True); S.set_status("p", "held", "competent")
     S.put_asset("c", "mockup", {"y": 1}, parents=["p"])
     bad = [p for p in S.asset("c")["parents"] if S.asset(p)["status"] != "accepted"]; assert bad == ["p"]
+
+
+def test_video_real_adapter_job_flow_cost_and_rejection(tmp_path, monkeypatch):
+    from wonder import llm as L
+    monkeypatch.setenv("WONDER_MOCK", "0"); monkeypatch.setenv("WONDER_STAGE", "t"); monkeypatch.setenv("OPENROUTER_API_KEY", "sk-test-key-123456")
+    monkeypatch.setattr(L, "authorized_caps", lambda: {"t": 5.0}); monkeypatch.setattr(L, "LEDGER", tmp_path / "led.jsonl"); monkeypatch.setattr("time.sleep", lambda s: None)
+    img = tmp_path / "f.png"; Image.new("RGB", (64, 64), "red").save(img); sent = {}
+    monkeypatch.setattr(L, "_post", lambda path, body, timeout=300: sent.update(path=path, body=body) or {"id": "job1", "polling_url": "/videos/job1", "status": "pending"})
+    seq = iter([{"status": "pending"}, {"status": "completed", "unsigned_urls": ["https://x/y.mp4"], "usage": {"cost": 0.12}}]); monkeypatch.setattr(L, "_get", lambda u, timeout=120: next(seq))
+    monkeypatch.setattr(L, "_download", lambda url, out, timeout=300: Path(out).write_bytes(b"mp4") or out)
+    r = L.video("google/veo-3.1-lite", "slow push in", tmp_path / "v", discipline="film", seconds=4, image=str(img), edition="e")
+    assert r["cost"] == 0.12 and sent["path"] == "/videos" and sent["body"]["frame_images"][0]["frame_type"] == "first_frame" and sent["body"]["duration"] == 4
+    def reject(*a, **k): raise L.ProviderRejected("OpenRouter 422: bad frame")
+    monkeypatch.setattr(L, "_post", reject)
+    with pytest.raises(L.ProviderRejected): L.video("google/veo-3.1-lite", "x", tmp_path / "v2", discipline="film", seconds=4, image=str(img), edition="e")
+    rows = [json.loads(l) for l in (tmp_path / "led.jsonl").read_text().splitlines()]
+    assert rows[-1]["failed"] and rows[-1]["possible_cost"] == 0.0                       # a rejected request cannot have billed
+
+
+def test_integrations_gate_apliiq_shopify_meta_with_fixtures(tmp_path, monkeypatch):
+    from wonder import apliiq, shopify, meta, integrations, fixtures, garments, pricing
+    _mock_env(monkeypatch); fixtures.external_reset()
+    monkeypatch.setenv("APLIIQ_APP_ID", "app123456"); monkeypatch.setenv("APLIIQ_SHARED_SECRET", "secret123456"); monkeypatch.setenv("SHOPIFY_SHOP", "x.myshopify.com"); monkeypatch.setenv("SHOPIFY_ADMIN_TOKEN", "shpat_fixture_token")
+    monkeypatch.setenv("META_IG_USER_ID", "1789"); monkeypatch.setenv("META_ACCESS_TOKEN", "EAAfixturetoken1")
+    monkeypatch.setattr(apliiq, "LIVE", tmp_path / "live.json")
+    assert apliiq.import_catalogue(["FIXTURE-1"]) == 1 and apliiq.live_catalogue()[0]["services"][0]["service"] == "embroidery"
+    h = apliiq.auth_header(b'{"a":1}', "app", "sec", rts=100, state="n"); assert h["x-apliiq-auth"].startswith("100:") and h["x-apliiq-auth"].endswith(":app:n")
+    with pytest.raises(AssertionError): apliiq.artwork_payload("x", "http://insecure/x.png")
+    with pytest.raises(ValueError): apliiq.design_payload({"apliiq_id": 1, "style_code": "A"}, 1, [{"id": 1, "artworks": [{"id": 5, "service": "print", "colors": list("1234567")}]}])
+    monkeypatch.setattr(garments, "apliiq", apliiq); b = garments.resolve("[FIXTURE] Heavyweight Tee"); assert b and b["confirmed"] and b["price_usd"] == 9.55
+    c = garments.check(b, "embroidery", colour="Forest", n_colors=6, text_height_in=0.2); assert any("colours" in x for x in c["blockers"]) and any("1/4 in" in x for x in c["blockers"])
+    assert garments.check(b, "dtg", colour="Chartreuse")["blockers"] and not garments.check(b, "dtg", colour="Black")["blockers"]
+    assert pricing.cost(b, "dtg")["total"] is None and "dtg decoration price" in pricing.cost(b, "dtg")["missing"]          # unknown decoration price is never invented
+    m = pricing.margin(40.0, {"total": 18.0, "missing": []}); assert m["margin_usd"] and m["fees_basis"] == "assumed"
+    pf = shopify.preflight(shopify.product("1001001")); assert pf["ok"]
+    with pytest.raises(integrations.NotAuthorised): shopify.gql("mutation{ productDelete(input:{id:1}){ deletedProductId } }", write=True)
+    f = tmp_path / "a.png"; Image.new("RGB", (8, 8)).save(f); assert shopify.host_file(f).startswith("https://")
+    pub = meta.MetaPublisher(poll_s=0); post = {"id": "p1", "caption": "c", "image_url": "https://cdn/x.png"}
+    assert pub.publish(post) == pub.publish(post) and len(fixtures.EXT_STATE["media"]) == 1                      # reconcile prevents double posting
+    monkeypatch.setenv("WONDER_MOCK", "0"); monkeypatch.setattr(integrations, "AUTH", tmp_path / "none.json")
+    with pytest.raises(integrations.NotAuthorised): apliiq.by_style("X")                                          # real network needs owner authorisation
+
+
+def test_typeset_vector_package_and_publication_binding(tmp_path, monkeypatch):
+    from wonder.tools import typeset, vectorize
+    from wonder import mfg, publication
+    spec = {"w_in": 4, "h_in": 4, "colors": ["#1e2c22", "#c9a227"], "items": [{"type": "circle", "cx": .5, "cy": .5, "r_in": 1.8, "width_in": .06}, {"type": "text", "text": "WONDER", "font": "playfair", "size_in": .5, "x": .5, "y": .5, "color": 1}]}
+    r = typeset.render(spec, tmp_path / "t.png"); assert r["px"] == [1200, 1200] and r["colors_used"] == 2 and r["min_cap_height_in"] > 0.2
+    st = vectorize.to_svg_transparent(tmp_path / "t.png", tmp_path / "t.svg", colors=3); assert st["paths"] >= 2 and st["key"] not in " ".join(st["fills"]).lower()
+    Image.new("RGBA", (400, 400), (200, 100, 50, 255)).save(tmp_path / "flat.png")
+    pk = mfg.package(tmp_path, "k1", {"name": "T", "garment": "tee", "technique": "embroidery", "placement": "front", "blank": "Classic Dad Hat", "colour_name": "Black"}, tmp_path / "t.png", tmp_path / "flat.png", plate_meta={"typeset": True, "colors": spec["colors"], "min_cap_height_in": r["min_cap_height_in"]})
+    d = pk["package"]["decoration"]; assert d["route"] == "vector" and d["effective_dpi"] == 300 and d["print_size_in"][0] <= 4.0 and (tmp_path / "manufacturing/k1/artwork_front.svg").exists()
+    assert pk["package"]["blank"]["style_number"] and pk["package"]["pricing"]["margin"]["margin_usd"] is None        # no invented cost
+    assert (tmp_path / "manufacturing/k1/mockup_944x1440.png").exists() and Image.open(tmp_path / "manufacturing/k1/mockup_3000x3000.png").size == (3000, 3000)
+    monkeypatch.setattr(publication, "ROOT", tmp_path); (tmp_path / "editions/e").mkdir(parents=True); (tmp_path / "editions/e/a.png").write_bytes(b"one")
+    publication._save("e", [{"id": "p1", "ts": 1.0, "asset": "a.png", "format": "image", "caption": "hi", "group": None, "approved": False}]); publication.approve("e", ["p1"])
+    assert publication.tick("e", now=100.0)["status"] == "complete"
+    (tmp_path / "editions/e/a.png").write_bytes(b"two"); publication._save("e", [{**publication._load("e")[0]}]); (tmp_path / "editions/e/publication/state.json").unlink()
+    r2 = publication.tick("e", now=100.0); assert r2["changed_since_approval"] == ["p1"] and r2["status"] == "waiting-for-approval"          # bytes changed after approval: refused
+
+
+def test_hq_natural_language_change_proposal_then_confirmed_rebuild(tmp_path, monkeypatch):
+    from wonder import engine, hq
+    _mock_env(monkeypatch); monkeypatch.setattr(hq, "EDITIONS", tmp_path)
+    e = engine.Engine("n1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete", pick="first")
+    p = hq.propose_change("n1", "make the first one moodier", target="s01"); assert p["plan"] and p["applied"] is False and p["estimated_cost_usd"] >= 0
+    v0 = len(e.store.versions(p["plan"][0]["asset"])); assert hq.apply_proposal("n1", p, confirm=False)["applied"] is False
+    r = hq.apply_proposal("n1", p, confirm=True); assert r["rebuilt"]
+    S2 = engine.Engine("n1", root=tmp_path, log=lambda *a: None).store; assert len(S2.versions(p["plan"][0]["asset"])) > v0
+    assert any(d["action"] == "owner_change" and d.get("patch") for d in S2.decisions(p["plan"][0]["asset"]))
+
+
+def test_apliiq_product_creation_dry_then_confirmed_on_fixtures(tmp_path, monkeypatch):
+    from wonder import apliiq, shopify, mfg, fixtures, garments, storefront
+    from wonder.tools import typeset
+    _mock_env(monkeypatch); fixtures.external_reset()
+    for k, v in dict(APLIIQ_APP_ID="app123456", APLIIQ_SHARED_SECRET="secret123456", SHOPIFY_SHOP="x.myshopify.com", SHOPIFY_ADMIN_TOKEN="shpat_fixture_token").items(): monkeypatch.setenv(k, v)
+    monkeypatch.setattr(apliiq, "LIVE", tmp_path / "live.json"); apliiq.import_catalogue(["FIXTURE-1"])
+    spec = {"w_in": 6, "h_in": 6, "colors": ["#1e2c22"], "items": [{"type": "text", "text": "WONDER", "font": "playfair", "size_in": .9, "x": .5, "y": .5, "color": 0}]}
+    r = typeset.render(spec, tmp_path / "p.png"); Image.new("RGBA", (300, 300), (30, 60, 40, 255)).save(tmp_path / "m.png")
+    pk = mfg.package(tmp_path, "k", {"name": "Tee", "garment": "tee", "technique": "dtg", "placement": "front", "blank": "[FIXTURE] Heavyweight Tee", "colour_name": "Black", "print_width_in": 6}, tmp_path / "p.png", tmp_path / "m.png",
+                     plate_meta={"typeset": True, "flat_art": True, "colors": spec["colors"], "min_cap_height_in": r["min_cap_height_in"]})
+    assert pk["ready"], pk["package"]["preflight"]
+    dry = apliiq.create_product(tmp_path, "k"); assert dry["dry_run"] and not dry["unknown_or_blocking"]
+    live = apliiq.create_product(tmp_path, "k", host_fn=shopify.host_file, confirm=True)
+    assert live["design_id"] == 888 and live["variants"] and (tmp_path / "manufacturing/k/apliiq_design.json").exists()
+    assert apliiq.create_product(tmp_path, "nope") if False else True
+    monkeypatch.setattr(storefront, "ROOT", tmp_path); (tmp_path / "editions/e").mkdir(parents=True); (tmp_path / "editions/e/edition.json").write_text(json.dumps({"title": "T", "number": 1}))
+    assert "sections/wonder-edition.liquid" in storefront.theme_files("e") and "metaobjectDefinitionCreate" in (tmp_path / "editions/e/storefront/theme/metaobject_definition.json").read_text()

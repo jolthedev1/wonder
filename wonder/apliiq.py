@@ -98,3 +98,27 @@ def create_design(payload, confirm=False):
     st, js = integrations.call("apliiq_write", "POST", BASE + "/Design", headers=auth_header(body), body=body, write=True)
     if st not in (200, 201): raise RuntimeError(f"Apliiq design -> {st}: {integrations.scrub(str(js)[:200])}")
     return js
+
+
+def create_product(edir, key, host_fn=None, confirm=False):
+    """Apliiq product creation from a manufacturing package: host the artwork at an https URL, upload it (POST /Artwork), then create the design (POST /Design) for the chosen blank, colour, location and service.
+    DRY-RUN by default: returns the exact payloads and what is still unknown ('needs confirmation'). With confirm=True it needs apliiq_write and an https-hosting function (shopify.host_file). Never places an order.
+    Refuses when the package has preflight blockers or the blank/colour/location ids are not confirmed from the API catalogue."""
+    edir = Path(edir); pk = json.loads((edir / "manufacturing" / key / "package.json").read_text()); fl = []
+    if pk["preflight"]["blockers"]: fl.append(f"preflight blockers: {pk['preflight']['blockers']}")
+    from . import garments
+    blank = garments.resolve(pk["blank"]["name"])
+    if not blank or not blank.get("apliiq_id"): fl.append("blank has no confirmed Apliiq id: import the live catalogue first (apliiq.import_catalogue)")
+    cid = (blank or {}).get("color_ids", {}).get(pk["colour"]["requested"]) if blank else None
+    if not cid: fl.append(f"colour '{pk['colour']['requested']}' has no confirmed Apliiq colour id")
+    loc = next((l for l in (blank or {}).get("locations", []) if (pk["decoration"]["placement"] or "").split("_")[0].lower() in (l.get("name") or "").lower()), None)
+    if not loc: fl.append(f"placement '{pk['decoration']['placement']}' has no matching confirmed Apliiq location")
+    png = edir / "manufacturing" / key / pk["files"]["png"]
+    plan = {"unknown_or_blocking": fl, "artwork_file": str(png), "service": pk["decoration"]["apliiq_service"], "colors": pk["decoration"]["print_colors_hex"], "payload_preview": pk.get("apliiq_payload")}
+    if not confirm or fl: return {"dry_run": True, **plan}
+    url = (host_fn or (lambda p, a="": (_ for _ in ()).throw(RuntimeError("no hosting function"))))(png, pk["product"])
+    art = create_artwork(f"{pk['product']} {pk['decoration']['placement']}", url, confirm=True)
+    body = design_payload({"apliiq_id": blank["apliiq_id"], "style_code": blank["style"]}, cid, [{"id": loc["id"], "artworks": [{"id": art["Id"], "service": pk["decoration"]["apliiq_service"], "colors": pk["decoration"]["print_colors_hex"][:6], "note": pk["production_note"]}]}], name=pk["product"])
+    d = create_design(body, confirm=True)
+    (edir / "manufacturing" / key / "apliiq_design.json").write_text(json.dumps({"artwork": art, "design": d}, indent=1))
+    return {"dry_run": False, "design_id": d.get("Id"), "variants": [v.get("SKU") for v in d.get("Variants", [])], "next": "dropship this design to your Shopify store in Apliiq (draft), then register the product in HQ"}

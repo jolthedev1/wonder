@@ -121,3 +121,7 @@ Spend: nothing since the owner's hold; lifetime ≈ $6.34; every stage closed; `
 - Apliiq blanks, colours, print areas, minimum resolution, prices: needs confirmation (owner). Generated art is experimental, not commercially cleared. Wordmark provisional.
 - Hard stop beyond our guard: owner may set a credit limit on the OpenRouter key.
 - $12 is the engine-enforced edition cap; $17-19 is the unconstrained worst case if every bound were hit (not reachable under the cap).
+
+
+## PLATFORM READINESS AUDIT, 2026-12-11 (no spend)
+See `knowledge/readiness-audit.md` (matrix, remaining development, owner asks). Built this round: `integrations.py` (authorised external gateway), `apliiq.py`, `garments.py`, `pricing.py`, `mfg.py`, `shopify.py`, `meta.py`, `publication.py`, `doctor.py`, `tools/typeset.py`, four new finishing recipes, bible/typeplate/on-body crafts, real video adapter, natural-language change proposals. 62 tests pass. Mock ledger isolated per test (it had been shared and committed).

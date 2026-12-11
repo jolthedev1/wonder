@@ -53,7 +53,7 @@ def state(eid):
         latest[r["target"]] = {**r, "stale": r.get("manifest") != h}
     links = json.loads((d / "storefront" / "links.json").read_text()) if (d / "storefront" / "links.json").exists() else {}
     refs = [r for r in _rows(d / "reviews" / "refinements.jsonl") if r.get("status") == "open"]
-    return {"manifest": h, "decisions": latest, "links": links, "open_refinements": len(refs)}
+    return {"manifest": h, "decisions": latest, "links": links, "open_refinements": len(refs), "v2": (d / "store").exists()}
 
 
 def next_action(eid):
@@ -139,15 +139,52 @@ def change_plan(eid, aid, instruction):
             "estimated_cost_usd": cost, "note": "estimate only; the guard enforces the real cap. Nothing is spent until you confirm."}
 
 
-def apply_change(eid, aid, instruction, confirm=False, cap_usd=2.0):
+def target_assets(eid, target):
+    """Map a pack target ('product:a1', an image path like assets/out/s03.png, or an asset id) to store asset ids."""
+    S = _store(eid); t = str(target)
+    if t in S.ids(): return [t]
+    if t.startswith("product:"): k = t.split(":", 1)[1]; return [i for i in (f"{k}_plate", f"{k}_mockup", f"{k}_onbody") if i in S.ids()]
+    stem = Path(t).stem
+    return [stem] if stem in S.ids() else []
+
+
+def propose_change(eid, text, target=None):
+    """Turn a plain-language owner request into a TARGETED change plan (a model call by the art director role; costs a few cents under an authorised stage, nothing otherwise). The plan lists which asset briefs
+    change and how, what must be preserved, and the rebuild set with an estimated cost: the owner confirms before anything is rebuilt. If the request is ambiguous the plan carries a question instead of guesses."""
+    from . import crew
+    S = _store(eid); ids = target_assets(eid, target) if target else [i for i in S.ids() if S.asset(i)["kind"] not in ("identity", "mood")]
+    if not ids: raise ValueError("unknown target")
+    ctx = {i: {k: v for k, v in S.asset(i)["brief"].items() if k not in ("variants",)} for i in ids[:14]}
+    r = crew.call("change_planner", "OWNER CHANGE REQUEST. Decide which of these assets' briefs must change, and how: change only what the request needs and PRESERVE everything else (the owner's wording overrides the keep-best rule). "
+                  "Return JSON {\"targets\": [{\"asset\": id, \"brief_patch\": {field: new value}, \"reason\": \"\"}], \"preserve\": [...], \"question\": null or a clarifying question if the request is ambiguous}.\n\n"
+                  f"REQUEST: {str(text)[:800]}\n\nASSET BRIEFS: {json.dumps(ctx)[:7000]}", edition=eid)
+    tg = [t for t in r.get("targets", []) if t.get("asset") in S.ids() and isinstance(t.get("brief_patch"), dict)]
+    plan = [{"asset": t["asset"], "brief_patch": t["brief_patch"], "reason": t.get("reason", ""), **change_plan(eid, t["asset"], text)} for t in tg]
+    rebuild = sorted({i for p in plan for i in p["rebuild"]})
+    return {"request": text, "question": r.get("question"), "preserve": r.get("preserve", []), "plan": plan, "rebuild": rebuild, "estimated_cost_usd": round(sum(p["estimated_cost_usd"] for p in plan), 2), "applied": False}
+
+
+def apply_proposal(eid, proposal, confirm=False, cap_usd=3.0):
+    """Apply a confirmed proposal: patch briefs (each patch recorded as an owner decision), then rebuild only stale assets within an ADDITIONAL cap. Not confirmed = nothing changes."""
+    if not confirm: return {**proposal, "applied": False}
+    S = _store(eid)
+    for p in proposal["plan"]:
+        a = S.asset(p["asset"])
+        if not a: continue
+        S.put_asset(p["asset"], a["kind"], {**a["brief"], **p["brief_patch"], "owner_request": proposal["request"]}, a["parents"], a.get("soft_parents", ()), department=a.get("department"))
+        S.decide(p["asset"], "owner_change", proposal["request"], by="owner", patch=p["brief_patch"])
+    return apply_change(eid, proposal["plan"][0]["asset"] if proposal["plan"] else "", proposal["request"], confirm=True, cap_usd=cap_usd, _already_patched=True) if proposal["plan"] else {"applied": True, "rebuilt": False}
+
+
+def apply_change(eid, aid, instruction, confirm=False, cap_usd=2.0, _already_patched=False):
     """With confirm=True: record the owner instruction, update the brief, and rebuild ONLY stale assets under a bounded budget. Owner instruction overrides the keep-best rule: the newest version becomes head.
     Spending still needs an authorised stage; without one the rebuild is refused by the guard and the asset is left pending (instruction recorded)."""
     plan = change_plan(eid, aid, instruction)
     if not confirm: return {**plan, "applied": False}
     from . import engine
     S = _store(eid); a = S.asset(aid); instr = " ".join(str(instruction).split())[:1000]
-    S.put_asset(aid, a["kind"], {**a["brief"], **({"prompt": a["brief"]["prompt"] + f" OWNER REQUEST: {instr}"} if "prompt" in a["brief"] else {}), "owner_request": instr}, a["parents"], a.get("soft_parents", ()), department=a.get("department"))
-    S.decide(aid, "owner_change", instr, by="owner")
+    if not _already_patched: S.put_asset(aid, a["kind"], {**a["brief"], **({"prompt": a["brief"]["prompt"] + f" OWNER REQUEST: {instr}"} if "prompt" in a["brief"] else {}), "owner_request": instr}, a["parents"], a.get("soft_parents", ()), department=a.get("department"))
+    if not _already_patched: S.decide(aid, "owner_change", instr, by="owner")
     from . import llm
     e = engine.Engine(eid, cap_usd=llm.spent_upper(llm.stage_now() if hasattr(llm, 'stage_now') else ('mock' if llm.mock() else os.environ.get('WONDER_STAGE', 'none')), edition=eid) + cap_usd, root=_edir(eid).parent)   # cap_usd is ADDITIONAL to what the edition already spent
     try: e._build_all()
