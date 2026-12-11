@@ -662,7 +662,7 @@ def test_engine_end_to_end_on_mocks_resumes_and_stays_within_cap(tmp_path, monke
     ed = json.loads((e.dir / "edition.json").read_text()); assert ed["kind"] == "proposals" and ed["audit_sample"] and ed["proposals"]
     e2 = engine.Engine("t1", cap_usd=12.0, root=tmp_path / "eds", log=lambda *a: None, ledger_path=tmp_path / "lc.jsonl"); n0 = len(L.ledger_rows())
     assert e2.proposals()["state"] == "awaiting_owner_choice" and len(L.ledger_rows()) == n0      # resume spends nothing again
-    out = e2.run(through="complete")
+    out = e2.run(through="complete", pick="first")
     final = json.loads((e2.dir / "edition.json").read_text())
     assert final["kind"] == "normal" and final["products"] and final["barrier"]["tiles"] and final["grid"]["file"] and final["production"]["states"]
     assert final["costs"]["total_usd"] <= 12.0 and final["costs"]["estimated_usd"] > 0
@@ -674,7 +674,7 @@ def test_hq_closure_approvals_and_change_request(tmp_path, monkeypatch):
     from wonder import fixtures, engine, hq, llm as L
     monkeypatch.setenv("WONDER_MOCK", "1"); monkeypatch.setenv("WONDER_MOCK_CAP_USD", "50"); fixtures.reset()
     monkeypatch.setattr(hq, "EDITIONS", tmp_path); monkeypatch.setattr("wonder.engine.EDITIONS", tmp_path)
-    e = engine.Engine("h1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "lc.jsonl"); e.run(through="complete")
+    e = engine.Engine("h1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "lc.jsonl"); e.run(through="complete", pick="first")
     S = e.store; aid = "a1_mockup"
     assert S.state_of("s01") in ("accepted", "held", "built", "incomplete", "killed")
     with pytest.raises(ValueError): hq.approve_asset("h1", aid, "commercial")                 # commercial needs creative first
@@ -695,7 +695,7 @@ def test_engine_tiny_budget_yields_incomplete_never_accepted(tmp_path, monkeypat
     from wonder import engine
     _mock_env(monkeypatch)
     e = engine.Engine("b1", cap_usd=0.9, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl")
-    r = e.run(through="complete")
+    r = e.run(through="complete", pick="first")
     ed = json.loads((e.dir / "edition.json").read_text())
     if ed.get("kind") == "normal":
         assert ed["status"].startswith(("INCOMPLETE", "NEEDS DECISIONS", "NOT READY")), ed["status"]      # never "COMPLETE" on an exhausted budget
@@ -709,13 +709,13 @@ def test_engine_survives_provider_outage_on_images_and_resumes(tmp_path, monkeyp
     _mock_env(monkeypatch)
     L.FAULTS[:] = [{"match": "image:", "times": 4, "exc": RuntimeError("provider 503")}]
     try:
-        e = engine.Engine("o1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete")
+        e = engine.Engine("o1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete", pick="first")
     finally:
         L.FAULTS[:] = []
     ed = json.loads((e.dir / "edition.json").read_text())
     assert ed["kind"] in ("normal", "proposals")
     if ed["kind"] == "normal": assert ed["costs"]["failed_calls"] >= 1                         # failures are recorded, not swallowed
-    e2 = engine.Engine("o1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e2.run(through="complete")   # resume completes whatever was pending
+    e2 = engine.Engine("o1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e2.run(through="complete", pick="first")   # resume completes whatever was pending
 
 
 def test_engine_corrupt_state_file_fails_loud_not_silent(tmp_path, monkeypatch):
@@ -728,5 +728,34 @@ def test_engine_corrupt_state_file_fails_loud_not_silent(tmp_path, monkeypatch):
 def test_gate_reject_all_stops_without_production(tmp_path, monkeypatch):
     from wonder import engine, fixtures
     _mock_env(monkeypatch); fixtures.queue("ecd", {"decision": "reject_all", "selected": [], "why": "none good enough"})
-    e = engine.Engine("g1", root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); r = e.run(through="complete")
+    e = engine.Engine("g1", root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); r = e.run(through="complete", pick="first")
     assert r["state"] == "stopped" and not (e.dir / "store").exists() or not list((e.dir / "store").glob("*/asset.json"))
+
+
+def test_review_regressions_owner_pick_mode_stale_and_phantom_video(tmp_path, monkeypatch):
+    from wonder import engine, llm as L, hq
+    _mock_env(monkeypatch)
+    e = engine.Engine("r1", root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl")
+    r = e.run(through="complete")                                                           # no explicit pick: must NOT start production
+    assert r["state"] == "awaiting_owner_choice" and not [i for i in e.store.ids() if not i.startswith("mood_")]
+    monkeypatch.setattr(hq, "EDITIONS", tmp_path); hq.proposals_pick("r1", r["proposals"][0])
+    e2 = engine.Engine("r1", root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e2.run(through="complete")
+    assert "s01" in e2.store.ids() and sum(1 for d in e2.store.decisions("edition") if d["action"] == "owner_pick") == 1
+    S = e2.store; aid = "a1_mockup"
+    if S.asset(aid)["status"] == "accepted":
+        hq.approve_asset("r1", aid)
+        S.put_asset(aid, "mockup", {**S.asset(aid)["brief"], "colour": "#000001"}, S.asset(aid)["parents"], department="apparel")
+        assert not S.approval_valid(aid) and S.state_of(aid) == "stale"                       # brief change invalidates immediately, before any rebuild
+    monkeypatch.setenv("WONDER_MOCK", "0")
+    with pytest.raises(RuntimeError): engine.Engine("r1", root=tmp_path, log=lambda *a: None)   # no resuming mock work as real
+    monkeypatch.setenv("WONDER_MOCK", "1")
+    n0 = len(L.ledger_rows()); monkeypatch.setenv("WONDER_MOCK", "0")
+    with pytest.raises(NotImplementedError): L.video("x/y", "p", tmp_path / "v", discipline="film", seconds=4)
+    monkeypatch.setenv("WONDER_MOCK", "1"); assert len(L.ledger_rows()) == n0                   # unwired gateway leaves no phantom exposure
+
+
+def test_held_parent_blocks_children(tmp_path):
+    from wonder.store import Store
+    S = Store(tmp_path); S.put_asset("p", "plate", {"x": 1}); S.add_version("p", data=b"a", ext=".png", make_head=True); S.set_status("p", "held", "competent")
+    S.put_asset("c", "mockup", {"y": 1}, parents=["p"])
+    bad = [p for p in S.asset("c")["parents"] if S.asset(p)["status"] != "accepted"]; assert bad == ["p"]

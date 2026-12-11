@@ -78,7 +78,7 @@ def gate0(premises, edition, judge=None, keep=8, rounds=2, pool=16):
     text = "\n".join(f"{p['id']} [{p.get('method')}]: {p['stranger']} | image: {p.get('image', '')} | transformation: {p.get('transformation', '')}" for p in ranked[:max(keep * 3, 24)])
     d = _ecd("Gate 0: concept selection. Premises are listed best-ranked first by an independent tournament (evidence, not a verdict). Choose at most %d to develop, or NONE if none is genuinely good enough "
              "(Wonder: extraordinary imagination with complete seriousness; charming, beautiful, broadly appealing, sophisticated, never quiet conceptual art). Judge the proposition: could it carry 8-16 compelling pieces and desirable apparel? "
-             "Preserve distinctive unconventional ideas the tournament may have undervalued. Return JSON {\"decision\": \"go|more|reject_all\", \"selected\": [ids], \"potential\": {id: \"high|normal|low\"}, \"why\": \"\", \"new_lenses\": \"if more\"}\n\n" % keep + text, edition)
+             "Preserve distinctive unconventional ideas the tournament may have undervalued. Before deciding, argue the strongest case that a stranger would scroll past each finalist, then weigh it. Return JSON {\"decision\": \"go|more|reject_all\", \"selected\": [ids], \"potential\": {id: \"high|normal|low\"}, \"why\": \"\", \"new_lenses\": \"if more\"}\n\n" % keep + text, edition)
     d["selected"] = [i for i in d.get("selected", []) if any(p["id"] == i for p in premises)][:keep]
     if d.get("decision") == "go" and not d["selected"]: d["decision"] = "reject_all"
     return d
@@ -102,4 +102,4 @@ def gate2(world, identities, sheet, edition):
 def gate4(report, edition):
     """Edition decision with the blind magazine test and department reviews as evidence."""
     return _ecd("Gate 4: edition decision. Evidence: magazine test, department reviews, costs, items held or incomplete. Decide ready | revise | not_ready. For revise give targeted commissions "
-                "[{\"asset\": id, \"note\": what to change}] (at most 3). Never call an edition ready with weak or incomplete lead pieces. Return JSON {\"decision\": \"ready|revise|not_ready\", \"commissions\": [], \"why\": \"\"}\n\n" + json.dumps(report)[:7000], edition)
+                "[{\"asset\": id, \"note\": what to change}] (at most 3). First argue the three strongest reasons a stranger would scroll past this edition, name another publication it resembles, and say which items you would pay for. Never call an edition ready with weak or incomplete lead pieces. Return JSON {\"decision\": \"ready|revise|not_ready\", \"commissions\": [], \"why\": \"\"}\n\n" + json.dumps(report)[:14000], edition)

@@ -161,7 +161,8 @@ class Store:
         _seen = _seen or set()
         if aid in _seen: return "cycle"
         _seen = _seen | {aid}
-        return _h(aid, v["sha"], v["brief_hash"], *[self.closure_hash(p, _seen) for p in sorted(a.get("parents") or []) if self.asset(p)])
+        fp = self.path(aid); sha = hashlib.sha256(fp.read_bytes()).hexdigest()[:16] if fp and fp.exists() else v["sha"]
+        return _h(aid, sha, v["brief_hash"], a["brief_hash"], *[self.closure_hash(p, _seen) for p in sorted(a.get("parents") or []) if self.asset(p)])
 
     # ---------- decisions, approvals
     def decide(self, target, action, why="", by="system", **extra):
@@ -201,9 +202,11 @@ class Store:
         a = self.asset(aid)
         if not a: return "unknown"
         if a["status"] in ("killed", "incomplete") or not a.get("head"): return a["status"] if a["status"] != "built" else "pending"
+        if self.is_stale(aid): return "stale"
+        if a["status"] == "held": return "held"       # an owner approval of held work is recorded in decisions, never presented as accepted
         if self.approval_valid(aid, "commercial"): return "commercially-cleared"
         if self.approval_valid(aid, "creative"): return "owner-approved"
-        return "built" if a["status"] == "pending" else a["status"]
+        return "built" if a["status"] == "pending" else a["status"]     # held stays "held" even if owner-approved: see held_approved()
 
     # ---------- reporting
     def trace(self, aid, depth=0):

@@ -7,6 +7,7 @@ from . import llm
 from .tools import artwork, barrier, grid, media
 
 CONFIRM = "needs confirmation"
+LEVEL = {"exceptional": 4, "strong": 3, "competent": 2, "weak": 1}
 
 
 def _out(eng, aid, name=None):
@@ -27,7 +28,7 @@ def build(eng):
     photos = []
     for aid in S.ids():
         a = S.asset(aid)
-        if a["kind"] == "still" and aid != "barrier_pano" and a["status"] in ("accepted", "held"):
+        if a["kind"] == "still" and aid != "barrier_pano" and a["status"] in ("accepted", "held") and not S.is_stale(aid):
             photos.append({"id": aid, "file": _out(eng, aid), "caption": caps.get(aid, ""), "state": S.state_of(aid), "department": a.get("department"), "level": (verd[aid] or {}).get("level"), "slot": a["brief"].get("slot")})
     products = []
     for aid in S.ids():
@@ -35,7 +36,7 @@ def build(eng):
         if a["kind"] != "mockup": continue
         b = a["brief"]; plate = b["plate_asset"]; pfile = _out(eng, plate, f"{plate}.png"); mfile = _out(eng, aid)
         dl = None
-        if pfile and a["status"] in ("accepted", "held"):
+        if pfile and a["status"] == "accepted" and S.asset(plate)["status"] == "accepted":      # packages only for accepted work
             z = eng.dir / "assets" / "out" / f"{aid}_package.zip"
             spec = {"product": b.get("name"), "garment": b.get("garment"), "placement": b.get("placement"), "technique": b.get("technique"), "supplier": CONFIRM, "blank_sku": CONFIRM, "print_area": CONFIRM,
                     "min_resolution": CONFIRM, "artwork_status": "conceptual (experimental generated art; not commercially cleared)", "provenance": S.head(plate)["model"] if S.head(plate) else None}
@@ -58,7 +59,8 @@ def build(eng):
             f = _out(eng, aid); mediaL.append({"id": aid, "type": "video", "file": f, "purpose": "film with sound", "caption": caps.get(aid.replace("_final", ""), ""), "alt": "", "probe": media.probe(eng.dir / f), "state": S.state_of(aid)})
     posts = []
     if bar.get("tiles"): posts += list(reversed([str(eng.dir / t) for t in bar["tiles"]]))        # newest-first grid: panel 1 is posted last
-    posts += [str(eng.dir / p["file"]) for p in photos if p["file"]][:6] + [str(eng.dir / m["mockups"][0]["file"]) for m in products if m["mockups"]][:2]
+    OK = ("accepted", "owner-approved", "commercially-cleared")       # held or unjudged work is never proposed for posting; order is a proposal for the owner/ECD to change
+    posts += [str(eng.dir / p["file"]) for p in photos if p["file"] and p["state"] in OK][:6] + [str(eng.dir / m["mockups"][0]["file"]) for m in products if m["mockups"] and m["state"] in OK][:2]
     gfile = None
     if len(posts) >= 3:
         posts = posts[:len(posts) // 3 * 3]; g = eng.dir / "assets" / "out" / "grid.png"; grid.render_grid(posts, g); gfile = str(g.relative_to(eng.dir))
@@ -67,20 +69,24 @@ def build(eng):
     mine = [r for r in rows if r.get("edition") == eng.id]
     est = round(sum(float(r.get("cost") or 0) for r in mine if r.get("estimated")), 4); meas = round(sum(float(r.get("cost") or 0) for r in mine if not r.get("estimated")), 4)
     fails = sum(1 for r in mine if r.get("failed"))
-    unfinished = {i: S.state_of(i) for i in S.ids() if S.state_of(i) in ("held", "incomplete", "killed", "pending")}
+    unfinished = {i: S.state_of(i) for i in S.ids() if S.state_of(i) in ("held", "incomplete", "killed", "pending", "built", "stale")}
+    if not S.head("copy"): unfinished["copy"] = "missing"
+    held_ok = [i for i in S.ids() if S.asset(i)["status"] == "held" and S.approval_valid(i, "creative")]
     lead_bad = [i for i in unfinished if i in ("barrier_final",) or i.startswith("s0")][:99]
     g4 = (st.get("gate4") or {}).get("decision")
     status = "INCOMPLETE: budget or failures left unfinished work" if any(v == "incomplete" for v in unfinished.values()) else ("NEEDS DECISIONS: held or killed work remains" if unfinished else "COMPLETE: all assets accepted internally; awaiting owner review")
+    if g4 == "revise" and not eng.st.get("revised"): status = "NEEDS DECISIONS: the executive creative director asked for revisions that have not been made"
+    if g4 == "revise" and eng.st.get("revised"): status = "NEEDS DECISIONS: revised once after gate 4 and not re-assessed; " + status
     if g4 == "not_ready": status = "NOT READY: the executive creative director judged the edition not ready"
     prop = next((p for p in st.get("identities", []) if p["world"]["id"] == st.get("pick")), None)
     ed = {"schema": 1, "id": eng.id, "kind": "normal", "title": ((prop or {}).get("world", {}).get("name") or eng.id), "status": status,
           "premise": ((prop or {}).get("world", {}).get("bible", {}) or {}).get("premise", ""), "overview": json.dumps((prop or {}).get("identity", {}))[:900],
-          "art_direction": (prop or {}).get("gate2", {}).get("why", ""), "palette": ((prop or {}).get("identity", {}) or {}).get("palette", []), "hero": [{"file": p["file"], "caption": p["caption"]} for p in photos[:1] if p["file"]],
+          "art_direction": (prop or {}).get("gate2", {}).get("why", ""), "palette": ((prop or {}).get("identity", {}) or {}).get("palette", []), "hero": [{"file": p["file"], "caption": p["caption"]} for p in sorted([x for x in photos if x["state"] in OK and x["file"]], key=lambda x: -LEVEL.get(x.get("level"), 0))[:1]],
           "products": products, "barrier": bar, "media": [{k: v for k, v in m.items() if k != "probe"} for m in mediaL] + [{"id": p["id"], "type": "image", "file": p["file"], "format": f"{p['department']} ({p['state']}, {p['level']})", "purpose": p.get("slot") or "", "caption": p["caption"], "alt": ""} for p in photos if p["file"]],
           "grid": {"file": gfile}, "schedule": sched, "costs": {"total_usd": round(est + meas, 4), "by_discipline": llm.spent_by("department", edition=eng.id), "cap_usd": eng.budget.cap,
                                                                    "measured_usd": meas, "estimated_usd": est, "failed_calls": fails},
           "critics": {"edition": {"magazine_test": {"batch": json.dumps(((st.get("gate4") and {}) or {}) or (eng._report().get("magazine_test") if False else {}))}}},
-          "strengths": [], "weaknesses": [f"{i}: {v}" for i, v in unfinished.items()], "open_issues": ["Supplier blanks, colours, print areas, pricing and minimum resolution: needs confirmation (owner supplies from Apliiq)", "Generated artwork is experimental, not commercially cleared"],
+          "strengths": [], "weaknesses": [f"{i}: {v}" for i, v in unfinished.items()] + [f"{i}: held work approved by the owner (not accepted by the institution)" for i in held_ok], "open_issues": ["Supplier blanks, colours, print areas, pricing and minimum resolution: needs confirmation (owner supplies from Apliiq)", "Generated artwork is experimental, not commercially cleared"],
           "assumptions": ["Mockups are indicative flat-lays, not supplier renders"],
           "production": {"states": {k: len(v) for k, v in by_state.items()}, "unfinished": unfinished, "gate4": st.get("gate4"), "department_review": st.get("department_review"), "outcomes": st.get("outcomes"),
                          "versions": {i: len(S.versions(i)) for i in S.ids()}, "cost_by_asset": S.cost_by_asset(), "note": "held = competent or weak after bounded refinement (NOT accepted); incomplete = budget or failure; killed = slot dropped"}}

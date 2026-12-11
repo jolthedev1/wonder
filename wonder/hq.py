@@ -114,7 +114,8 @@ def _store(eid):
 def approve_asset(eid, aid, axis="creative", note=""):
     """Owner approval of the CURRENT head and everything it was built from. Commercial approval requires creative approval first and is never implied by it."""
     S = _store(eid)
-    if not S.asset(aid) or not S.head(aid): raise ValueError("nothing built to approve")
+    if aid not in S.ids() or not S.head(aid): raise ValueError("nothing built to approve")
+    if S.asset(aid)["status"] in ("pending", "killed", "incomplete"): raise ValueError(f"asset is {S.asset(aid)['status']}: it has no judged version to approve")
     if axis not in ("creative", "commercial"): raise ValueError("bad axis")
     if axis == "commercial" and not S.approval_valid(aid, "creative"): raise ValueError("approve creatively first")
     if S.is_stale(aid): raise ValueError("this asset is stale (an ancestor changed); rebuild before approving")
@@ -122,13 +123,15 @@ def approve_asset(eid, aid, axis="creative", note=""):
 
 
 def revoke_asset(eid, aid, axis="creative", note=""):
-    return _store(eid).revoke(aid, axis, by="owner", note=note)
+    S = _store(eid)
+    if aid not in S.ids(): raise ValueError("unknown asset")
+    return S.revoke(aid, axis, by="owner", note=note)
 
 
 def change_plan(eid, aid, instruction):
     """Preview what an owner instruction would rebuild and roughly what it would cost. Nothing is changed or spent. The instruction is appended to the asset's brief as an OWNER REQUEST, which makes the
     asset and its descendants stale; the plan lists them (approvals on them become invalid automatically)."""
-    S = _store(eid); a = S.asset(aid)
+    S = _store(eid); a = S.asset(aid) if aid in S.ids() else None
     if not a: raise ValueError("unknown asset")
     desc = S.descendants(aid); est = {"still": 0.35, "plate": 0.3, "clip": 0.4, "mockup": 0.0, "barrier": 0.0, "sound": 0.0, "film_final": 0.0}
     cost = round(sum(est.get(S.asset(i)["kind"], 0.0) for i in [aid] + desc), 2)
@@ -149,9 +152,9 @@ def apply_change(eid, aid, instruction, confirm=False, cap_usd=2.0):
     e = engine.Engine(eid, cap_usd=llm.spent_upper(llm.stage_now() if hasattr(llm, 'stage_now') else ('mock' if llm.mock() else os.environ.get('WONDER_STAGE', 'none')), edition=eid) + cap_usd, root=_edir(eid).parent)   # cap_usd is ADDITIONAL to what the edition already spent
     try: e._build_all()
     except Exception as ex: return {**plan, "applied": True, "rebuilt": False, "error": f"{type(ex).__name__}: {str(ex)[:200]}"}
-    vs = S.versions(aid)
+    vs = [v for v in S.versions(aid) if v.get("file")]          # only versions that have media
     if vs and S.head(aid)["n"] != vs[-1]["n"]:
-        S.set_head(aid, vs[-1]["n"], "owner instruction overrides keep-best", by="owner")
+        S.set_head(aid, vs[-1]["n"], "owner instruction overrides keep-best", by="owner"); S.set_status(aid, "held", "owner-forced version: not yet judged by a critic")
         try: e._build_all()                 # descendants rebuild from the overridden head
         except Exception as ex: return {**plan, "applied": True, "rebuilt": False, "error": f"{type(ex).__name__}: {str(ex)[:200]}"}
     from . import assemble; assemble.build(e)
@@ -161,5 +164,5 @@ def apply_change(eid, aid, instruction, confirm=False, cap_usd=2.0):
 def proposals_pick(eid, world_id):
     d = _edir(eid); st = json.loads((d / "engine_state.json").read_text())
     if not any(p["world"]["id"] == world_id for p in st.get("identities", [])): raise ValueError("unknown proposal")
-    st["pick"] = world_id; (d / "engine_state.json").write_text(json.dumps(st, indent=1))
+    st["pick"] = world_id; st["pick_source"] = "owner via HQ"; tmp = d / f"engine_state.{os.getpid()}.tmp"; tmp.write_text(json.dumps(st, indent=1)); tmp.replace(d / "engine_state.json")
     return {"picked": world_id, "next": "authorise the production stage and cap, then run the engine"}

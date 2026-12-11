@@ -365,6 +365,7 @@ def video(model, prompt, out, *, discipline, seconds=5, image=None, last_image=N
     """Image-to-video / text-to-video gateway. REAL REQUEST SHAPE UNVERIFIED (providers use async jobs; to be confirmed at the first authorised probe):
     reserved at a per-second worst case, ledgered, estimated flag set when the provider reports no cost. Mock mode is fully functional."""
     out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
+    if not mock(): raise NotImplementedError("Real video provider adapter is not wired until the request shape is verified in an authorised probe.")   # before reserve: no phantom exposure
     w = VIDEO_CEILING_PER_S.get(model, VIDEO_CEILING_PER_S["default"]) * seconds
     ticket = reserve(w, f"{discipline}:{model}")
     try:
@@ -381,6 +382,7 @@ def video(model, prompt, out, *, discipline, seconds=5, image=None, last_image=N
 def audio(model, prompt, out, *, discipline, seconds=8, edition=None, **params):
     """Sound-effect / music generation gateway (same status as video(): shape unverified; mock works)."""
     out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
+    if not mock(): raise NotImplementedError("Real audio provider adapter is not wired until the request shape is verified in an authorised probe.")
     w = AUDIO_CEILING_PER_CALL.get(model, AUDIO_CEILING_PER_CALL["default"])
     ticket = reserve(w, f"{discipline}:{model}")
     try:

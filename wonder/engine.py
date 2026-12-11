@@ -4,7 +4,7 @@ through build.refine() with an allowance the ECD sets by potential. Budget exhau
 
   run(through='proposals')  -> origination, gate0, worlds, gate1, identities + mood frames, gate2, owner proposals (STOP: owner chooses)
   run(through='complete', pick=world_id) -> plan, produce, department review, copy, gate4, assemble, Review Pack"""
-import json, random, time
+import fcntl, json, os, random, time
 from pathlib import Path
 from . import build, critique, crew, disciplines, ecd, ledger, llm, origination, studio, variety, worlds
 from .build import Budget, BudgetExhausted
@@ -21,16 +21,19 @@ class Engine:
         self.id, self.dir = edition_id, Path(root) / edition_id; self.dir.mkdir(parents=True, exist_ok=True)
         self.store = Store(self.dir); self.budget = Budget(edition_id, cap_usd); self.seed = seed; self.crit = crit or critique; self.log = log; self.ledger_path = ledger_path
         self.sf = self.dir / "engine_state.json"
-        self.st = json.loads(self.sf.read_text()) if self.sf.exists() else {"done": [], "started": time.time()}     # corrupt state raises: never silently start over
+        self.st = json.loads(self.sf.read_text()) if self.sf.exists() else {"done": [], "started": time.time(), "mock": llm.mock()}     # corrupt state raises: never silently start over
+        if self.st.get("mock", False) != llm.mock(): raise RuntimeError(f"edition {edition_id} was started in {'mock' if self.st.get('mock') else 'real'} mode; refusing to resume across modes (use a new edition id)")
 
     # ------------------------------------------------------------------ state
-    def _save(self): tmp = self.sf.with_suffix(".tmp"); tmp.write_text(json.dumps(self.st, indent=1)); tmp.replace(self.sf)
+    def _save(self): tmp = self.sf.with_suffix(f".{os.getpid()}.tmp"); tmp.write_text(json.dumps(self.st, indent=1)); tmp.replace(self.sf)
 
     def step(self, name, fn):
         if name in self.st["done"]: return self.st[name]
         with llm.tag(edition=self.id):
             out = fn()
-        self.st[name] = out; self.st["done"].append(name); self._save(); self.log("step", name); return out
+        empty = out in (None, [], {}) or (isinstance(out, dict) and out.get("verdict") == "incomplete")
+        if empty: self.log("step produced nothing; not cached", name); return out      # an empty/incomplete result must be retried after the owner authorises more, never frozen as done
+        self.st[name] = out; self.st["done"].append(name); self._save(); self.log("step", name); self.st.setdefault("fresh", []).append(name); return out
 
     def decide(self, target, action, why, **extra): self.store.decide(target, action, why, by="ecd", **extra)
 
@@ -39,8 +42,8 @@ class Engine:
         premises = self.step("premises", lambda: origination.generate(self.id, self.budget, seed=self.seed, log=self.log))
         if not premises: return self._stop("no premises were produced")
         prods = {p["by"] for p in premises}; judge = studio.make_judge(studio.pick_judge(["openai/x"] if "openai" in prods and len(prods) == 1 else [f"{b}/x" for b in prods][:3] or ["openai/x"]), edition=self.id)
-        g0 = self.step("gate0", lambda: ecd.gate0(premises, self.id, judge=judge))
-        self.decide("edition", "gate0", g0.get("why", ""), decision=g0["decision"], selected=g0.get("selected"))
+        fresh0 = "gate0" not in self.st["done"]; g0 = self.step("gate0", lambda: ecd.gate0(premises, self.id, judge=judge))
+        if fresh0: self.decide("edition", "gate0", g0.get("why", ""), decision=g0["decision"], selected=g0.get("selected"))
         if g0["decision"] != "go": return self._stop(f"gate 0: {g0['decision']}: {g0.get('why', '')}")
         sel = [p for p in premises if p["id"] in g0["selected"]][:3]
         ws = self.step("worlds", lambda: [self._world(p) for p in sel])
@@ -97,15 +100,17 @@ class Engine:
     def produce(self, pick):
         prop = next((p for p in self.st["identities"] if p["world"]["id"] == pick), None)
         if not prop: return self._stop(f"unknown proposal {pick}")
-        self.decide("edition", "owner_pick", f"world {pick}", by_owner=True)
+        if not self.st.get("pick_logged"):
+            self.st["pick_logged"] = True; self._save(); self.decide("edition", "owner_pick", f"world {pick} (chosen via {self.st.get('pick_source', 'caller')})", by_owner=True)
         pl = self.step("plan", lambda: worlds.plan(prop["world"], prop["identity"], self.id))
         self.step("assets", lambda: self._create_assets(pl, prop))
         self.step("choices", lambda: self._record_choices(pl))
         self._build_all()
         self.step("department_review", self._department_review)
         self.step("copy", lambda: self._write_copy(pl, prop))
-        report = self._report()
-        g4 = self.step("gate4", lambda: ecd.gate4(report, self.id)); self.decide("edition", "gate4", g4.get("why", ""), decision=g4["decision"])
+        report = self.step("report", self._report)
+        fresh4 = "gate4" not in self.st["done"]; g4 = self.step("gate4", lambda: ecd.gate4(report, self.id))
+        if fresh4: self.decide("edition", "gate4", g4.get("why", ""), decision=g4["decision"])
         if g4["decision"] == "revise" and not self.st.get("revised"):
             self.st["revised"] = True; self._commission(g4.get("commissions", [])[:3]); self._build_all(); self._save()
         return self.finish()
@@ -117,10 +122,10 @@ class Engine:
             S.put_asset(s["id"], "still", {**s["brief"], "assignment": s.get("assignment"), "slot": s.get("slot"), "potential": s.get("potential", "normal")}, soft_parents=["identity"], department=s.get("department", "photography"))
         S.put_asset("barrier_pano", "still", {**pl["barrier"], "prompt": pl["barrier"]["prompt"], "aspect": "21:9", "potential": "high"}, soft_parents=["identity"], department="graphic")
         S.put_asset("barrier_final", "barrier", {"title": pl["barrier"].get("title", ""), "edition_label": pl["barrier"].get("edition_label", "")}, parents=["barrier_pano"], department="graphic")
-        for a in pl["apparel"][:4]:
+        for a in pl["apparel"][:6]:
             S.put_asset(f"{a['id']}_plate", "plate", {"prompt": a["plate_prompt"], "medium": a.get("medium", "vector emblem"), "technique": a.get("technique"), "aspect": "1:1", "potential": "normal"}, soft_parents=["identity"], department="apparel")
             S.put_asset(f"{a['id']}_mockup", "mockup", {**{k: a.get(k) for k in ("name", "garment", "colour", "placement", "technique", "content", "rationale", "variants")}, "plate_asset": f"{a['id']}_plate"}, parents=[f"{a['id']}_plate"], department="apparel")
-        for f in pl["films"][:2]:
+        for f in pl["films"][:3]:
             S.put_asset(f["id"], "clip", {"still_asset": f["still"], "seconds": f.get("seconds", 4), "technique": f.get("technique"), "motion_prompt": f.get("motion_prompt", "")}, parents=[f["still"]], department="film")
             S.put_asset(f"{f['id']}_sound", "sound", {"plan": f.get("sound", {}), "seconds": f.get("seconds", 4)}, parents=[f["id"]], department="sound")
             S.put_asset(f"{f['id']}_final", "film_final", {"clip": f["id"], "sound": f"{f['id']}_sound"}, parents=[f["id"], f"{f['id']}_sound"], department="film")
@@ -137,10 +142,13 @@ class Engine:
 
     def _build_all(self):
         S = self.store; outcomes = self.st.setdefault("outcomes", {})
-        for aid in S.stale():
+        todo = set(S.stale()) | {i for i in S.ids() if S.asset(i)["status"] in ("pending", "incomplete") and S.asset(i)["kind"] not in ("identity", "mood", "text")}   # half-built or budget-stopped work is retried
+        for aid in [i for i in S.topo() if i in todo]:
             a = S.asset(aid); kind = a["kind"]
             if kind in ("identity", "mood"): continue
-            if S.asset(aid).get("status") in ("killed", "incomplete") and not S.is_stale(aid) is True: pass
+            bad = [p for p in a.get("parents", []) if S.asset(p) and S.asset(p)["status"] != "accepted"]
+            if bad:
+                S.set_status(aid, "held" if all(S.asset(p)["status"] in ("held", "killed") for p in bad) else "incomplete", f"parent(s) not accepted: {bad}"); outcomes[aid] = {"state": S.asset(aid)["status"], "reason": "parent not accepted"}; continue
             try:
                 with llm.tag(edition=self.id, department=a.get("department"), asset=aid):
                     if kind in self.CRAFTS:
@@ -214,7 +222,7 @@ class Engine:
         S = self.store
         for c in commissions:
             a = S.asset(c.get("asset", ""))
-            if a and a["kind"] in ("still", "plate"):
+            if a and a["kind"] in ("still", "plate") and c.get("asset") in S.ids():
                 nb = {**a["brief"], "prompt": a["brief"]["prompt"] + " REVISION NOTE from the creative director: " + str(c.get("note", ""))}; S.put_asset(a["id"], a["kind"], nb, a["parents"], a.get("soft_parents", ()), department=a.get("department")); self.decide(a["id"], "commission", str(c.get("note", "")))
 
     def _costs(self):
@@ -227,15 +235,22 @@ class Engine:
 
     def run(self, through="complete", pick=None):
         """Never raises for budget or provider trouble: the engine stops in a recorded, resumable state (completed steps are kept)."""
+        lk = open(self.dir / ".run.lock", "w")
+        try: fcntl.flock(lk, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError: return {"state": "busy", "why": "another run is active on this edition"}
         try: return self._run(through, pick)
         except (BudgetExhausted, llm.BudgetExceeded) as e: return self._stop(f"budget: {str(e)[:200]}")
         except Exception as e: return self._stop(f"error: {type(e).__name__}: {str(e)[:200]} (resumable: re-run to continue)")
+        finally: lk.close()
 
     def _run(self, through, pick):
         r = self.proposals() if "proposals_ready" not in self.st["done"] else {"state": "awaiting_owner_choice"}
         if through == "proposals" or r.get("state") == "stopped": return r
-        pick = pick or self.st.get("pick") or (r.get("proposals") or [None])[0] or (self.st["identities"][0]["world"]["id"] if self.st.get("identities") else None)
-        self.st["pick"] = pick; self._save(); return self.produce(pick)
+        ids = [p["world"]["id"] for p in self.st.get("identities", [])]
+        if pick == "first" and ids: pick = ids[0]; self.st["pick_source"] = "explicit run(pick='first') (tests/CLI)"      # explicit, never implicit
+        pick = pick or self.st.get("pick")
+        if not pick: return {"state": "awaiting_owner_choice", "proposals": ids, "note": "choose a proposal in HQ (or run(pick=<world id>)); nothing paid has run past the proposals"}
+        self.st["pick"] = pick; self.st.setdefault("pick_source", "hq or caller"); self._save(); return self.produce(pick)
 
 
 def llm_model(m): return m

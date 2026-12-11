@@ -17,7 +17,7 @@ def _family(model): return model.split("/")[0]
 class ImageCraft(Craft):
     """Photography, illustration, graphic plates, Barrier panoramas. brief = {prompt, medium, tradition?, aspect?, recipe?, recipe_strength?, ref_terms?, constraints?}."""
     name = "photography"; kind = "still"
-    supported = {"edit", "restyle", "refs", "medium", "model", "recipe", "recrop", "deterministic", "redraw", "layout", "simplify", "reframe"}
+    supported = {"edit", "restyle", "refs", "medium", "model", "redraw", "layout", "simplify", "reframe"}     # no blind autocontrast/recrop/recipe cycling: finishing is the art director's brief, not a rescue
     est_attempt = 0.06
 
     def __init__(self, name="photography", asset_dir=None):

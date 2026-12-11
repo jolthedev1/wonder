@@ -6,7 +6,7 @@ from .build import BudgetExhausted
 
 FAMILIES = ["openai/gpt-6.2-sol", "moonshotai/kimi-k3.1-pro", "anthropic/claude-fable-5.2", "google/gemini-4-neon"]
 SHAPE = ('Return JSON {"premises":[{"stranger": "ONE sentence a stranger understands instantly", "image": "the single image they would see", "transformation": "the ONE extraordinary change to the familiar", '
-         '"emerges": ["6 things that arise from it"], "appeal": "why a broad audience would love it", "p": 0.05}]}')
+         '"emerges": ["6 things that arise from it"], "appeal": "why a broad audience would love it", "cast_hook": "who the audience would fall for", "first_frame": "the picture that earns the follow", "p": 0.05}]}')
 METHODS = {
     "lens": "For each tuple below, propose {n} DISTINCT edition premises from the less obvious tail (probability under 0.10 each). The anchor must stay recognisable. {shape}\n\n{tuples}",
     "free": "Ignore any deck. From your own knowledge of the human world (trades, rituals, places, institutions, hobbies, sciences, crafts, sports, cuisines, transport) pick {n} territories nobody picks and propose one edition premise in each: familiar things, one extraordinary transformation, played completely straight. {shape}",
@@ -14,8 +14,8 @@ METHODS = {
     "association": "Start from a mundane object and follow a chain of 5 associations (material, function, history, place, person) to an unexpected but inevitable-feeling edition premise. Do this {n} times from different starting objects. {shape}",
     "research": "Using the vocabulary below (real specifics from a territory), propose {n} edition premises that could only come from knowing this territory deeply: a real practice, taken one step further. {shape}\n\n{pack}",
 }
-ANTI = ("Avoid the common AI patterns: an animal doing a human job, astronauts doing chores, a tiny hat on something, dreamy melancholic surrealism, everything cream and pastel. "
-        "Aim for extraordinary imagination, charm, beauty and broad appeal, presented with complete seriousness. ")
+ANTI = ("The best-loved Wonder ideas are a familiar ritual made extraordinary and played completely straight; do not copy their subjects. The test: a stranger smiles at the one-line premise and wants to see the next picture. "
+        "If your first idea is the obvious one (an animal doing a job, an astronaut doing chores), discard it and find the second. Aim for extraordinary imagination, charm, beauty and broad appeal, presented with complete seriousness. ")
 
 
 def generate(edition, budget, seed=7, plan=None, log=print):
@@ -36,7 +36,10 @@ def generate(edition, budget, seed=7, plan=None, log=print):
         except BudgetExhausted: raise
         except Exception as e:
             log("origination cell failed", method, str(e)[:120]); return []
-    with cf.ThreadPoolExecutor(3) as ex: res = list(ex.map(cell, enumerate(plan)))
+    def safe(a):
+        try: return cell(a)
+        except BudgetExhausted: log("origination cell skipped: budget"); return []        # keep the other cells' paid results
+    with cf.ThreadPoolExecutor(3) as ex: res = list(ex.map(safe, enumerate(plan)))
     ps = [x for r in res for x in r]; random.Random(seed).shuffle(ps)
     ps = dedupe(ps)
     for i, p in enumerate(ps, 1): p["id"] = f"P{i:03d}"
