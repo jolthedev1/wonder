@@ -103,3 +103,21 @@ Critics untested against owner taste; cheap image models mishandle logic and let
 
 ## Stage 3 (authorised $0.90 by owner; spent $0.805)
 Ran 3a+3b in one go: 45 premises from 3 families, editor picked 3 (Top Floor, The Small Captains, The Ice Road Caravan), research packs, 12-beat storyboards, 4-5 apparel directions each, hero + 2 scenes + Barrier thumbnails. Independent taste critic NOT run (worst-case estimate $0.20 > $0.095 left; guard refused, not bypassed). Gates softened per owner: only comprehension "none" is cut; no forced critic quota. Pack: editions/stage3-worlds/review-pack.html/.pdf. Notes: premise pool clustered into ~9 templates (seed tuples are reused 5x each: fix by one premise per tuple per family); no apparel mockups yet; no stage budget left.
+
+
+## ENGINE BUILD COMPLETE (no-spend implementation), 2026-12-11
+Spend: nothing since the owner's hold; lifetime ≈ $6.34; every stage closed; `.env` cap 0. 57 tests pass (mock mode through the same guard logic).
+
+### Implemented capabilities
+- One institution: `wonder/engine.py` (resumable, locked, stops at the owner's proposal choice and refuses to start production without an explicit pick), `origination.py` (5 methods × 4 model families), `ecd.py` (gates 0/1/2/4 with steelmanned scroll-past case; allowance by potential), `worlds.py` (research pack, bible, 3 identities, plan), `disciplines.py` (photo/illustration/graphic, apparel plate, flat-lay mockup, film technique ladder, procedural sound), `build.py` (draw → QC → blind read → idea verdict → bounded interventions → holistic compare), `critique.py`, `store.py` (versioned build graph, closure-hash approvals), `assemble.py` (manifest derived from the store), `hq.py` + `server.py` (approve/revoke, change plan → confirm → rebuild only stale descendants, proposal pick), `router.py`, `learn.py`, `variety.py`, `rangegrid.py`, `ledger.py` (all advisory).
+- Safety: worst-case reservation guard, hard edition budget (`Budget`, default $12) → `incomplete`/`held`/`NEEDS DECISIONS`, never silently accepted; mock/real isolation; unwired video/audio gateways cost nothing.
+### Technically validated (mock mode only)
+- Full edition end to end on fixtures; resume spends nothing again; tiny budget → INCOMPLETE; provider outage injection; corrupt state fails loud; reject-all stops; approvals die on brief change; owner change request rebuilds only stale descendants; mode isolation; independent technical review (15 findings, all material ones fixed and regression-tested).
+### Creatively validated
+- NOTHING. Fixtures are labelled placeholders. Independent creative review (12 findings) led to prompt rewrites (art director point-of-view brief, positive origination test, delight/friend-sentence critics, devil's-advocate gates, film honesty). Still open from that review: cast/place bible as rolling reference images; medium-honouring post-steps (woodcut/riso/engraving); type-led garment layout tool; on-body hero mockup; vocabulary of named practitioners; separate-family judges per gate; film remains a bonus until a video model is verified.
+### Remaining assumptions and external dependencies
+- Every model/route in `routing.json` is a hypothesis; real image-edit/regional-edit, video (async job shape, reference support) and hosted embeddings request shapes are unverified; prices may have moved; provider reasoning-token overrun is not bounded by max_tokens.
+- Critics are advisory until calibrated on owner-labelled examples; critic-vs-owner agreement unmeasured.
+- Apliiq blanks, colours, print areas, minimum resolution, prices: needs confirmation (owner). Generated art is experimental, not commercially cleared. Wordmark provisional.
+- Hard stop beyond our guard: owner may set a credit limit on the OpenRouter key.
+- $12 is the engine-enforced edition cap; $17-19 is the unconstrained worst case if every bound were hit (not reachable under the cap).
