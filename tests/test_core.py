@@ -657,10 +657,10 @@ def test_engine_end_to_end_on_mocks_resumes_and_stays_within_cap(tmp_path, monke
     from wonder import fixtures, engine, llm as L
     monkeypatch.setenv("WONDER_MOCK", "1"); monkeypatch.setenv("WONDER_MOCK_CAP_USD", "50"); fixtures.reset()
     monkeypatch.setattr("wonder.assemble.llm", L)
-    e = engine.Engine("t1", cap_usd=12.0, root=tmp_path / "eds", log=lambda *a: None)
+    e = engine.Engine("t1", cap_usd=12.0, root=tmp_path / "eds", log=lambda *a: None, ledger_path=tmp_path / "lc.jsonl")
     r = e.run(through="proposals"); assert r["state"] == "awaiting_owner_choice"
     ed = json.loads((e.dir / "edition.json").read_text()); assert ed["kind"] == "proposals" and ed["audit_sample"] and ed["proposals"]
-    e2 = engine.Engine("t1", cap_usd=12.0, root=tmp_path / "eds", log=lambda *a: None); n0 = len(L.ledger_rows())
+    e2 = engine.Engine("t1", cap_usd=12.0, root=tmp_path / "eds", log=lambda *a: None, ledger_path=tmp_path / "lc.jsonl"); n0 = len(L.ledger_rows())
     assert e2.proposals()["state"] == "awaiting_owner_choice" and len(L.ledger_rows()) == n0      # resume spends nothing again
     out = e2.run(through="complete")
     final = json.loads((e2.dir / "edition.json").read_text())
@@ -668,3 +668,65 @@ def test_engine_end_to_end_on_mocks_resumes_and_stays_within_cap(tmp_path, monke
     assert final["costs"]["total_usd"] <= 12.0 and final["costs"]["estimated_usd"] > 0
     assert all(p["readiness"]["blank and SKU"] == "needs confirmation" for p in final["products"])
     assert any(m["type"] == "video" for m in final["media"])
+
+
+def test_hq_closure_approvals_and_change_request(tmp_path, monkeypatch):
+    from wonder import fixtures, engine, hq, llm as L
+    monkeypatch.setenv("WONDER_MOCK", "1"); monkeypatch.setenv("WONDER_MOCK_CAP_USD", "50"); fixtures.reset()
+    monkeypatch.setattr(hq, "EDITIONS", tmp_path); monkeypatch.setattr("wonder.engine.EDITIONS", tmp_path)
+    e = engine.Engine("h1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "lc.jsonl"); e.run(through="complete")
+    S = e.store; aid = "a1_mockup"
+    assert S.state_of("s01") in ("accepted", "held", "built", "incomplete", "killed")
+    with pytest.raises(ValueError): hq.approve_asset("h1", aid, "commercial")                 # commercial needs creative first
+    hq.approve_asset("h1", aid, "creative"); assert S.approval_valid(aid, "creative")
+    plan = hq.change_plan("h1", "a1_plate", "make it navy"); assert aid in plan["rebuild"] and aid in plan["approvals_invalidated"]
+    assert hq.apply_change("h1", "a1_plate", "make it navy", confirm=False)["applied"] is False
+    r = hq.apply_change("h1", "a1_plate", "make it navy", confirm=True)
+    assert r["rebuilt"] and not S.approval_valid(aid, "creative")                               # approval went stale with the rebuild
+    assert any(d["action"] == "owner_change" for d in S.decisions("a1_plate"))
+
+
+def _mock_env(monkeypatch, cap="50"):
+    from wonder import fixtures
+    monkeypatch.setenv("WONDER_MOCK", "1"); monkeypatch.setenv("WONDER_MOCK_CAP_USD", cap); fixtures.reset()
+
+
+def test_engine_tiny_budget_yields_incomplete_never_accepted(tmp_path, monkeypatch):
+    from wonder import engine
+    _mock_env(monkeypatch)
+    e = engine.Engine("b1", cap_usd=0.9, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl")
+    r = e.run(through="complete")
+    ed = json.loads((e.dir / "edition.json").read_text())
+    if ed.get("kind") == "normal":
+        assert ed["status"].startswith(("INCOMPLETE", "NEEDS DECISIONS", "NOT READY")), ed["status"]      # never "COMPLETE" on an exhausted budget
+    else:
+        assert r["state"] in ("stopped", "awaiting_owner_choice") and (ed["status"].startswith("STOPPED") or ed["kind"] == "proposals")
+    assert not any(v == "accepted" and k in ed.get("production", {}).get("unfinished", {}) for k, v in ed.get("production", {}).get("unfinished", {}).items())
+
+
+def test_engine_survives_provider_outage_on_images_and_resumes(tmp_path, monkeypatch):
+    from wonder import engine, llm as L
+    _mock_env(monkeypatch)
+    L.FAULTS[:] = [{"match": "image:", "times": 4, "exc": RuntimeError("provider 503")}]
+    try:
+        e = engine.Engine("o1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e.run(through="complete")
+    finally:
+        L.FAULTS[:] = []
+    ed = json.loads((e.dir / "edition.json").read_text())
+    assert ed["kind"] in ("normal", "proposals")
+    if ed["kind"] == "normal": assert ed["costs"]["failed_calls"] >= 1                         # failures are recorded, not swallowed
+    e2 = engine.Engine("o1", cap_usd=12.0, root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); e2.run(through="complete")   # resume completes whatever was pending
+
+
+def test_engine_corrupt_state_file_fails_loud_not_silent(tmp_path, monkeypatch):
+    from wonder import engine
+    _mock_env(monkeypatch)
+    d = tmp_path / "c1"; d.mkdir(); (d / "engine_state.json").write_text("{not json")
+    with pytest.raises(Exception): engine.Engine("c1", root=tmp_path, log=lambda *a: None)
+
+
+def test_gate_reject_all_stops_without_production(tmp_path, monkeypatch):
+    from wonder import engine, fixtures
+    _mock_env(monkeypatch); fixtures.queue("ecd", {"decision": "reject_all", "selected": [], "why": "none good enough"})
+    e = engine.Engine("g1", root=tmp_path, log=lambda *a: None, ledger_path=tmp_path / "l.jsonl"); r = e.run(through="complete")
+    assert r["state"] == "stopped" and not (e.dir / "store").exists() or not list((e.dir / "store").glob("*/asset.json"))

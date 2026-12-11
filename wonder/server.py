@@ -80,7 +80,7 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._local_only():
             return
-        if self.path in ("/api/decision", "/api/link"):
+        if self.path in ("/api/decision", "/api/link", "/api/approve", "/api/revoke", "/api/change", "/api/pick"):
             return self._owner_action()
         if self.path != "/api/feedback":
             return self._send(404, {"error": "not found"})
@@ -109,6 +109,11 @@ class H(BaseHTTPRequestHandler):
                 return self._send(400, {"error": "bad request"})
             if self.path == "/api/decision":
                 return self._send(200, hq.decide(data.get("edition"), data.get("target"), data.get("verdict"), data.get("note", "")))
+            e, a = data.get("edition"), str(data.get("asset", ""))[:80]
+            if self.path == "/api/approve": return self._send(200, hq.approve_asset(e, a, data.get("axis", "creative"), data.get("note", "")))
+            if self.path == "/api/revoke": return self._send(200, hq.revoke_asset(e, a, data.get("axis", "creative"), data.get("note", "")))
+            if self.path == "/api/change": return self._send(200, hq.apply_change(e, a, data.get("instruction", ""), confirm=bool(data.get("confirm"))))
+            if self.path == "/api/pick": return self._send(200, hq.proposals_pick(e, str(data.get("world", ""))[:60]))
             ed = hq._edir(data.get("edition"))
             return self._send(200, commerce.link(ed, str(data.get("product", ""))[:60], str(data.get("ref", ""))[:300]))
         except ValueError as e:

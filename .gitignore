@@ -9,3 +9,4 @@ ledger.jsonl.bak
 *.pyc
 .DS_Store
 dist/
+state/tmp/

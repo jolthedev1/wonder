@@ -21,6 +21,8 @@ ANTI = ("Avoid the common AI patterns: an animal doing a human job, astronauts d
 def generate(edition, budget, seed=7, plan=None, log=print):
     """plan: [(model, method, n)] default = 3 families x methods. Returns premises [{id, stranger, image, transformation, emerges, method, by}]. Failures of one cell never stop the others."""
     plan = plan or [(FAMILIES[i % len(FAMILIES)], m, 5) for i, m in enumerate(["lens", "free", "blend", "association", "lens", "free", "blend", "association"])]
+    while plan and budget.remaining() < 0.12 * len(plan): plan = plan[:-1]      # parallel cells cannot each pass a stale check: afford the whole plan up front
+    if not plan: raise BudgetExhausted("no budget for origination")
     tuples = seeds.draw(8, seed=seed); recent = taste_recent()
     def cell(args):
         k, (model, method, n) = args

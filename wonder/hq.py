@@ -1,7 +1,7 @@
 """Wonder HQ core (local): owner decisions, refinement requests, product links, and the single 'next action' for each edition.
 Decisions are append-only (editions/<id>/reviews/decisions.jsonl) and carry the manifest hash, so an approval always refers to a specific version;
 if edition.json changes afterwards, earlier approvals show as stale. Refinement requests queue in reviews/refinements.jsonl for the agents (not yet consumed)."""
-import hashlib, json, re, time
+import hashlib, json, os, re, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -101,3 +101,65 @@ def overview():
         except Exception as e:  # one broken edition must not hide the others
             out.append({"id": p.parent.name, "title": p.parent.name, "next": f"manifest problem: {type(e).__name__}"})
     return out
+
+
+# ------------------------------------------------------------------ store-aware HQ (v2 editions): approvals bound to closure hashes, change requests as rebuild plans
+def _store(eid):
+    from .store import Store
+    d = _edir(eid)
+    if not (d / "store").exists(): raise ValueError("this edition has no asset store")
+    return Store(d)
+
+
+def approve_asset(eid, aid, axis="creative", note=""):
+    """Owner approval of the CURRENT head and everything it was built from. Commercial approval requires creative approval first and is never implied by it."""
+    S = _store(eid)
+    if not S.asset(aid) or not S.head(aid): raise ValueError("nothing built to approve")
+    if axis not in ("creative", "commercial"): raise ValueError("bad axis")
+    if axis == "commercial" and not S.approval_valid(aid, "creative"): raise ValueError("approve creatively first")
+    if S.is_stale(aid): raise ValueError("this asset is stale (an ancestor changed); rebuild before approving")
+    return S.approve(aid, axis, by="owner", note=note)
+
+
+def revoke_asset(eid, aid, axis="creative", note=""):
+    return _store(eid).revoke(aid, axis, by="owner", note=note)
+
+
+def change_plan(eid, aid, instruction):
+    """Preview what an owner instruction would rebuild and roughly what it would cost. Nothing is changed or spent. The instruction is appended to the asset's brief as an OWNER REQUEST, which makes the
+    asset and its descendants stale; the plan lists them (approvals on them become invalid automatically)."""
+    S = _store(eid); a = S.asset(aid)
+    if not a: raise ValueError("unknown asset")
+    desc = S.descendants(aid); est = {"still": 0.35, "plate": 0.3, "clip": 0.4, "mockup": 0.0, "barrier": 0.0, "sound": 0.0, "film_final": 0.0}
+    cost = round(sum(est.get(S.asset(i)["kind"], 0.0) for i in [aid] + desc), 2)
+    return {"asset": aid, "rebuild": [aid] + desc, "approvals_invalidated": [i for i in [aid] + desc if S.approval_valid(i, "creative") or S.approval_valid(i, "commercial")],
+            "estimated_cost_usd": cost, "note": "estimate only; the guard enforces the real cap. Nothing is spent until you confirm."}
+
+
+def apply_change(eid, aid, instruction, confirm=False, cap_usd=2.0):
+    """With confirm=True: record the owner instruction, update the brief, and rebuild ONLY stale assets under a bounded budget. Owner instruction overrides the keep-best rule: the newest version becomes head.
+    Spending still needs an authorised stage; without one the rebuild is refused by the guard and the asset is left pending (instruction recorded)."""
+    plan = change_plan(eid, aid, instruction)
+    if not confirm: return {**plan, "applied": False}
+    from . import engine
+    S = _store(eid); a = S.asset(aid); instr = " ".join(str(instruction).split())[:1000]
+    S.put_asset(aid, a["kind"], {**a["brief"], **({"prompt": a["brief"]["prompt"] + f" OWNER REQUEST: {instr}"} if "prompt" in a["brief"] else {}), "owner_request": instr}, a["parents"], a.get("soft_parents", ()), department=a.get("department"))
+    S.decide(aid, "owner_change", instr, by="owner")
+    from . import llm
+    e = engine.Engine(eid, cap_usd=llm.spent_upper(llm.stage_now() if hasattr(llm, 'stage_now') else ('mock' if llm.mock() else os.environ.get('WONDER_STAGE', 'none')), edition=eid) + cap_usd, root=_edir(eid).parent)   # cap_usd is ADDITIONAL to what the edition already spent
+    try: e._build_all()
+    except Exception as ex: return {**plan, "applied": True, "rebuilt": False, "error": f"{type(ex).__name__}: {str(ex)[:200]}"}
+    vs = S.versions(aid)
+    if vs and S.head(aid)["n"] != vs[-1]["n"]:
+        S.set_head(aid, vs[-1]["n"], "owner instruction overrides keep-best", by="owner")
+        try: e._build_all()                 # descendants rebuild from the overridden head
+        except Exception as ex: return {**plan, "applied": True, "rebuilt": False, "error": f"{type(ex).__name__}: {str(ex)[:200]}"}
+    from . import assemble; assemble.build(e)
+    return {**plan, "applied": True, "rebuilt": True}
+
+
+def proposals_pick(eid, world_id):
+    d = _edir(eid); st = json.loads((d / "engine_state.json").read_text())
+    if not any(p["world"]["id"] == world_id for p in st.get("identities", [])): raise ValueError("unknown proposal")
+    st["pick"] = world_id; (d / "engine_state.json").write_text(json.dumps(st, indent=1))
+    return {"picked": world_id, "next": "authorise the production stage and cap, then run the engine"}

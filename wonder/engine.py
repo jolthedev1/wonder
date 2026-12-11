@@ -17,10 +17,11 @@ FONT = ROOT / "brand" / "fonts" / "playfairdisplay_PlayfairDisplay-Italic[wght].
 
 
 class Engine:
-    def __init__(self, edition_id, cap_usd=12.0, seed=7, root=EDITIONS, crit=None, log=print):
+    def __init__(self, edition_id, cap_usd=12.0, seed=7, root=EDITIONS, crit=None, log=print, ledger_path=ledger.F):
         self.id, self.dir = edition_id, Path(root) / edition_id; self.dir.mkdir(parents=True, exist_ok=True)
-        self.store = Store(self.dir); self.budget = Budget(edition_id, cap_usd); self.seed = seed; self.crit = crit or critique; self.log = log
-        self.sf = self.dir / "engine_state.json"; self.st = json.loads(self.sf.read_text()) if self.sf.exists() else {"done": [], "started": time.time()}
+        self.store = Store(self.dir); self.budget = Budget(edition_id, cap_usd); self.seed = seed; self.crit = crit or critique; self.log = log; self.ledger_path = ledger_path
+        self.sf = self.dir / "engine_state.json"
+        self.st = json.loads(self.sf.read_text()) if self.sf.exists() else {"done": [], "started": time.time()}     # corrupt state raises: never silently start over
 
     # ------------------------------------------------------------------ state
     def _save(self): tmp = self.sf.with_suffix(".tmp"); tmp.write_text(json.dumps(self.st, indent=1)); tmp.replace(self.sf)
@@ -65,9 +66,13 @@ class Engine:
                 aid = f"mood_{w['id']}_{k}_{j}"; self.budget.check(0.05, "mood frame")
                 self.store.put_asset(aid, "mood", {"prompt": fp, "identity": k}, department="art_direction")
                 if not self.store.head(aid):
-                    with llm.tag(edition=self.id, department="art_direction", asset=aid):
-                        r = llm.image(llm_model("meta/muse-image"), fp + disciplines.NOTEXT, self.store.root / aid / "_m", discipline="mood", est_cost=0.012, edition=self.id, aspect_ratio="4:5")
-                    self.store.add_version(aid, src=r["path"], ext=".png", model="mood", cost=r["cost"], estimated=True, make_head=True)
+                    try:
+                        with llm.tag(edition=self.id, department="art_direction", asset=aid):
+                            r = llm.image(llm_model("meta/muse-image"), fp + disciplines.NOTEXT, self.store.root / aid / "_m", discipline="mood", est_cost=0.012, edition=self.id, aspect_ratio="4:5")
+                        self.store.add_version(aid, src=r["path"], ext=".png", model="mood", cost=r["cost"], estimated=True, make_head=True)
+                    except llm.BudgetExceeded: raise
+                    except Exception as ex:
+                        self.log("mood frame failed", aid, str(ex)[:100]); continue                   # a failed cheap frame is skipped; the ECD sees fewer frames
                 items.append((f"{'ABC'[k]}{j + 1}", self.store.path(aid)))
         sh = sheet.contact_sheet(items, self.dir / "assets" / f"mood_{w['id']}.jpg", cols=4, cell=240)
         g2 = ecd.gate2({"name": w["name"]}, ids, str(sh), self.id); self.decide(f"world:{w['id']}", "gate2", g2.get("why", ""), decision=g2["decision"], pick=g2.get("pick"))
@@ -83,7 +88,10 @@ class Engine:
         (self.dir / "edition.json").write_text(json.dumps(ed, indent=1)); return {"path": "edition.json"}
 
     def _stop(self, why):
-        self.st["stopped"] = why; self._save(); self.decide("edition", "stop", why); return {"state": "stopped", "why": why, "spent": self.budget.spent()}
+        self.st["stopped"] = why; self._save(); self.decide("edition", "stop", why)
+        if not (self.dir / "edition.json").exists():      # HQ must be able to show WHY nothing is there
+            (self.dir / "edition.json").write_text(json.dumps({"schema": 2, "kind": "stopped", "id": self.id, "title": self.id, "status": "STOPPED: " + why, "costs": self._costs()}, indent=1))
+        return {"state": "stopped", "why": why, "spent": self.budget.spent()}
 
     # ------------------------------------------------------------------ phase 2: production
     def produce(self, pick):
@@ -92,6 +100,7 @@ class Engine:
         self.decide("edition", "owner_pick", f"world {pick}", by_owner=True)
         pl = self.step("plan", lambda: worlds.plan(prop["world"], prop["identity"], self.id))
         self.step("assets", lambda: self._create_assets(pl, prop))
+        self.step("choices", lambda: self._record_choices(pl))
         self._build_all()
         self.step("department_review", self._department_review)
         self.step("copy", lambda: self._write_copy(pl, prop))
@@ -116,6 +125,13 @@ class Engine:
             S.put_asset(f"{f['id']}_sound", "sound", {"plan": f.get("sound", {}), "seconds": f.get("seconds", 4)}, parents=[f["id"]], department="sound")
             S.put_asset(f"{f['id']}_final", "film_final", {"clip": f["id"], "sound": f"{f['id']}_sound"}, parents=[f["id"], f"{f['id']}_sound"], department="film")
         return {"assets": len(S.ids())}
+
+    def _record_choices(self, pl):
+        """Cross-edition choice ledger: what this edition chose (advisory memory for future art directors; never a rule)."""
+        for s in pl["stills"]:
+            b = s["brief"]; ledger.record(self.id, "still", {"medium": b.get("medium"), "recipe": b.get("recipe"), "aspect": b.get("aspect")}, s["id"], path=self.ledger_path)
+        for a in pl["apparel"]: ledger.record(self.id, "apparel", {"garment": a.get("garment"), "technique": a.get("technique"), "content": a.get("content"), "colour": a.get("colour")}, a["id"], path=self.ledger_path)
+        return {"recorded": len(pl["stills"]) + len(pl["apparel"])}
 
     CRAFTS = {"still": lambda d: disciplines.ImageCraft(d), "plate": lambda d: disciplines.PlateCraft(), "mockup": lambda d: disciplines.MockupCraft(), "clip": lambda d: disciplines.FilmCraft()}
 
@@ -210,6 +226,12 @@ class Engine:
         ed = assemble.build(self); self.st["final"] = {"status": ed["status"]}; self._save(); return {"state": ed["status"], "spent": self.budget.spent()}
 
     def run(self, through="complete", pick=None):
+        """Never raises for budget or provider trouble: the engine stops in a recorded, resumable state (completed steps are kept)."""
+        try: return self._run(through, pick)
+        except (BudgetExhausted, llm.BudgetExceeded) as e: return self._stop(f"budget: {str(e)[:200]}")
+        except Exception as e: return self._stop(f"error: {type(e).__name__}: {str(e)[:200]} (resumable: re-run to continue)")
+
+    def _run(self, through, pick):
         r = self.proposals() if "proposals_ready" not in self.st["done"] else {"state": "awaiting_owner_choice"}
         if through == "proposals" or r.get("state") == "stopped": return r
         pick = pick or self.st.get("pick") or (r.get("proposals") or [None])[0] or (self.st["identities"][0]["world"]["id"] if self.st.get("identities") else None)
