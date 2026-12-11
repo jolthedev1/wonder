@@ -7,6 +7,10 @@
 
 
 
+
+# COMPLETE PRODUCTION ENGINE (2026-12-11): proposal v2 awaiting owner approval
+See `knowledge/proposal-engine.md` and `share/wonder-engine-proposal.pdf`; critiques in knowledge/research/critique-engine-*.md. Build order: store/build/assemble + guard fixes -> mocked vertical slice (still, garment plate+mockup, 6 s clip) -> critique/ECD/origination -> variety sampler, range grid, finishing recipes, quantiser -> disciplines -> Review Pack v2 + HQ closure-hash approvals -> publish/Shopify hardening -> failure-injection tests -> docs of implemented vs validated vs needs real inference -> propose itemised validation run. No spend.
+
 # OWNER DECISIONS 2026-12-11
 - No local ML; hosted embeddings (cache in `wonder/embeddings.py`, `llm.embed_images`; request shape unverified until an authorised spike); serverless GPU only if needed and authorised.
 - Reference library: 250 open thumbnails downloaded (see knowledge/references/open/README.md). Gap: contemporary imagery.
