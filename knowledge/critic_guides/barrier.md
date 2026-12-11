@@ -1,0 +1,1 @@
+Chapter Barrier guide. Three panels (3:4 each) forming one wide illustrated poster composition that must read as one image across the grid and still be rewarding as three individual posts; strong horizontal flow, an anchor in the centre panel, a surprise at an edge, lettering by code in a deliberate position; the first posted panel (rightmost) must hook on its own.

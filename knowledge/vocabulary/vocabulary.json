@@ -1,0 +1,89 @@
+{
+ "version": 1,
+ "_doc": "Wonder's artistic vocabulary: a living table the art director composes from and the learning loop edits (versioned in knowledge/changes.jsonl). Entries are options and provocations, never mandates.",
+ "medium": [
+  "analogue colour photograph",
+  "black-and-white photograph",
+  "studio still life photograph",
+  "architectural photograph",
+  "documentary reportage photograph",
+  "portrait photograph",
+  "editorial fashion photograph",
+  "woodcut or linocut",
+  "copperplate engraving",
+  "ukiyo-e print",
+  "storybook gouache",
+  "mid-century poster illustration",
+  "risograph print",
+  "screenprint poster",
+  "vector emblem",
+  "paper collage",
+  "typographic poster",
+  "pen and ink drawing",
+  "cyanotype",
+  "cinematic still"
+ ],
+ "scale": [
+  "extreme wide with tiny figures",
+  "wide environmental",
+  "medium",
+  "close",
+  "detail",
+  "overhead",
+  "low angle",
+  "through an object or doorway",
+  "back view",
+  "empty room"
+ ],
+ "palette_family": [
+  "limited inks plus paper (2-3 colours)",
+  "warm earthy analogous",
+  "cool dusk",
+  "high-key pastel",
+  "saturated primaries",
+  "monochrome with one accent",
+  "faded vintage colour",
+  "deep night with practical lights",
+  "bright flat graphic colour"
+ ],
+ "finishing": [
+  "none",
+  "kodachrome",
+  "portra",
+  "trix",
+  "crossprocess",
+  "cyanotype",
+  "newspaper",
+  "offset_litho",
+  "riso",
+  "gouache",
+  "crt"
+ ],
+ "model_class": [
+  "photo-biased",
+  "illustration-biased",
+  "vector",
+  "typography-capable",
+  "edit/restyle",
+  "fast-cheap-explore"
+ ],
+ "constraints": [
+  "3 inks plus paper",
+  "single light source",
+  "no gradients",
+  "one object only",
+  "horizon at the bottom third",
+  "everything in one colour family except one thing",
+  "symmetry deliberately broken",
+  "no people"
+ ],
+ "defaults_to_challenge": [
+  "centred symmetric subject",
+  "teal-orange grade",
+  "glossy perfect surfaces",
+  "soft bokeh everywhere",
+  "cream sweatshirt with small embroidered icon",
+  "animal doing a human chore as the whole idea",
+  "every piece the same time of day"
+ ]
+}

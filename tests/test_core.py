@@ -59,7 +59,9 @@ def test_ledger_survives_torn_line(tmp_path):
 def test_mock_costs_nothing_and_logs(monkeypatch):
     monkeypatch.setenv("WONDER_MOCK", "1")
     llm.chat("x/y", "s", "u", discipline="t")
-    assert llm.spent() == 0 and len(llm.ledger_rows()) == 1
+    rows = llm.ledger_rows()
+    assert len(rows) == 1 and rows[0]["mock"] and rows[0]["estimated"] and rows[0]["stage"] == "mock"
+    assert not (llm.REAL_LEDGER.exists() and llm.REAL_LEDGER.read_text().count("mock"))   # real ledger untouched
 
 
 def test_barrier_panels_restitch_exactly(tmp_path):
@@ -475,3 +477,177 @@ def test_embedding_cache_and_retrieval(tmp_path):
     assert near[0][1]["path"].endswith("1.png")
     assert s2.novelty(s2.vector(ps[2]), k=1) < 1.0
     assert set(s2.diverse_subset(s2.vecs, 2)) == {0, 2} or 2 in s2.diverse_subset(s2.vecs, 2)
+
+
+def test_store_versions_staleness_closure_approvals(tmp_path):
+    from wonder.store import Store
+    s = Store(tmp_path)
+    s.put_asset("plate", "plate", {"idea": "crest"})
+    s.put_asset("mock", "mockup", {"garment": "hat"}, parents=["plate"])
+    s.put_asset("card", "identity", {"palette": "a"})
+    s.put_asset("photo", "still", {"shot": 1}, soft_parents=["card"])
+    for i in ("plate", "mock", "card", "photo"): s.add_version(i, data=b"x" + i.encode(), ext=".bin", make_head=True)
+    assert s.stale() == [] and s.descendants("plate") == ["mock"]
+    s.approve("mock"); assert s.state_of("mock") == "owner-approved"
+    # unrelated asset changes do not stale the approval; a parent version change does
+    s.add_version("photo", data=b"new", ext=".bin", make_head=True); assert s.approval_valid("mock")
+    s.add_version("plate", data=b"plate2", ext=".bin", make_head=True)
+    assert not s.approval_valid("mock") and s.is_stale("mock") and s.stale() == ["mock"]
+    s.add_version("mock", data=b"m2", ext=".bin", make_head=True); assert not s.is_stale("mock") and not s.approval_valid("mock")
+    # brief edit = targeted refinement: only the edited asset and its descendants rebuild
+    s.put_asset("plate", "plate", {"idea": "crest, navy"}); assert s.stale() == ["plate", "mock"]
+    # soft parent change flags review, not rebuild
+    s.add_version("card", data=b"card2", ext=".bin", make_head=True); assert s.needs_review("photo") and not s.is_stale("photo")
+    # versions are immutable and history is kept; head can be moved back with a recorded reason
+    assert len(s.versions("plate")) == 2; s.set_head("plate", 1, "v2 lost the protected quality"); assert s.head("plate")["n"] == 1
+    assert [r["action"] for r in s.decisions("plate")][-1] == "set_head" and s.trace("mock")[1]["asset"] == "plate"
+    s.revoke("mock"); assert s.state_of("mock") != "owner-approved"
+
+
+def test_mock_guard_cap_enforced_failures_recorded_and_attributed(tmp_path, monkeypatch):
+    monkeypatch.setenv("WONDER_MOCK", "1"); monkeypatch.setenv("WONDER_MOCK_CAP_USD", "0.2")
+    with llm.tag(edition="e1", department="photo", asset="a1"):
+        llm.FAULTS.append({"match": "image:photo", "times": 1, "exc": TimeoutError("simulated")})
+        with pytest.raises(TimeoutError): llm.image("m/x", "p", tmp_path / "i", discipline="photo", est_cost=0.01)
+        with pytest.raises(llm.BudgetExceeded):
+            for _ in range(20): llm.image("m/x", "p", tmp_path / "i", discipline="photo", est_cost=0.01)
+    rows = llm.ledger_rows("mock")
+    assert any(r.get("failed") and r["possible_cost"] > 0 for r in rows) and all(r.get("asset") == "a1" and r["department"] == "photo" for r in rows)
+    assert llm.spent_upper("mock", edition="e1") > llm.spent("mock")          # failed-call exposure counted conservatively
+    assert llm.spent_upper("mock") <= 0.2 + 0.1                                # never runs away
+    (tmp_path / "state" / "reservations_mock.json").write_text("{bad")        # corrupt reservation file fails CLOSED
+    with pytest.raises(llm.BudgetExceeded): llm.chat("x/y", "s", "u", discipline="t")
+
+
+def _still_craft():
+    from wonder.build import Craft
+    class StillCraft(Craft):
+        name = "photography"; family = "black-forest-labs"; supported = {"edit", "deterministic", "redraw"}; est_attempt = 0.05
+        def make(self, brief, i, ctx):
+            r = llm.image("black-forest-labs/flux-3-1-image", f"{brief['shot']} #{i}", ctx["store"].root / ctx["aid"] / f"tmp{i}", discipline="photography", est_cost=0.02)
+            return {"path": r["path"], "model": "flux-3-1", "tool": "image", "cost": r["cost"], "estimated": True}
+        def fix(self, kind, cand, brief, diagnosis, ctx):
+            r = llm.image("google/gemini-nano-banana-3", f"edit {kind}", ctx["store"].root / ctx["aid"] / f"fix{len(ctx['tried'])}", discipline="photography", est_cost=0.05, refs=[cand["path"]])
+            return {"path": r["path"], "model": "nb3", "tool": "edit", "cost": r["cost"], "estimated": True}
+    return StillCraft()
+
+
+def test_refine_accepts_strong_and_records_history(tmp_path, monkeypatch):
+    from wonder import fixtures, build
+    from wonder.store import Store
+    monkeypatch.setenv("WONDER_MOCK", "1"); fixtures.reset()
+    s = Store(tmp_path); s.put_asset("p1", "still", {"shot": "harbour at dawn"}, department="photography")
+    out = build.refine(s, "p1", _still_craft(), build.Budget("e1", 5.0))
+    assert out["state"] == "accepted" and out["level"] == "strong" and len(s.versions("p1")) == 3   # 3 drafts, all kept
+    assert s.asset("p1")["status"] == "accepted" and any(d["action"] == "verdict" for d in s.decisions("p1"))
+    ca = s.cost_by_asset()["p1"]; assert ca["estimated"] > 0
+
+
+def test_refine_intervention_replaces_head_only_on_holistic_win_and_protects(tmp_path, monkeypatch):
+    from wonder import fixtures, build
+    from wonder.store import Store
+    monkeypatch.setenv("WONDER_MOCK", "1"); fixtures.reset()
+    fixtures.queue("idea_critic", {"idea": "KEEP", "level": "competent", "evidence": ["x y z", "a b c"], "protect": ["odd low angle"], "defects": [{"cls": "local", "where": "left hand", "severity": "minor"}]},
+                   {"idea": "KEEP", "level": "competent", "evidence": ["x y z", "a b c"], "protect": ["odd low angle"], "defects": [{"cls": "local", "where": "left hand", "severity": "minor"}]},
+                   {"idea": "KEEP", "level": "strong", "evidence": ["x y z", "a b c"], "protect": [], "defects": []})
+    fixtures.queue("pairwise_judge", {"verdict": "a"}, {"verdict": "b"}, {"verdict": "a"}, {"verdict": "b"})   # finalist compare (consistent), then new image wins in both orders
+    s = Store(tmp_path); s.put_asset("p1", "still", {"shot": "x"}, department="photography")
+    out = build.refine(s, "p1", _still_craft(), build.Budget("e1", 5.0), crit=None)
+    assert out["state"] == "accepted" and out["interventions"] == ["edit"] and s.head("p1")["tool"] == "edit"
+
+
+def test_refine_order_flip_is_tie_and_head_kept(tmp_path, monkeypatch):
+    from wonder import fixtures, build
+    from wonder.store import Store
+    monkeypatch.setenv("WONDER_MOCK", "1"); fixtures.reset()
+    comp = {"idea": "KEEP", "level": "competent", "evidence": ["x y z", "a b c"], "protect": [], "defects": [{"cls": "local", "where": "hand", "severity": "minor"}]}
+    fixtures.queue("idea_critic", comp, comp); fixtures.queue("pairwise_judge", {"verdict": "a"}, {"verdict": "a"}, {"verdict": "a"}, {"verdict": "a"})  # position bias: always 'a' => tie
+    s = Store(tmp_path); s.put_asset("p1", "still", {"shot": "x"}, department="photography")
+    out = build.refine(s, "p1", _still_craft(), build.Budget("e1", 5.0))
+    assert out["state"] == "held" and s.head("p1")["tool"] != "edit"        # not accepted: competent after refinement; not silently promoted
+
+
+def test_refine_budget_exhaustion_is_incomplete_never_accepted(tmp_path, monkeypatch):
+    from wonder import fixtures, build
+    from wonder.store import Store
+    monkeypatch.setenv("WONDER_MOCK", "1"); fixtures.reset()
+    s = Store(tmp_path); s.put_asset("p1", "still", {"shot": "x"}, department="photography")
+    out = build.refine(s, "p1", _still_craft(), build.Budget("e1", 0.07))
+    assert out["state"] == "incomplete" and s.state_of("p1") == "incomplete"
+
+
+def test_refine_replace_idea_redraws_then_kill_drops_slot(tmp_path, monkeypatch):
+    from wonder import fixtures, build, ecd
+    from wonder.store import Store
+    monkeypatch.setenv("WONDER_MOCK", "1"); fixtures.reset()
+    rep = {"idea": "REPLACE", "level": "competent", "evidence": [], "protect": [], "defects": [], "recommend": "generic"}
+    fixtures.queue("idea_critic", rep, {"idea": "KILL", "level": "weak", "evidence": [], "protect": [], "defects": [], "recommend": "slot cannot work"})
+    craft = _still_craft(); craft.rebrief = lambda brief, v, ctx: {"shot": "new idea"}
+    s = Store(tmp_path); s.put_asset("p1", "still", {"shot": "x"}, department="photography")
+    out = build.refine(s, "p1", craft, build.Budget("e1", 5.0), ecd.Allowance(finalists=1, redraws=1))
+    assert out["state"] == "killed" and out["redraws"] == 1 and s.asset("p1")["brief"]["shot"] == "new idea"
+
+
+def test_evidence_rule_and_blindness():
+    from wonder import critique, fixtures
+    import os
+    os.environ["WONDER_MOCK"] = "1"; fixtures.reset()
+    fixtures.queue("idea_critic", {"idea": "KEEP", "level": "exceptional", "evidence": ["nice"], "protect": [], "defects": []})
+    from PIL import Image; import tempfile
+    p = tempfile.mktemp(suffix=".png"); Image.new("RGB", (40, 40)).save(p)
+    v = critique.idea_verdict([p], "photography")
+    assert v["level"] == "competent" and v.get("capped")                         # unevidenced excellence is capped in code
+    assert "revised" not in critique.blind_text("the revised incumbent candidate v3 draft 2")
+    os.environ.pop("WONDER_MOCK")
+
+
+def test_every_finishing_recipe_runs_and_changes_the_image(tmp_path):
+    import numpy as np
+    from wonder.tools import recipes, finish
+    rng = np.random.default_rng(0); a = np.clip(rng.random((160, 120, 3)) * 0.6 + np.linspace(0, .4, 120)[None, :, None], 0, 1).astype(np.float32)
+    p = tmp_path / "in.png"; finish.save(a, p)
+    for name in recipes.RECIPES:
+        out = recipes.apply(name, p, tmp_path / f"{name}.jpg")
+        b = finish.load(out); assert b.shape == a.shape and abs(b - a).mean() > 0.01, name
+        half = finish.load(recipes.apply(name, p, tmp_path / f"{name}_h.jpg", strength=0.3)); assert abs(half - a).mean() < abs(b - a).mean() + 1e-6, name
+
+
+def test_technique_mockup_sound_film_tools(tmp_path):
+    import numpy as np
+    from wonder.tools import technique, mockup, sound, film, media
+    plate = tmp_path / "plate.png"; im = Image.new("RGBA", (400, 300), (0, 0, 0, 0))
+    from PIL import ImageDraw; d = ImageDraw.Draw(im); d.ellipse((20, 20, 380, 280), fill=(200, 30, 30, 255)); d.rectangle((120, 120, 280, 180), fill=(250, 240, 220, 255)); im.save(plate)
+    r = technique.report(plate, "embroidery", 4.0); assert "flags" in r and r["px_per_mm"] > 0
+    assert Image.open(technique.quantize_palette(plate, tmp_path / "q.png", 3)).mode == "RGBA"
+    assert 0 <= technique.min_stroke_filter(plate, tmp_path / "m.png", 5)["removed_share"] < 0.2
+    fl = mockup.flat_lay("tee", "#1d3b2f", plate, tmp_path / "fl.png", "chest"); assert Image.open(fl["path"]).size == (1000, 1100) and "INDICATIVE" in fl["label"]
+    base = tmp_path / "b.png"; Image.new("RGB", (800, 800), (120, 130, 120)).save(base)
+    mockup.place_plate(base, plate, [(200, 200), (600, 200), (600, 500), (200, 500)], tmp_path / "pp.png")
+    assert mockup.plate_matches(tmp_path / "pp.png", plate, (200, 200, 400, 300), min_corr=0.9)["ok"]
+    assert not mockup.plate_matches(base, plate, (200, 200, 400, 300))["ok"]       # an image without the plate fails the fidelity gate
+    w = sound.render({"bed": {"kind": "room", "gain": .5}, "hits": [{"t": 1.0, "what": "tap", "gain": .8}, {"t": 2.0, "what": "thunk"}]}, 3.0, tmp_path / "s.wav")
+    m = sound.measure(w["path"]); assert m["lufs"] is not None and -17 < m["lufs"] < -11 and m["true_peak_db"] <= -0.5 and w["hit_times"] == [1.0, 2.0]
+    still = tmp_path / "s.png"; Image.new("RGB", (900, 1200), (90, 120, 160)).save(still)
+    k = film.ken_burns(still, tmp_path / "k.mp4", seconds=1.0); t = film.title_card("Chapter One", tmp_path / "t.mp4", seconds=1.0)
+    out = film.assemble([k, t], tmp_path / "f.mp4", xfade=0.3, audio=w["path"]); p = media.probe(out)
+    assert p["has_video"] and p["has_audio"] and 1.4 < p["seconds"] < 2.2
+
+
+def test_variety_rangegrid_ledger_learning_are_advisory_and_traceable(tmp_path):
+    from wonder import variety, rangegrid, ledger, learn
+    import json, shutil
+    L = tmp_path / "l.jsonl"
+    for i in range(3): ledger.record("ed0", "style", {"medium": "woodcut or linocut", "scale": "medium", "palette_family": "monochrome with one accent", "finishing": "none", "model_class": "vector"}, path=L)
+    s = variety.suggest(6, seed=1, history_rows=ledger.recent("style", 2, path=L)); assert len(s) == 6
+    assert len({tuple(sorted(x["suggestion"].items())) for x in s}) == 6 and sum(x["suggestion"]["medium"] != "woodcut or linocut" for x in s) >= 4
+    rep = variety.repetition_report([{"medium": "a", "scale": "b", "palette_family": "c", "finishing": "d", "model_class": "e"}] * 3); assert rep["near_duplicates"] and rep["dominant"]
+    assert variety.challenge("a centred symmetric subject, glossy perfect surfaces") and not variety.challenge("a lopsided tram at dusk")
+    r = rangegrid.overlap_report([{"id": "a", "garment": "tee", "technique": "screenprint", "placement": "back", "scale": "large", "content": "image", "colourway": "x"},
+                                  {"id": "b", "garment": "hoodie", "technique": "screenprint", "placement": "back", "scale": "large", "content": "image", "colourway": "x"}])
+    assert r["overlapping"] and r["gaps"] and r["advisory"]
+    v = tmp_path / "v.json"; shutil.copy(variety.VOCAB, v); ch, pe = tmp_path / "c.jsonl", tmp_path / "p.jsonl"
+    a = learn.propose("vocabulary", "medium", {"axis": "medium", "add": ["tapestry"]}, "tested well", changes=ch, pending=pe, vocab_path=v)
+    assert a["status"] == "applied" and "tapestry" in json.loads(v.read_text())["medium"] and json.loads(ch.read_text().splitlines()[0])["previous"]
+    b = learn.propose("brand", "wordmark", {"colour": "red"}, "trial", changes=ch, pending=pe, vocab_path=v)
+    assert b["status"] == "pending-owner" and learn.owner_pending(pe, ch)[0]["id"] == b["id"]
+    learn.decide(b["id"], False, "no", pending=pe, changes=ch); assert learn.owner_pending(pe, ch) == []

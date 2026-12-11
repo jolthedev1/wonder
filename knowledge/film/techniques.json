@@ -1,0 +1,11 @@
+{"_doc": "Film technique registry (ladder from free to expensive). Cost classes C0 free ... C5 remote GPU. status: implemented | gateway-unverified (llm.video exists, real provider request shape not yet verified) | planned. The cinematographer role picks per shot; the engine always keeps a C0 fallback. Research: knowledge/research/film-sound-capabilities.md.",
+ "ken_burns": {"cost": "C0", "status": "implemented", "needs": ["still"], "when": "establishing, detail reveals, moments that need no character motion", "avoid": "when the idea needs something to physically move"},
+ "layered_parallax": {"cost": "C0", "status": "implemented", "needs": ["2-3 layers with alpha"], "when": "depth and atmosphere from a composed still", "avoid": "complex character action"},
+ "animatic": {"cost": "C0", "status": "implemented", "needs": ["stills"], "when": "judge rhythm and sound before paying for motion; final fallback", "avoid": ""},
+ "i2v_draft_480p": {"cost": "C2", "status": "gateway-unverified", "needs": ["still", "motion prompt"], "when": "one clear physical action in a locked shot", "avoid": "hands, multi-character interaction, text"},
+ "i2v_first_last_frame": {"cost": "C2-C3", "status": "gateway-unverified", "needs": ["two stills"], "when": "controlled transformation or camera move between two designed frames", "avoid": ""},
+ "i2v_reference_conditioned": {"cost": "C3", "status": "gateway-unverified", "needs": ["still", "reference images"], "when": "continuity of a character or object across shots", "avoid": "unverified per-model reference support"},
+ "multishot_chain": {"cost": "C3-C4", "status": "planned", "needs": ["previous job id or last frame"], "when": "a continuous action across shots", "avoid": "tight budgets"},
+ "extend": {"cost": "C3", "status": "planned", "needs": ["previous job"], "when": "lengthen a successful clip", "avoid": ""},
+ "frame_interpolation": {"cost": "C4", "status": "planned", "needs": ["clip"], "when": "smooth slow motion (remote GPU or local ncnn; needs owner approval)", "avoid": ""}
+}

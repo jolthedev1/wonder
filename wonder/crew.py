@@ -13,9 +13,18 @@ def registry():
     return {k: v for k, v in json.loads(REG.read_text()).items() if not k.startswith("_")}
 
 
-def call(role, task, *, images=(), edition=None, extra="", out=True, raw=False):
+def model_for(role, avoid_family=None):
+    """The role's registered model, unless its family equals avoid_family (a critic must not share a family with the producer): then the first pool model of another family."""
+    c = registry()[role]; m = c["model"]
+    if avoid_family and m.split("/")[0] == avoid_family:
+        pool = json.loads(REG.read_text()).get("_pool", {}).get("vision" if c["refs"][0] + c["refs"][1] >= 0 else "text", [])
+        m = next((x for x in pool if x.split("/")[0] != avoid_family), m)
+    return m
+
+
+def call(role, task, *, images=(), edition=None, extra="", out=True, raw=False, avoid_family=None, model=None):
     c = registry()[role]
-    text = agents.ask(role, task, c["model"], images=images, discipline=role, est_cost=c["est"], edition=edition, json_mode=out,
+    text = agents.ask(role, task, model or model_for(role, avoid_family), images=images, discipline=role, est_cost=c["est"], edition=edition, json_mode=out,
                       max_tokens=c["max_tokens"], effort=c["effort"], extra_context=extra, refs=c["refs"][0] + c["refs"][1] > 0,
                       k_pos=c["refs"][0], k_neg=c["refs"][1])
     if raw or not out:

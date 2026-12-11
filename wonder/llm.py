@@ -8,8 +8,12 @@ import base64, json, math, os, ssl, threading, time, urllib.request, urllib.erro
 import certifi
 from pathlib import Path
 
+import contextvars, contextlib
 ROOT = Path(__file__).resolve().parent.parent
-LEDGER = ROOT / "ledger.jsonl"
+REAL_LEDGER = ROOT / "ledger.jsonl"
+MOCK_LEDGER = ROOT / "state" / "mock_ledger.jsonl"   # mock runs use the SAME guard logic but a separate ledger, stage "mock" and cap WONDER_MOCK_CAP_USD (default 5)
+LEDGER = REAL_LEDGER                                   # kept for callers/tests that monkeypatch it
+_TAGS = contextvars.ContextVar("wonder_tags", default={})
 OPENROUTER = "https://openrouter.ai/api/v1"
 _CTX = ssl.create_default_context(cafile=certifi.where())
 
@@ -35,15 +39,42 @@ def mock() -> bool:
     return os.environ.get("WONDER_MOCK", "0") == "1"
 
 
+def _ledger_path():
+    return (ROOT / "state" / "mock_ledger.jsonl") if mock() else LEDGER
+
+
+@contextlib.contextmanager
+def tag(**kw):
+    """Attribute every ledger row inside the block to an edition / department / asset (cost attribution). Nesting merges."""
+    tok = _TAGS.set({**_TAGS.get(), **{k: v for k, v in kw.items() if v is not None}})
+    try:
+        yield
+    finally:
+        _TAGS.reset(tok)
+
+
+FAULTS = []   # failure injection for tests: [{"match": "chat:director", "times": 1, "exc": RuntimeError("...")}] (mock mode only)
+
+
+def _fault(label):
+    if not mock():
+        return
+    for f in FAULTS:
+        if f["match"] in label and f["times"] > 0:
+            f["times"] -= 1
+            raise f["exc"]
+
+
 _LOCK = threading.Lock()
 AUTH = ROOT / "authorized.json"
 
 
 def ledger_rows(stage=None):
-    if not LEDGER.exists():
+    lp = _ledger_path()
+    if not lp.exists():
         return []
     rows = []
-    for l in LEDGER.read_text().splitlines():
+    for l in lp.read_text().splitlines():
         try:
             r = json.loads(l)
         except ValueError:
@@ -58,14 +89,53 @@ def spent(stage=None) -> float:
 
 
 def log(**row):
+    """Append one ledger row. Cross-process safe (flock). Rows carry edition/department/asset tags, and `estimated` when cost was not reported by the provider."""
+    import fcntl
     row.setdefault("ts", time.time())
-    row.setdefault("stage", os.environ.get("WONDER_STAGE", "none"))
+    row.setdefault("stage", "mock" if mock() else os.environ.get("WONDER_STAGE", "none"))
+    for k, v in _TAGS.get().items():
+        if row.get(k) is None:
+            row[k] = v
     line = json.dumps(row) + "\n"
-    with _LOCK, open(LEDGER, "a") as f:
-        f.write(line)
+    lp = _ledger_path(); lp.parent.mkdir(parents=True, exist_ok=True)
+    with _LOCK, open(str(lp) + ".lock", "w") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        with open(lp, "a") as f:
+            f.write(line)
+
+
+def spent_upper(stage=None, **match) -> float:
+    """Conservative spend: measured cost, plus the possible cost of failed calls whose billing is unknown (timeouts etc.). Optional exact-match filters, e.g. edition='e1'."""
+    t = 0.0
+    for r in ledger_rows(stage):
+        if all(r.get(k) == v for k, v in match.items()):
+            t += float(r.get("cost") or 0) + (float(r.get("possible_cost") or 0) if r.get("failed") else 0.0)
+    return round(t, 6)
+
+
+def spent_kinds(**match):
+    """{'chat': usd, 'image': usd, 'video': usd, ...} (measured+estimated, incl. failed exposure) for rows matching e.g. asset='x'. Used to cap critic spend vs generation spend."""
+    out = {}
+    for r in ledger_rows():
+        if all(r.get(k) == v for k, v in match.items()):
+            out[r.get("kind", "?")] = out.get(r.get("kind", "?"), 0.0) + float(r.get("cost") or 0) + (float(r.get("possible_cost") or 0) if r.get("failed") else 0.0)
+    return out
+
+
+def spent_by(key, stage=None, **match):
+    out = {}
+    for r in ledger_rows(stage):
+        if all(r.get(k) == v for k, v in match.items()):
+            out[r.get(key, "?")] = round(out.get(r.get(key, "?"), 0.0) + float(r.get("cost") or 0), 6)
+    return out
 
 
 def authorized_caps():
+    if mock():
+        try:
+            return {"mock": float(os.environ.get("WONDER_MOCK_CAP_USD", "5"))}
+        except ValueError:
+            return {"mock": 0.0}
     try:
         return {k: float(v) for k, v in json.loads(AUTH.read_text()).items()}
     except (OSError, ValueError):
@@ -81,11 +151,18 @@ class Truncated(RuntimeError):
 RES = ROOT / "state" / "reservations.json"
 
 
+def _res_path():
+    return RES.with_name("reservations_mock.json") if mock() else RES
+
+
 def _res_read():
-    try:
-        d = json.loads(RES.read_text())
-    except (OSError, ValueError):
+    p = _res_path()
+    if not p.exists():
         return {}
+    try:
+        d = json.loads(p.read_text())
+    except (OSError, ValueError):
+        raise BudgetExceeded("Reservation file is corrupt: refusing to spend (fail closed). Inspect state/reservations*.json.")
     now = time.time()
     return {k: v for k, v in d.items() if now - v["ts"] < 1800}  # a crashed process's reservation expires after 30 min
 
@@ -96,7 +173,7 @@ def reserve(worst_case: float, label=""):
     (prices.chat_worst_case / image_worst_case), not an estimate. Unknown limit: reasoning tokens might bill beyond max_tokens on some providers."""
     import fcntl
     w = max(float(worst_case), 0.0)
-    stage = os.environ.get("WONDER_STAGE", "none")
+    stage = "mock" if mock() else os.environ.get("WONDER_STAGE", "none")
     caps = authorized_caps()
     cap = caps.get(stage, 0.0)
     env = os.environ.get("WONDER_SPEND_CAP_USD")
@@ -108,26 +185,35 @@ def reserve(worst_case: float, label=""):
             cap = 0.0
     if not (math.isfinite(cap) and cap > 0):
         raise BudgetExceeded(f"Stage '{stage}' is not authorised (authorized.json).")
-    RES.parent.mkdir(exist_ok=True)
-    with _LOCK, open(str(RES) + ".lock", "w") as lk:
+    _res_path().parent.mkdir(exist_ok=True)
+    with _LOCK, open(str(_res_path()) + ".lock", "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         res = _res_read()
         pend = sum(v["usd"] for v in res.values()); pend_stage = sum(v["usd"] for v in res.values() if v["stage"] == stage)
-        if spent(stage) + pend_stage + w > cap:
-            raise BudgetExceeded(f"Stage {stage}: spent ${spent(stage):.3f} + reserved ${pend_stage:.3f} + this call's worst case ${w:.3f} exceeds cap ${cap:.2f}.")
-        if spent() + pend + w > sum(caps.values()):
+        if spent_upper(stage) + pend_stage + w > cap:
+            raise BudgetExceeded(f"Stage {stage}: spent ${spent_upper(stage):.3f} + reserved ${pend_stage:.3f} + this call's worst case ${w:.3f} exceeds cap ${cap:.2f}.")
+        if spent_upper() + pend + w > sum(caps.values()):
             raise BudgetExceeded("Global authorised ceiling would be exceeded.")
         t = f"{os.getpid()}-{time.time_ns()}"
         res[t] = {"usd": w, "stage": stage, "ts": time.time(), "label": label}
-        RES.write_text(json.dumps(res))
+        _res_write(res)
         return t
+
+
+def _res_write(res):
+    p = _res_path(); tmp = p.with_name(p.name + f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(res)); os.replace(tmp, p)    # atomic: a crash never leaves a torn file
 
 
 def release(ticket):
     import fcntl
-    with _LOCK, open(str(RES) + ".lock", "w") as lk:
+    with _LOCK, open(str(_res_path()) + ".lock", "w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
-        res = _res_read(); res.pop(ticket, None); RES.write_text(json.dumps(res))
+        try:
+            res = _res_read()
+        except BudgetExceeded:
+            return
+        res.pop(ticket, None); _res_write(res)
 
 
 def _post(path, body, timeout=300):
@@ -177,21 +263,35 @@ def _img_part(p):
 
 def chat(model, system, user, images=(), *, discipline, est_cost=0.05, edition=None, json_mode=False, max_tokens=4000, effort="low"):
     """Text / vision call (director, critics, copywriter). Returns text."""
-    if mock():
-        log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, mock=True)
-        return json.dumps({"mock": True, "note": f"mock reply from {model}"}) if json_mode else f"[mock {model} reply]"
     from . import prices
     w = prices.chat_worst_case(model, len(system) + len(user), len(images), max_tokens)
+    if w is None and mock():
+        w = 0.01 + (len(system) + len(user)) / 2.5 * 3e-6 + max_tokens * 1e-5   # mock: unknown model still gets a worst case so the guard is exercised
     if w is None:
         raise BudgetExceeded(f"No price known for {model}: run `python -m wonder.prices` (refusing to guess).")
     ticket = reserve(w, f"{discipline}:{model}")
     try:
+        if mock():
+            return _mock_chat(model, system, user, images, discipline, edition, json_mode, w)
         return _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort, w)
-    except Exception:
-        log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True)
+    except Exception as e:
+        log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, Truncated) else w, error=type(e).__name__)
         raise
     finally:
         release(ticket)
+
+
+MOCK_HANDLERS = {}   # discipline/role -> fn(user, images, system) -> str ; registered by wonder.fixtures (clearly labelled fixtures, not creative output)
+
+
+def _mock_chat(model, system, user, images, discipline, edition, json_mode, w):
+    _fault(f"chat:{discipline}")
+    if not MOCK_HANDLERS:
+        from . import fixtures; fixtures.install()
+    h = MOCK_HANDLERS.get(discipline)
+    text = h(user, images, system) if h else (json.dumps({"mock": True, "note": f"mock reply from {model}"}) if json_mode else f"[mock {model} reply]")
+    log(kind="chat", model=model, discipline=discipline, edition=edition, cost=round(w * 0.3, 6), estimated=True, mock=True)
+    return text
 
 
 def _chat(model, system, user, images, discipline, est_cost, edition, json_mode, max_tokens, effort, worst=None):
@@ -201,11 +301,12 @@ def _chat(model, system, user, images, discipline, est_cost, edition, json_mode,
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     r = _post("/chat/completions", body)
-    cost = float(r.get("usage", {}).get("cost") or (worst if worst is not None else est_cost))
+    reported = r.get("usage", {}).get("cost")
+    cost = float(reported or (worst if worst is not None else est_cost))
     ch = r["choices"][0]
     text = ch["message"].get("content") or ""
     raw = _save_raw(model, discipline, text, ch.get("finish_reason"))
-    log(kind="chat", model=model, discipline=discipline, edition=edition, cost=cost, tokens=r.get("usage", {}), finish=ch.get("finish_reason"), raw=raw,
+    log(kind="chat", model=model, discipline=discipline, edition=edition, cost=cost, estimated=not reported, tokens=r.get("usage", {}), finish=ch.get("finish_reason"), raw=raw,
         overrun=bool(worst is not None and cost > worst))
     if ch.get("finish_reason") == "length" or not text.strip():  # truncated output is never trusted as complete, but is preserved
         raise Truncated(f"unusable reply from {model} (finish_reason={ch.get('finish_reason')}, cost ${cost:.3f}); partial reply saved at {raw}", text)
@@ -223,20 +324,71 @@ def image(model, prompt, out, *, discipline, est_cost, refs=(), edition=None, **
     """Image generation/editing via OpenRouter /images. `params`: aspect_ratio, resolution, quality, output_format...
     Saves the file at `out` (extension follows media_type) and returns {'path','cost','media_type'}."""
     out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
-    if mock():
-        from PIL import Image as _I
-        _I.new("RGB", (512, 512), (120, 120, 120)).save(str(out) + ".png")
-        log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, mock=True)
-        return {"path": str(out) + ".png", "cost": 0.0, "media_type": "image/png"}
     from . import prices
     w = prices.image_worst_case(model)
+    if w is None and mock():
+        w = 0.05
     if w is None:
         raise BudgetExceeded(f"No worst-case price known for image model {model}: add it to wonder/prices.py IMAGE_CEILING (refusing to guess).")
     ticket = reserve(w, f"{discipline}:{model}")
     try:
+        if mock():
+            return _mock_media("image", model, prompt, out, discipline, edition, w, refs)
         return _image(model, prompt, out, discipline, w, refs, edition, params)
-    except Exception:
-        log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True)
+    except Exception as e:
+        log(kind="image", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)
+        raise
+    finally:
+        release(ticket)
+
+
+MOCK_MEDIA = {}      # kind -> fn(prompt, out, refs, model) -> path ; installed by wonder.fixtures
+
+
+def _mock_media(kind, model, prompt, out, discipline, edition, w, refs, **kw):
+    _fault(f"{kind}:{discipline}")
+    h = MOCK_MEDIA.get(kind)
+    if h is None:
+        from . import fixtures; fixtures.install()
+        h = MOCK_MEDIA[kind]
+    path = h(prompt, out, refs, model, **kw)
+    cost = round(w * 0.3, 6)
+    log(kind=kind, model=model, discipline=discipline, edition=edition, cost=cost, estimated=True, mock=True, file=str(path))
+    return {"path": str(path), "cost": cost, "media_type": {"image": "image/png", "video": "video/mp4", "audio": "audio/wav"}[kind]}
+
+
+VIDEO_CEILING_PER_S = {"default": 0.60}     # USD/second worst case, deliberately high; refine per model when verified (research/film-sound-capabilities.md)
+AUDIO_CEILING_PER_CALL = {"default": 0.25}
+
+
+def video(model, prompt, out, *, discipline, seconds=5, image=None, last_image=None, edition=None, **params):
+    """Image-to-video / text-to-video gateway. REAL REQUEST SHAPE UNVERIFIED (providers use async jobs; to be confirmed at the first authorised probe):
+    reserved at a per-second worst case, ledgered, estimated flag set when the provider reports no cost. Mock mode is fully functional."""
+    out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
+    w = VIDEO_CEILING_PER_S.get(model, VIDEO_CEILING_PER_S["default"]) * seconds
+    ticket = reserve(w, f"{discipline}:{model}")
+    try:
+        if mock():
+            return _mock_media("video", model, prompt, out, discipline, edition, w, [x for x in (image, last_image) if x], seconds=seconds)
+        raise NotImplementedError("Real video provider adapter is not wired until the request shape is verified in an authorised probe.")
+    except Exception as e:
+        log(kind="video", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)
+        raise
+    finally:
+        release(ticket)
+
+
+def audio(model, prompt, out, *, discipline, seconds=8, edition=None, **params):
+    """Sound-effect / music generation gateway (same status as video(): shape unverified; mock works)."""
+    out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
+    w = AUDIO_CEILING_PER_CALL.get(model, AUDIO_CEILING_PER_CALL["default"])
+    ticket = reserve(w, f"{discipline}:{model}")
+    try:
+        if mock():
+            return _mock_media("audio", model, prompt, out, discipline, edition, w, [], seconds=seconds)
+        raise NotImplementedError("Real audio provider adapter is not wired until the request shape is verified in an authorised probe.")
+    except Exception as e:
+        log(kind="audio", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=w, error=type(e).__name__)
         raise
     finally:
         release(ticket)
@@ -251,8 +403,9 @@ def _image(model, prompt, out, discipline, est_cost, refs, edition, params):
     mt = item.get("media_type", "image/png")
     path = Path(str(out) + {"image/svg+xml": ".svg", "image/jpeg": ".jpg", "image/webp": ".webp"}.get(mt, ".png"))  # not with_suffix: model ids contain dots
     path.write_bytes(base64.b64decode(item["b64_json"]))
-    cost = float(r.get("usage", {}).get("cost") or est_cost)
-    log(kind="image", model=model, discipline=discipline, edition=edition, cost=cost, params=params, file=str(path.relative_to(ROOT)) if ROOT in path.parents else str(path))
+    reported = r.get("usage", {}).get("cost")
+    cost = float(reported or est_cost)
+    log(kind="image", model=model, discipline=discipline, edition=edition, cost=cost, estimated=not reported, params=params, file=str(path.relative_to(ROOT)) if ROOT in path.parents else str(path))
     return {"path": str(path), "cost": cost, "media_type": mt}
 
 
@@ -266,7 +419,7 @@ def preflight():
         warn.append("knowledge/prices.json missing: text calls will be refused (python -m wonder.prices)")
     if not os.environ.get("OPENROUTER_API_KEY"):
         warn.append("OPENROUTER_API_KEY not set (value never printed)")
-    stage = os.environ.get("WONDER_STAGE", "none")
+    stage = "mock" if mock() else os.environ.get("WONDER_STAGE", "none")
     eff = caps.get(stage, 0.0)
     if env:
         try: eff = min(eff, float(env))

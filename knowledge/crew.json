@@ -206,24 +206,23 @@
   "job": "grid rhythm, post order, cadence"
  },
  "cinematographer": {
-  "stage": 8,
-  "status": "planned",
+  "stage": "engine",
+  "status": "built",
   "model": "google/gemini-4-neon",
   "effort": "low",
-  "est": 0.1,
-  "max_tokens": 6000,
+  "est": 0.04,
+  "max_tokens": 4000,
   "refs": [
    2,
    0
   ],
   "inputs": [
-   "bible",
-   "beat"
+   "task"
   ],
   "outputs": [
    "shots"
   ],
-  "job": "simple film shot plans and sound notes"
+  "job": "shot planning and technique ladder for films"
  },
  "comprehension_grader": {
   "stage": 6,
@@ -285,5 +284,178 @@
    "verdict"
   ],
   "job": "blind pairwise comparison, called in both orders by wonder/judgment.py; model chosen by studio.pick_judge to differ from the producer's family"
+ },
+ "blind_read": {
+  "stage": "engine",
+  "status": "built",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.01,
+  "max_tokens": 1500,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "caption",
+   "comprehension"
+  ],
+  "job": "cheap blind read of one image: caption, stop-scroll, cliche"
+ },
+ "idea_critic": {
+  "stage": "engine",
+  "status": "built",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.04,
+  "max_tokens": 3500,
+  "refs": [
+   3,
+   3
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "idea",
+   "level"
+  ],
+  "job": "idea-first excellence critic with evidence, protect list, defects (different family from producers)"
+ },
+ "contact_critic": {
+  "stage": "engine",
+  "status": "built",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.03,
+  "max_tokens": 2500,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "verdict"
+  ],
+  "job": "set-level critic on a contact sheet: sameness, gaps, weakest link"
+ },
+ "magazine_test": {
+  "stage": "engine",
+  "status": "built",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.03,
+  "max_tokens": 2500,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "what_it_is",
+   "remember"
+  ],
+  "job": "blind reader of the assembled storyboard/grid"
+ },
+ "ecd": {
+  "stage": "engine",
+  "status": "built",
+  "model": "anthropic/claude-fable-5.2",
+  "effort": "low",
+  "est": 0.08,
+  "max_tokens": 6000,
+  "refs": [
+   4,
+   3
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "decision"
+  ],
+  "job": "executive creative director: gates, allocation, commissions"
+ },
+ "art_director2": {
+  "stage": "engine",
+  "status": "built",
+  "model": "anthropic/claude-fable-5.2",
+  "effort": "low",
+  "est": 0.08,
+  "max_tokens": 6000,
+  "refs": [
+   4,
+   3
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "approach"
+  ],
+  "job": "art director with discretion over medium/style/palette/model/finishing"
+ },
+ "fashion_critic": {
+  "stage": "engine",
+  "status": "built",
+  "model": "google/gemini-4-neon",
+  "effort": "low",
+  "est": 0.04,
+  "max_tokens": 4000,
+  "refs": [
+   4,
+   3
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "products",
+   "verdict"
+  ],
+  "job": "independent fashion critic and buyer"
+ },
+ "sound_designer": {
+  "stage": "engine",
+  "status": "built",
+  "model": "openai/gpt-6.2-sol",
+  "effort": "low",
+  "est": 0.03,
+  "max_tokens": 3000,
+  "refs": [
+   0,
+   0
+  ],
+  "inputs": [
+   "task"
+  ],
+  "outputs": [
+   "bed",
+   "hits"
+  ],
+  "job": "purposeful sound design plan"
+ },
+ "_pool": {
+  "text": [
+   "openai/gpt-6.2-sol",
+   "google/gemini-4-neon",
+   "anthropic/claude-fable-5.2",
+   "moonshotai/kimi-k3.1-pro",
+   "x-ai/grok-4.7"
+  ],
+  "vision": [
+   "google/gemini-4-neon",
+   "openai/gpt-6.2-sol",
+   "anthropic/claude-fable-5.2",
+   "moonshotai/kimi-k3.1-pro",
+   "x-ai/grok-4.7"
+  ]
  }
 }

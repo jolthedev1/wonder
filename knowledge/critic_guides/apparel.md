@@ -1,0 +1,4 @@
+Apparel guide. Garment first: silhouette, fabric weight, colourway, trims, then placement (left chest, back yoke, sleeve, hem, nape, cap front/side/back), scale and decoration technique (embroidery, screen print, DTG, puff, patch, woven label, all-over). Desirable apparel often has no picture: type-led, insignia, detail, colour and cut. Judge as a range: varied in role (hero, staple, quiet, accessory, one risk) and colour story, yet one brand.
+Merch flags: literal illustration of the world, logo-as-souvenir, novelty joke, small icon floating on a big blank, artwork that ignores the garment, the same cream-and-embroidery formula repeated.
+The range grid and technique constraints are advisory provocations; the fashion director and critic may break them when it makes a better garment. Quantising artwork to a technique should improve the garment, never flatten it.
+Excellent = you would wear it and a friend with taste would ask where it is from.

@@ -1,0 +1,3 @@
+Graphic design and typography guide. Judge hierarchy (one clear first read), grid and alignment with intentional rule-breaking, scale contrast, type pairing and the voice it carries, spacing and rhythm, colour economy, figure/ground, print awareness (flat inks, registration, halftones), and whether the piece works at feed size and at poster size. Lettering and wordmarks are applied by code; never accept generated lettering.
+Traditions: Swiss modernism, WPA and travel posters, Bauhaus, mid-century corporate identity, vernacular signage, enamel signs, ticket and label design, collegiate lettering, risograph zine.
+Excellent = an idea expressed through form with confident economy.

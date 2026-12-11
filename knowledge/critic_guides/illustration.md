@@ -1,0 +1,4 @@
+Illustration guide. Judge illustration as drawing and image-making: line quality and weight variation, shape language, value structure (readable in greyscale), colour relationships, texture and medium truth (woodcut cuts, gouache flats, riso overprint, engraving hatching), composition and eye path, character and gesture, storytelling in a single frame, restraint.
+AI tells: glossy digital painting sheen on everything, mushy edges, incoherent perspective, over-rendered fur and hair, identical faces, medium claimed but not honoured (a 'woodcut' with soft gradients).
+Traditions: ukiyo-e, woodcut and linocut, copperplate engraving, botanical and natural-history plate, mid-century advertising illustration, storybook gouache, risograph and screenprint poster, New Yorker spot, children's picture book, scientific diagram, heraldry.
+Excellent = the medium is honoured and the idea is delightful at a glance.
