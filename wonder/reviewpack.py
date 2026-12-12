@@ -158,7 +158,7 @@ def blocks(ed):
             if isinstance(r, dict) and r.get("batch"):
                 b.append(("h", f"Independent critic ({rnd}, {'Critic ' + str(list(per).index(m) + 1)})"))
                 b.append(("p", r["batch"]))
-    for k, t in [("strengths", "Strongest elements"), ("weaknesses", "Material weaknesses"), ("open_issues", "Outstanding manufacturing / commercial issues"),
+    for k, t in [("process_notes", "The director's process notes (what was tried, rejected and why)"), ("strengths", "Strongest elements"), ("weaknesses", "Material weaknesses"), ("open_issues", "Outstanding manufacturing / commercial issues"),
                  ("assumptions", "Unverified assumptions")]:
         if ed.get(k):
             b.append(("h", t)); b.append(("list", ed[k]))

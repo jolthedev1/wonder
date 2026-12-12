@@ -16,3 +16,5 @@ state/*.lock
 state/integration_log.jsonl
 state/trace_mock/
 state/prompts/
+sessions/
+editions/*/work/

@@ -73,6 +73,11 @@ def next_action(eid):
         if not any(v["verdict"] == "approve" and not v["stale"] for v in st["decisions"].values()):
             return "No proposal approved yet: next step is a revised creative round (needs your spend authorisation)"
         return "A proposal is approved: authorise the next production stage"
+    if ed.get("operator") and ed.get("stage") == "proposal":
+        v = ed.get("validation") or {}
+        return ("Review the proposal; select it for production when you are ready" if v.get("ok", True) else f"Proposal has {len(v.get('blockers', []))} blocking problem(s): see the Review Pack")
+    if ed.get("operator") and not (ed.get("validation") or {}).get("ok", True):
+        return f"{len((ed.get('validation') or {}).get('blockers', []))} blocking problem(s) to resolve (ask Wonder in the Studio, or see the Review Pack)"
     prods = [p.get("key") for p in ed.get("products", []) if isinstance(p, dict)]
     ok = [k for k in prods if dec(f"product:{k}").get("verdict") == "approve" and not dec(f"product:{k}").get("stale")]
     if prods and len(ok) < len(prods):
@@ -95,7 +100,7 @@ def overview():
                          next(iter((next(iter((ed.get("visuals") or {}).values()), {}).get("img") or {}).values()), None) if ed.get("visuals") else None,
                          ((ed.get("pitches") or [{}])[0].get("img") or {}).get("hero") if ed.get("pitches") else None]:
                 if cand: thumb = f"/editions/{eid}/{cand}"; break
-            out.append({"id": eid, "title": ed.get("title", eid), "kind": ed.get("kind", "edition"), "status": ed.get("status", ""),
+            out.append({"id": eid, "title": ed.get("title", eid), "kind": ed.get("kind", "edition"), "status": ed.get("status", ""), "operator": bool(ed.get("operator")), "stage": ed.get("stage"), "updated": p.stat().st_mtime,
                         "spend": (ed.get("costs") or {}).get("total_usd"), "next": next_action(eid) if (p.parent / "edition.json").exists() else "",
                         "pack": (p.parent / "review-pack.html").exists(), "thumb": thumb})
         except Exception as e:  # one broken edition must not hide the others

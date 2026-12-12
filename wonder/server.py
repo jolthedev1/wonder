@@ -2,10 +2,11 @@
 import json, time, mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from . import llm, hq, commerce
+from . import llm, hq, commerce, operate, toolkit
 
 ROOT = Path(__file__).resolve().parent.parent
 EDITIONS, VIEWER, TASTE = ROOT / "editions", ROOT / "viewer", ROOT / "taste" / "feedback.jsonl"
+PORT = int(__import__("os").environ.get("WONDER_PORT", "8777"))
 
 
 def cost_summary():
@@ -38,7 +39,7 @@ class H(BaseHTTPRequestHandler):
         """Reject DNS-rebinding and cross-site requests: Host must be our loopback address and any Origin must be ourselves."""
         host = self.headers.get("Host", "")
         origin = self.headers.get("Origin")
-        ok_hosts = {"127.0.0.1:8777", "localhost:8777"}
+        ok_hosts = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
         if host not in ok_hosts or (origin and origin.split("//", 1)[-1] not in ok_hosts):
             self._send(403, {"error": "forbidden"}); return False
         return True
@@ -63,6 +64,17 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, hq.state(path.split("/")[-1]))
             except ValueError:
                 return self._send(404, {"error": "unknown edition"})
+        if path == "/api/sessions":
+            return self._send(200, operate.overview())
+        if path.startswith("/api/session/"):
+            try:
+                sid = path[len("/api/session/"):]; since = int((dict(x.split("=", 1) for x in self.path.split("?", 1)[1].split("&") if "=" in x) if "?" in self.path else {}).get("since", 0))
+                return self._send(200, {"session": operate.load(sid), "spent_usd": llm.spent_upper(session=sid), "events": operate.events(sid, since)})
+            except ValueError: return self._send(404, {"error": "unknown session"})
+        if path == "/api/studio":
+            st = toolkit.settings(); stage = "mock" if llm.mock() else __import__("os").environ.get("WONDER_STAGE", "none"); caps = llm.authorized_caps()
+            return self._send(200, {"director": st["director"]["model"], "critic": st["critic"]["model"], "image": st["image"]["default"], "default_cap_usd": st["session"]["default_cap_usd"],
+                                    "stage": stage, "stage_cap_usd": caps.get(stage, 0.0), "stage_spent_usd": llm.spent_upper(stage), "mock": llm.mock()})
         if path == "/api/costs":
             return self._send(200, cost_summary())
         if path.startswith("/api/edition/"):
@@ -80,6 +92,8 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._local_only():
             return
+        if self.path in ("/api/instruct", "/api/session/cancel", "/api/session/resume", "/api/session/reply", "/api/select"):
+            return self._studio_action()
         if self.path in ("/api/decision", "/api/link", "/api/approve", "/api/revoke", "/api/change", "/api/pick", "/api/propose", "/api/apply"):
             return self._owner_action()
         if self.path != "/api/feedback":
@@ -126,10 +140,33 @@ class H(BaseHTTPRequestHandler):
         except ValueError as e:
             return self._send(400, {"error": str(e)})
 
+    def _studio_action(self):
+        """Owner actions for Wonder's director: instruct, reply, cancel, resume, select an edition for production. Sessions run in their own process."""
+        try:
+            n = int(self.headers.get("Content-Length", 0))
+            data = json.loads(self.rfile.read(n) or b"{}") if 0 <= n <= 65536 else None
+            if not isinstance(data, dict): return self._send(400, {"error": "bad request"})
+            cap = data.get("cap_usd"); cap = float(cap) if cap not in (None, "") else None
+            if cap is not None and not (0 < cap <= 100): return self._send(400, {"error": "session cap must be between $0 and $100"})
+            if self.path == "/api/instruct":
+                text = str(data.get("instruction", "")).strip()
+                if not text: return self._send(400, {"error": "write an instruction"})
+                s = operate.create(text, cap_usd=cap); return self._send(200, operate.start_background(s["id"]))
+            if self.path == "/api/select":
+                s = operate.select(str(data.get("edition", "")), str(data.get("note", ""))[:2000], cap_usd=cap); return self._send(200, operate.start_background(s["id"]))
+            sid = str(data.get("session", ""))
+            if self.path == "/api/session/cancel": return self._send(200, operate.cancel(sid))
+            if self.path == "/api/session/reply": operate.reply(sid, str(data.get("text", ""))[:4000]); return self._send(200, operate.start_background(sid))
+            s = operate.load(sid)
+            if s["status"] in operate.TERMINAL: return self._send(400, {"error": f"session is {s['status']}"})
+            s["status"] = "queued"; operate.save(s); return self._send(200, operate.start_background(sid))
+        except ValueError as e:
+            return self._send(400, {"error": str(e)})
+
     def log_message(self, *a):
         pass
 
 
 if __name__ == "__main__":
-    print("Wonder review: http://127.0.0.1:8777")
-    ThreadingHTTPServer(("127.0.0.1", 8777), H).serve_forever()
+    print(f"Wonder HQ: http://127.0.0.1:{PORT}")
+    ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()

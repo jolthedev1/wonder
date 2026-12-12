@@ -4,7 +4,7 @@
  - every call is logged (method, host, path, status; no bodies, no headers) to state/integration_log.jsonl
  - WONDER_MOCK=1 routes to labelled fixture services (wonder/fixtures.py), never the network
  - TRANSPORT can be replaced by tests. Writes also require the caller to pass write=True, so a read integration can never mutate.
-Scopes: apliiq_read, apliiq_write (artwork/design), shopify_read, shopify_write (product update, files, collection, metaobject), meta_container_test, meta_publish."""
+Scopes: notion_read (knowledge mirror, read-only), apliiq_read, apliiq_write (artwork/design), shopify_read, shopify_write (product update, files, collection, metaobject), meta_container_test, meta_publish."""
 import json, os, ssl, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 import certifi

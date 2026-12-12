@@ -1,0 +1,9 @@
+{
+ "_doc": "Wonder's model choices. Change a model here (any OpenRouter id with a price in knowledge/prices.json or wonder/prices.py) and the next session uses it. No routing layer: the director may override media models per call.",
+ "director": {"model": "anthropic/claude-fable-5.2", "effort": "medium", "max_tokens": 8000, "max_steps": 120},
+ "critic": {"model": "google/gemini-4-neon", "effort": "low", "max_tokens": 3000, "rule": "must be a different model family from the director"},
+ "image": {"default": "bytedance-seed/seedream-5-5", "edit": "microsoft/mai-image-2.7", "alternatives": ["black-forest-labs/flux-3-1-image", "google/gemini-nano-banana-3", "openai/gpt-image-2.6-sunburst", "krea/krea-2-large", "recraft/recraft-v4.1", "recraft/recraft-v4.1-vector"]},
+ "video": {"default": "google/veo-3.1-lite"},
+ "server_tools": ["openrouter:web_search", "openrouter:web_fetch", "openrouter:datetime"],
+ "session": {"default_cap_usd": 5.0, "images_in_context": 6, "tool_result_chars": 6000}
+}

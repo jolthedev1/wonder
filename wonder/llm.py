@@ -331,6 +331,75 @@ def chat(model, system, user, images=(), *, discipline, est_cost=0.05, edition=N
         release(ticket)
 
 
+SERVER_TOOL_MARGIN = 0.25    # USD added to a turn's worst case when OpenRouter server tools (web search/fetch) may run inside it; their cost arrives in usage.cost
+MOCK_TURN = None              # fn(messages, tools) -> assistant message dict; installed by wonder.fixtures_operator (labelled fixture director)
+
+
+def _wire(messages, keep_images=6):
+    """Persisted messages carry {'type':'image_path','path':...} parts; send them as base64 images. Only the most recent `keep_images` images are sent
+    (older ones become a text placeholder) so a long session's context stays bounded."""
+    from .tools import sheet
+    paths = [p["path"] for m in messages if isinstance(m.get("content"), list) for p in m["content"] if p.get("type") == "image_path"]
+    keep = set(paths[-keep_images:]) if keep_images else set()
+    out = []
+    for m in messages:
+        if isinstance(m.get("content"), list):
+            parts = []
+            for p in m["content"]:
+                if p.get("type") != "image_path": parts.append(p); continue
+                if p["path"] in keep and Path(p["path"]).exists():
+                    th = ROOT / "state" / "tmp" / f"turn_{abs(hash(p['path'])) % 10**10}.jpg"
+                    parts.append(_img_part(sheet.thumb(p["path"], th, max_side=1280)))
+                else: parts.append({"type": "text", "text": f"[image not resent to save context: {p.get('label') or p['path']}]"})
+            m = {**m, "content": parts}
+        out.append(m)
+    return out
+
+
+def chat_turn(model, messages, tools=(), *, discipline="director", edition=None, max_tokens=8000, effort="medium", keep_images=6, budget_left=None):
+    """ONE step of a tool-using conversation (OpenRouter chat completions with function tools, plus any OpenRouter server tools listed in `tools`).
+    Same guard as every other call: worst-case reservation against the stage cap, ledger row with the reported cost, failures recorded. Returns
+    {'message': assistant message dict (content, tool_calls), 'cost': usd, 'finish': reason}. Executing the tools is the caller's job."""
+    from . import prices
+    tools = list(tools or ())
+    chars = len(json.dumps([m for m in messages], default=str)) + len(json.dumps(tools))
+    n_img = min(keep_images, sum(1 for m in messages if isinstance(m.get("content"), list) for p in m["content"] if p.get("type") == "image_path"))
+    w = prices.chat_worst_case(model, chars, n_img, max_tokens)
+    if w is None and mock(): w = 0.02 + chars / 2.5 * 3e-6 + max_tokens * 1e-5
+    if w is None: raise BudgetExceeded(f"No price known for {model}: run `python -m wonder.prices` (refusing to guess).")
+    if any(str(t.get("type", "")).startswith("openrouter:") for t in tools): w += SERVER_TOOL_MARGIN
+    if budget_left is not None and w > budget_left: raise BudgetExceeded(f"session cap: this step's worst case ${w:.3f} exceeds the ${max(budget_left, 0):.3f} left")
+    ticket = reserve(w, f"{discipline}:{model}")
+    try:
+        t0 = time.time()
+        if mock():
+            _fault(f"turn:{discipline}")
+            if MOCK_TURN is None:
+                from . import fixtures_operator; fixtures_operator.install()
+            msg = MOCK_TURN(messages, tools); cost = round(min(w, 0.01), 6); finish = "tool_calls" if msg.get("tool_calls") else "stop"
+            log(kind="chat", model=model, discipline=discipline, edition=edition, cost=cost, estimated=True, mock=True)
+        else:
+            body = {"model": model, "max_tokens": max_tokens, "usage": {"include": True}, "reasoning": {"effort": effort}, "messages": _wire(messages, keep_images)}
+            if tools: body["tools"] = tools
+            r = _post("/chat/completions", body, timeout=600)
+            reported = (r.get("usage") or {}).get("cost"); cost = float(reported if reported is not None else w)
+            ch = r["choices"][0]; finish = ch.get("finish_reason"); m = ch["message"]
+            msg = {"role": "assistant", "content": m.get("content") or ""}
+            if m.get("tool_calls"): msg["tool_calls"] = m["tool_calls"]
+            raw = _save_raw(model, discipline, json.dumps(msg)[:200000], finish)
+            log(kind="chat", model=model, discipline=discipline, edition=edition, cost=cost, estimated=reported is None, tokens=r.get("usage", {}), finish=finish, raw=raw, overrun=cost > w)
+            if finish == "length" and not msg.get("tool_calls"):
+                raise Truncated(f"turn from {model} hit max_tokens (cost ${cost:.3f}); partial reply saved at {raw}", msg["content"])
+        trace("turn", model, discipline, edition, response=json.dumps(msg)[:30000], seconds=round(time.time() - t0, 2), effort=effort)
+        return {"message": msg, "cost": cost, "finish": finish}
+    except Exception as e:
+        trace("turn", model, discipline, edition, error=f"{type(e).__name__}: {str(e)[:300]}")
+        log(kind="chat", model=model, discipline=discipline, edition=edition, cost=0.0, failed=True, possible_cost=0.0 if isinstance(e, (Truncated, ProviderRejected)) else w, error=type(e).__name__)
+        raise
+    finally:
+        release(ticket)
+
+
 MOCK_HANDLERS = {}   # discipline/role -> fn(user, images, system) -> str ; registered by wonder.fixtures (clearly labelled fixtures, not creative output)
 
 

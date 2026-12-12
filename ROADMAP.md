@@ -8,6 +8,16 @@
 
 
 
+# OPERATOR PLATFORM (2026-12-12, owner direction: "Claude Code builds Wonder. OpenRouter-powered frontier intelligence operates Wonder.")
+Branch `operator-platform`. No spend; validated end to end with the labelled fixture director (`wonder/fixtures_operator.py`).
+- `wonder/operate.py`: one director model (settings.json) in a plain tool-calling loop over OpenRouter chat completions; sessions persisted after every step (`sessions/<id>/`), cancel flag, resume (including crash between step and tools), owner questions (`ask_owner`), session cap + stage cap, OpenRouter server tools (web search/fetch/datetime) passed through.
+- `wonder/toolkit.py`: 31 callable tools over existing modules (knowledge, references, history, inspect, image generate/edit/finish, versions, place/present, Barrier, profile render, independent critique, garments search/check, artwork prep, exact typography, products + mockups, film, sound, mix, validate, build, spend, analytics). Safeguards in code: path sandbox, no secrets, lettering by code, supplier facts from catalogue, critic family rule, no approve/publish/order tools.
+- `wonder/manifest.py`: edition.json derived from draft + store; validation (critique on record, Barrier, captions, supplier checks, manufacturing preflight). Review Pack, storefront preview, schedule, manufacturing packages reuse existing code unchanged.
+- `wonder/notion.py`: read-only Notion mirror to `knowledge/notion/` (needs owner: read-only integration, NOTION_TOKEN, `notion_read` authorisation).
+- HQ: Studio panel (instruction, session cap, live progress with images, reply, cancel, resume, follow-up), "Select for production" on proposals.
+- Agent SDK decision: OpenRouter's Python Agent SDK (`openrouter-agent-sdk`, `callModel` with stop conditions and hooks) was assessed; not adopted yet because Wonder needs a per-step spend reservation, persistence after every step and cross-process resume, which our 150-line loop gives directly with no new dependency. Server tools ARE used. Revisit if the SDK gains durable session state.
+- Next: owner connects Notion + tops up OpenRouter; paid pilot (owner-authorised cap) of "Create three extraordinary new edition proposals"; then retire the old orchestration with approval.
+
 # COMPLETE PRODUCTION ENGINE (2026-12-11): proposal v2 awaiting owner approval
 See `knowledge/proposal-engine.md` and `share/wonder-engine-proposal.pdf`; critiques in knowledge/research/critique-engine-*.md. Build order: store/build/assemble + guard fixes -> mocked vertical slice (still, garment plate+mockup, 6 s clip) -> critique/ECD/origination -> variety sampler, range grid, finishing recipes, quantiser -> disciplines -> Review Pack v2 + HQ closure-hash approvals -> publish/Shopify hardening -> failure-injection tests -> docs of implemented vs validated vs needs real inference -> propose itemised validation run. No spend.
 
