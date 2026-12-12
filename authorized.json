@@ -1,7 +1,9 @@
 {
+ "_note": "Stage caps in USD. null = no Wonder-side cap: the owner lifted the caps on 2026-12-12 ('dismiss any cap ... the key has no limit'); OpenRouter's balance is the limit. Session budgets still apply per session.",
  "stage1": 3.3335,
  "stage2": 1.3153,
  "stage3": 0.805,
  "ideation": 0.8848,
- "validation": 15.0
+ "validation": 15.0,
+ "operations": null
 }

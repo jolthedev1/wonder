@@ -157,7 +157,7 @@ def authorized_caps():
         except ValueError:
             return {"mock": 0.0}
     try:
-        return {k: float(v) for k, v in json.loads(AUTH.read_text()).items()}
+        return {k: (math.inf if v is None else float(v)) for k, v in json.loads(AUTH.read_text()).items() if not k.startswith("_")}   # null = no Wonder-side cap (owner, 2026-12-12)
     except (OSError, ValueError):
         return {}
 
@@ -203,7 +203,7 @@ def reserve(worst_case: float, label=""):
             cap = min(cap, e) if math.isfinite(e) else 0.0
         except ValueError:
             cap = 0.0
-    if not (math.isfinite(cap) and cap > 0):
+    if not cap > 0:                                                         # NaN and 0 refuse; inf = an uncapped stage the owner authorised
         raise BudgetExceeded(f"Stage '{stage}' is not authorised (authorized.json).")
     _res_path().parent.mkdir(exist_ok=True)
     with _LOCK, open(str(_res_path()) + ".lock", "w") as lk:
@@ -215,7 +215,7 @@ def reserve(worst_case: float, label=""):
         if spent_upper() + pend + w > sum(caps.values()):
             raise BudgetExceeded("Global authorised ceiling would be exceeded.")
         t = f"{os.getpid()}-{time.time_ns()}"
-        res[t] = {"usd": w, "stage": stage, "ts": time.time(), "label": label}
+        res[t] = {"usd": w, "stage": stage, "ts": time.time(), "label": label, "tags": {k: v for k, v in _TAGS.get().items() if isinstance(v, (str, int, float))}}
         _res_write(res)
         return t
 
@@ -223,6 +223,29 @@ def reserve(worst_case: float, label=""):
 def _res_write(res):
     p = _res_path(); tmp = p.with_name(p.name + f".{os.getpid()}.tmp")
     tmp.write_text(json.dumps(res)); os.replace(tmp, p)    # atomic: a crash never leaves a torn file
+
+
+def settle_interrupted():
+    """After a restart (cloud boot): every reservation still on file belongs to a paid call that was cut off mid-flight. Its billing is unknown, so it is
+    written to the ledger at its worst case (failed, possible_cost) and counts against every cap - an interrupted call can never be silently re-spent.
+    Returns the rows written."""
+    import fcntl
+    rows = []
+    for rp, lp in ((RES, REAL_LEDGER), (RES.with_name("reservations_mock.json"), MOCK_LEDGER)):
+        if not rp.exists(): continue
+        try: d = json.loads(rp.read_text())
+        except (OSError, ValueError): d = {}
+        for t, v in d.items():
+            disc, _, model = str(v.get("label", "")).partition(":")
+            rows.append((lp, {"ts": time.time(), "kind": "interrupted", "model": model or None, "discipline": disc or None, "stage": v.get("stage"), "cost": 0.0, "failed": True,
+                              "possible_cost": float(v.get("usd") or 0), "error": "InterruptedByRestart", "reserved_at": v.get("ts"), **(v.get("tags") or {})}))
+        rp.unlink(missing_ok=True)
+    for lp, row in rows:
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        with _LOCK, open(str(lp) + ".lock", "w") as lk:
+            fcntl.flock(lk, fcntl.LOCK_EX)
+            with open(lp, "a") as f: f.write(json.dumps(row) + "\n")
+    return [r for _, r in rows]
 
 
 def release(ticket):

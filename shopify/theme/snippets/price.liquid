@@ -1,0 +1,1 @@
+{%- if product.price -%}<span class="price">{{ product.price | money_without_trailing_zeros }}</span>{%- else -%}<span class="price tbc">{{ 'products.price_tbc' | t }}</span>{%- endif -%}

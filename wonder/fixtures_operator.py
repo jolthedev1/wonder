@@ -137,10 +137,26 @@ def ask_first(messages):
     return _say("[FIXTURE] Thanks, noted. Nothing else to do in this fixture.", [])
 
 
+def feedback(messages, eid, target):
+    """Owner feedback from HQ: a change session that makes a new version beside the incumbent and rebuilds. FIXTURE words only."""
+    t = _turn(messages); R = _results(messages); asset = target if target and not target.startswith(("product:", "mosaic")) else "s1"
+    if t == 0: return _say("[FIXTURE] Acting on the owner's feedback.", [_call("task_declare", mode="change", target=f"{eid}/{asset}", deliverable="[FIXTURE] a new version"), _call("knowledge_read", path="05")])
+    if t == 1: return _say("", [_call("knowledge_read", path="04"), _call("knowledge_read", path="07"), _call("knowledge_read", path="09")])
+    if t == 2: return _say("", [_call("image_edit", edition=eid, asset=asset, source=asset, instruction="[FIXTURE] apply the owner's note, keep the subject"),
+                                _call("edition_update", edition=eid, process_note=f"[FIXTURE] new version of {asset} beside the incumbent, per owner feedback")])
+    if t == 3: return _say("", [_call("edition_build", edition=eid)])
+    if t == 4: return _say("[FIXTURE] done", [_call("finish_session", report=f"[FIXTURE] Made a new version of {asset}; the incumbent is kept. Approvals on {asset} are affected.")])
+    refused = (R.get("finish_session") or [{}])[-1]
+    return _say("", [_call("finish_session", report="[FIXTURE] change not complete", incomplete=True, missing=refused.get("missing") or ["[FIXTURE]"])])
+
+
 def director(messages, tools):
     first = next((m["content"] for m in messages if m.get("role") == "user" and isinstance(m.get("content"), str)), "")
     if "FIXTURE-ASK" in first: return ask_first(messages)
     if "FIXTURE-MODES" in first: return modes(messages)
+    if "The owner's feedback on" in first:
+        eid = first.split("in edition '", 1)[1].split("'", 1)[0]; tgt = first.split("feedback on '", 1)[1].split("'", 1)[0] if "feedback on '" in first else None
+        return feedback(messages, eid, tgt)
     if "selected edition '" in first: return production(messages, first.split("selected edition '", 1)[1].split("'", 1)[0])
     return proposals(messages)
 

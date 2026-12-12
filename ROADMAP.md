@@ -171,3 +171,22 @@ Built:
 - Production stage: `_curate` after department review: same authority (omit, re-present, commission replacements through the normal refine path, rewrite the plan once), Barrier kept as a row-aligned signature, profile critic compares arrangements; `publication/curation.json` feeds release programming. Three-level evaluation recorded in the gate-4 report.
 - `wonder/profile.py`: true 3-column 3:4 profile renders (phone 390 px, full 1170 px, annotated).
 Next: house stylist rewrites the house look under the mandate (small paid call) once credit is back; first real proposal round.
+
+## OWNER EXPERIENCE & STOREFRONT (2026-12-12, owner workstream; no spend)
+Built (details: `docs/owner-experience.md`):
+- Wonder HQ rebuilt mobile first (`viewer/index.html`, `app.css`, `app.js`; plain JS, no build). Today / Studio / Editions / Shop / More. Full-screen swipe viewer, version compare slider, mosaic in a phone frame, apparel with downloads, session progress with images, reply/cancel/resume/continue, installable to the iPhone home screen. Previous HQ kept at `/studio-v1.html`.
+- `wonder/hqapi.py`: what HQ shows and does, over the existing platform (no new logic). Owner feedback on a piece/product/mosaic/edition opens a targeted director session (change only what is asked, new versions beside the old, approvals preserved) and becomes an owner-decision lesson. Software feedback for Claude Code is kept apart in `SOFTWARE_FEEDBACK.md`.
+- Phone access: `WONDER_HOST` + `WONDER_ACCESS_CODE` (owner code -> HttpOnly SameSite cookie; refuses to open to the network without a code); byte ranges for iPhone film playback. Tailscale proposed for away-from-home (owner approval).
+- `python -m wonder.dev`: restarts on code changes; pages reload on interface changes.
+- Shopify: `shopify/theme/` Online Store 2.0 theme (editorial home, edition pages via the `wonder_edition` metaobject, collection, product, archive, about, cart; per-edition colours; native cart/checkout/accounts). `wonder/shoptheme.py` renders it locally with python-liquid from the real editions (owner references as labelled samples) and emits a DRY release plan with a readiness checklist. Nothing is sent to Shopify.
+Tested: `tests/test_hq_shop.py`; browser at 375x812 and 1440x900 in fixture mode.
+Outstanding: see the table at the end of `docs/owner-experience.md`.
+
+## CLOUD HOSTING (2026-12-12): prepared, not deployed (owner approval + accounts needed)
+- Recommendation: Railway Hobby ($5/mo incl. $5 usage; est. total $5-12/mo for production + development). Render compared: ~$15+/mo for the same. docs/cloud.md has costs, security, setup steps, workflow, backups.
+- One container per environment (Dockerfile) + one volume at /data. wonder/cloud.py: links every data path into the volume (seeded once from the image), resumes sessions after updates/crashes, backups (HQ download, `cloud pull backup`), restore, software-notes loop (`cloud pull notes`, `cloud done`).
+- Sessions: new `pause` flag; on SIGTERM the server drains (sessions pause at a safe point) and the next boot resumes them; dead container's reservations released.
+- Server (cloud mode): no loopback exception, Secure 60-day cookie, 16+ char code, per-address sign-in lockout, HSTS, /healthz, /api/backup, /api/notion/sync, /api/software-note/done. HQ shows environment, release, storage, backup and Notion refresh.
+- Dev/prod: Railway environments `development` (branch dev, fixture mode) and `production` (branch main). Production deploys only on the owner's word.
+- Storefront (Shopify theme) continued: password/opening-soon page, search, Journal (blog + article), collections list, gift card, "More from this edition", product structured data, Open Graph tags, footer newsletter (Shopify customer form), policies, country/currency selector.
+- NEXT (owner): private GitHub repo, Railway Hobby account, two OpenRouter keys with limits, two access codes; then Claude Code deploys development first.

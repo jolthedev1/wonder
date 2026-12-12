@@ -1,0 +1,2 @@
+<section class="manifesto"><p class="display">{{ section.settings.text | default: settings.tagline }}</p></section>
+{% schema %}{"name": "Statement", "settings": [{"type": "textarea", "id": "text", "label": "Statement (defaults to the tagline)"}], "presets": [{"name": "Statement"}]}{% endschema %}

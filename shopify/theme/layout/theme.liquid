@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="{{ settings.color_paper }}">
+  <title>{% if page_title and page_title != shop.name %}{{ page_title }} · {% endif %}{{ shop.name }}</title>
+  {%- if page_description %}<meta name="description" content="{{ page_description | escape }}">{% endif %}
+  {% render 'meta-tags' %}
+  <link rel="preload" href="{{ 'wonder-display-italic.woff2' | asset_url }}" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face{font-family:"Wonder Display";font-style:italic;font-weight:400 900;font-display:swap;src:url({{ 'wonder-display-italic.woff2' | asset_url }}) format("woff2")}
+    @font-face{font-family:"Wonder Text";font-style:normal;font-weight:200 900;font-display:swap;src:url({{ 'wonder-text.woff2' | asset_url }}) format("woff2")}
+    @font-face{font-family:"Wonder Text";font-style:italic;font-weight:200 900;font-display:swap;src:url({{ 'wonder-text-italic.woff2' | asset_url }}) format("woff2")}
+    @font-face{font-family:"Wonder Sans";font-style:normal;font-weight:300 800;font-display:swap;src:url({{ 'wonder-sans.woff2' | asset_url }}) format("woff2")}
+    :root{--paper:{{ settings.color_paper }};--ink:{{ settings.color_ink }};--accent:{{ settings.color_accent }};--mute:{{ settings.color_mute }}}
+  </style>
+  {{ 'wonder.css' | asset_url | stylesheet_tag }}
+  {{ content_for_header }}
+</head>
+<body class="t-{{ template.name }}">
+  <a class="skip" href="#main">{{ 'general.skip' | t }}</a>
+  {% section 'header' %}
+  <main id="main" tabindex="-1">{{ content_for_layout }}</main>
+  {% section 'footer' %}
+  <div class="toast" role="status" aria-live="polite" data-toast></div>
+  <script src="{{ 'wonder.js' | asset_url }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{%- assign e = metaobject -%}
+{%- if e.intro.value != blank or e.story.value != blank -%}
+<section class="story" {% render 'edition-style', edition: e %}>
+  {%- if e.intro.value != blank -%}<p class="story-intro">{{ e.intro.value }}</p>{%- endif -%}
+  {%- if e.story.value != blank -%}<div class="story-body">{{ e.story.value | newline_to_br }}</div>{%- endif -%}
+  {%- if e.credits.value != blank -%}<p class="credits">{{ e.credits.value | newline_to_br }}</p>{%- endif -%}
+</section>
+{%- endif -%}
+{% schema %}{"name": "Edition story", "settings": []}{% endschema %}

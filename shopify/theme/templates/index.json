@@ -1,0 +1,1 @@
+{"sections": {"feature": {"type": "edition-feature", "settings": {}}, "mosaic": {"type": "edition-mosaic", "settings": {}}, "products": {"type": "featured-collection", "settings": {}}, "statement": {"type": "manifesto", "settings": {}}, "earlier": {"type": "archive-strip", "settings": {}}}, "order": ["feature", "mosaic", "products", "statement", "earlier"]}

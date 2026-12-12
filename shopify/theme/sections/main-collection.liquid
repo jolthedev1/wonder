@@ -1,0 +1,12 @@
+{%- assign e = collection.metafields.wonder.edition.value -%}
+<section class="coll" {% render 'edition-style', edition: e %}>
+  <div class="page-head">
+    {%- if e -%}<a class="kicker" href="{{ e.system.url }}">{{ 'general.edition' | t }} {{ e.number.value }} · {{ e.title.value }}</a>{%- else -%}<span class="kicker">{{ shop.name }}</span>{%- endif -%}
+    <h1 class="display">{{ collection.title }}</h1>
+    {%- if collection.description != blank -%}<div class="lede">{{ collection.description }}</div>{%- endif -%}
+  </div>
+  {%- paginate collection.products by 24 -%}
+  <div class="pgrid">{%- for product in collection.products -%}{% render 'product-card', product: product %}{%- else -%}<p class="quiet">Pieces for this edition are being made.</p>{%- endfor -%}</div>
+  {%- endpaginate -%}
+</section>
+{% schema %}{"name": "Collection", "settings": []}{% endschema %}

@@ -1,0 +1,6 @@
+<section class="page">
+  <div class="page-head"><span class="kicker">{{ shop.name }}</span><h1 class="display">{{ page.title }}</h1></div>
+  {%- if section.settings.image -%}<div class="page-im">{{ section.settings.image | image_url: width: 2000 | image_tag: loading: 'lazy', alt: page.title }}</div>{%- endif -%}
+  <div class="rte">{{ page.content }}</div>
+</section>
+{% schema %}{"name": "Page", "settings": [{"type": "image_picker", "id": "image", "label": "Image"}]}{% endschema %}

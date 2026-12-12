@@ -23,3 +23,4 @@ state/mock_learning.jsonl
 knowledge/register.json.lock
 knowledge/notion.tmp/
 knowledge/notion.old/
+backups/

@@ -1,0 +1,7 @@
+<a class="pcard reveal" href="{{ product.url }}">
+  <div class="pcard-im">
+    {%- if product.featured_image -%}{{ product.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', alt: product.title, sizes: '(min-width: 900px) 30vw, 50vw' }}{%- endif -%}
+    {%- if product.images[1] -%}<span class="alt">{{ product.images[1] | image_url: width: 900 | image_tag: loading: 'lazy', alt: '' }}</span>{%- endif -%}
+  </div>
+  <div class="pcard-t"><span class="name">{{ product.title }}</span>{% render 'price', product: product %}</div>
+</a>

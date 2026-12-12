@@ -1,0 +1,19 @@
+{%- if settings.announcement != blank -%}<div class="announce">{{ settings.announcement }}</div>{%- endif -%}
+<header class="hdr" data-header>
+  <button class="hdr-menu" type="button" aria-expanded="false" aria-controls="nav" data-menu><span></span><span></span><span class="sr">{{ 'general.menu' | t }}</span></button>
+  <a class="hdr-mark" href="{{ routes.root_url }}" aria-label="{{ shop.name }}"><img src="{{ 'wonder-wordmark.svg' | asset_url }}" alt="{{ shop.name }}" width="140" height="38"></a>
+  <nav class="hdr-nav" id="nav" aria-label="Main">
+    <a href="{{ routes.root_url }}pages/archive">{{ 'general.editions' | t }}</a>
+    <a href="{{ routes.all_products_collection_url }}">{{ 'general.shop' | t }}</a>
+    <a href="{{ routes.root_url }}blogs/journal">{{ 'general.journal' | t }}</a>
+    <a href="{{ routes.root_url }}pages/about">{{ 'general.about' | t }}</a>
+    <a class="m-only" href="{{ routes.search_url }}">{{ 'general.search' | t }}</a>
+    <a class="m-only" href="{{ routes.account_url }}">{{ 'general.account' | t }}</a>
+  </nav>
+  <div class="hdr-tools">
+    <a class="d-only" href="{{ routes.search_url }}" aria-label="{{ 'general.search' | t }}">{{ 'general.search' | t }}</a>
+    <a class="d-only" href="{{ routes.account_url }}">{{ 'general.account' | t }}</a>
+    <a href="{{ routes.cart_url }}" class="hdr-bag">{{ 'general.bag' | t }} <span data-cart-count>{{ cart.item_count }}</span></a>
+  </div>
+</header>
+{% schema %}{"name": "Header", "settings": []}{% endschema %}

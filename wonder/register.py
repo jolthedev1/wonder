@@ -49,7 +49,7 @@ def load():
 
 
 def _save(reg):
-    r = _reg()[0]; tmp = r.with_suffix(".tmp"); tmp.write_text(json.dumps(reg, indent=1, ensure_ascii=False)); tmp.replace(r)
+    r = _reg()[0].resolve(); tmp = r.with_suffix(".tmp"); tmp.write_text(json.dumps(reg, indent=1, ensure_ascii=False)); tmp.replace(r)
 
 
 def _now(): return time.strftime("%Y-%m-%d %H:%M")

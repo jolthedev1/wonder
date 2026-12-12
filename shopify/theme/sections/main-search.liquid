@@ -1,0 +1,21 @@
+<section class="page search">
+  <div class="page-head"><span class="kicker">{{ shop.name }}</span><h1 class="display">{{ 'search.title' | t }}</h1></div>
+  <form class="search-form" action="{{ routes.search_url }}" method="get" role="search">
+    <label class="sr" for="q">{{ 'search.title' | t }}</label>
+    <input id="q" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'search.placeholder' | t }}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input type="hidden" name="type" value="product,article,page">
+    <button class="btn" type="submit">{{ 'search.submit' | t }}</button>
+  </form>
+  {%- if search.performed -%}
+    <p class="quiet">{{ 'search.count' | t: count: search.results_count, terms: search.terms }}</p>
+    {%- if search.results_count > 0 -%}
+    <div class="pgrid">
+      {%- for item in search.results -%}
+        {%- if item.object_type == 'product' -%}{% render 'product-card', product: item %}
+        {%- else -%}<a class="pcard text" href="{{ item.url }}"><span class="pcard-t"><span class="kicker">{{ item.object_type | capitalize }}</span><span class="title">{{ item.title }}</span></span></a>{%- endif -%}
+      {%- endfor -%}
+    </div>
+    {%- else -%}<p class="lede">{{ 'search.none' | t }}</p>{%- endif -%}
+  {%- endif -%}
+</section>
+{% schema %}{"name": "Search results", "settings": []}{% endschema %}

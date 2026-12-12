@@ -1,0 +1,21 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code | default: 'en' }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+  <title>{{ 'gift_card.title' | t }} · {{ shop.name }}</title>
+  {{ 'wonder.css' | asset_url | stylesheet_tag }}
+  {{ content_for_header }}
+</head>
+<body class="t-gift">
+  <main class="soon gift">
+    <img class="soon-mark" src="{{ 'wonder-wordmark.svg' | asset_url }}" alt="{{ shop.name }}" width="220" height="60">
+    <p class="kicker">{{ 'gift_card.title' | t }}</p>
+    <p class="display">{{ gift_card.balance | money }}</p>
+    {%- if gift_card.expired or gift_card.enabled == false -%}<p class="lede">{{ 'gift_card.unavailable' | t }}</p>{%- endif -%}
+    <p class="gift-code" id="gc">{{ gift_card.code | format_code }}</p>
+    <div class="ctas"><button class="btn" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('gc').textContent.trim())">{{ 'gift_card.copy' | t }}</button><a class="btn ghost" href="{{ shop.url }}">{{ 'gift_card.shop' | t }}</a></div>
+    {%- if gift_card.pass_url -%}<a href="{{ gift_card.pass_url }}"><img src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}" width="120" height="40" alt="{{ 'gift_card.wallet' | t }}"></a>{%- endif -%}
+  </main>
+</body>
+</html>

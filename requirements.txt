@@ -1,0 +1,9 @@
+# Wonder's runtime dependencies (the cloud image installs exactly these). Tests also need pytest.
+certifi==2026.11.20
+imageio-ffmpeg==0.8.2
+numpy==2.2.6
+pillow==12.3.0
+python-liquid==1.13.0
+reportlab==5.1.0
+resvg_py==0.5.0
+vtracer==1.0.0

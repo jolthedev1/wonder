@@ -1,0 +1,17 @@
+<section class="cart">
+  <div class="page-head"><h1 class="display">{{ 'cart.title' | t }}</h1></div>
+  {%- if cart.item_count > 0 -%}
+  <form action="{{ routes.cart_url }}" method="post" class="cart-form">
+    <ul class="cart-items">{%- for item in cart.items -%}
+      <li><a href="{{ item.url }}">{{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', alt: item.title }}</a>
+        <div><a href="{{ item.url }}" class="name">{{ item.product.title }}</a><span class="quiet">{{ item.variant.title }}</span><span>{{ item.final_line_price | money }}</span>
+        <a class="quiet" href="{{ item.url_to_remove }}">{{ 'cart.remove' | t }}</a></div></li>{%- endfor -%}</ul>
+    <div class="cart-sum"><span>{{ 'cart.subtotal' | t }}</span><span>{{ cart.total_price | money }}</span></div>
+    <p class="quiet">{{ 'cart.taxes' | t }}</p>
+    <button class="btn block" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+  </form>
+  {%- else -%}
+  <p class="lede">{{ 'cart.empty' | t }}</p><a class="btn" href="{{ routes.root_url }}">{{ 'cart.continue' | t }}</a>
+  {%- endif -%}
+</section>
+{% schema %}{"name": "Cart", "settings": []}{% endschema %}

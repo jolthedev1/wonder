@@ -1,0 +1,84 @@
+{
+ "general": {
+  "skip": "Skip to content",
+  "menu": "Menu",
+  "close": "Close",
+  "edition": "Edition",
+  "editions": "Editions",
+  "shop": "Shop",
+  "about": "About",
+  "archive": "Archive",
+  "account": "Account",
+  "bag": "Bag",
+  "read_edition": "Enter the edition",
+  "shop_edition": "Shop the edition",
+  "all_editions": "All editions",
+  "current": "Current edition",
+  "search": "Search",
+  "journal": "Journal",
+  "policies": "Policies",
+  "country": "Country / currency",
+  "update": "Update"
+ },
+ "products": {
+  "add": "Add to bag",
+  "sold_out": "Sold out",
+  "size": "Size",
+  "price_tbc": "Price to be confirmed",
+  "details": "Details",
+  "made_by": "Made to order",
+  "from_edition": "From the edition",
+  "shipping": "Made to order and shipped by our production partner. Delivery times are shown at checkout.",
+  "more_from": "More from"
+ },
+ "cart": {
+  "title": "Your bag",
+  "empty": "Your bag is empty.",
+  "continue": "Continue browsing",
+  "subtotal": "Subtotal",
+  "checkout": "Checkout",
+  "taxes": "Taxes and shipping are calculated at checkout.",
+  "remove": "Remove"
+ },
+ "archive": {
+  "title": "The archive",
+  "intro": "Every edition Wonder has published."
+ },
+ "errors": {
+  "not_found": "This page could not be found.",
+  "home": "Return to the front page"
+ },
+ "newsletter": {
+  "title": "Newsletter",
+  "body": "New editions by email.",
+  "email": "Email address",
+  "subscribe": "Subscribe",
+  "notify": "Tell me when it opens",
+  "thanks": "Thank you. You're on the list."
+ },
+ "password": {
+  "enter": "Have the password?",
+  "enter_short": "Enter",
+  "password": "Password"
+ },
+ "search": {
+  "title": "Search",
+  "placeholder": "Search editions and pieces",
+  "submit": "Search",
+  "count": "{{ count }} results for “{{ terms }}”",
+  "none": "Nothing found. Try another word."
+ },
+ "journal": {
+  "empty": "No articles yet."
+ },
+ "collections": {
+  "count": "{{ count }} pieces"
+ },
+ "gift_card": {
+  "title": "Gift card",
+  "unavailable": "This gift card is no longer available.",
+  "copy": "Copy code",
+  "shop": "Visit the shop",
+  "wallet": "Add to Apple Wallet"
+ }
+}

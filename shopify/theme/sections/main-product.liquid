@@ -1,0 +1,39 @@
+{%- assign e = product.metafields.wonder.edition.value -%}
+{%- assign v = product.selected_or_first_available_variant -%}
+<section class="prod" {% render 'edition-style', edition: e %}>
+  <div class="prod-gal" data-gallery>
+    <div class="prod-track" data-track>
+      {%- for img in product.images -%}<button type="button" class="prod-slide" data-full="{{ img | image_url: width: 2400 }}" aria-label="{{ img.alt | default: product.title | escape }}">{{ img | image_url: width: 1400 | image_tag: loading: 'eager', alt: img.alt, sizes: '(min-width: 900px) 55vw, 100vw' }}</button>{%- endfor -%}
+    </div>
+    {%- if product.images.size > 1 -%}<div class="dots" data-dots>{%- for img in product.images -%}<i{% if forloop.first %} class="on"{% endif %}></i>{%- endfor -%}</div>{%- endif -%}
+  </div>
+  <div class="prod-info">
+    {%- if e -%}<a class="kicker" href="{{ e.system.url }}">{{ 'products.from_edition' | t }} · {{ e.title.value }}</a>{%- endif -%}
+    <h1 class="prod-title">{{ product.title }}</h1>
+    <div class="prod-price">{% render 'price', product: product %}</div>
+    {%- form 'product', product, class: 'prod-form', data-product-form: '' -%}
+      {%- unless product.has_only_default_variant -%}
+        {%- for option in product.options_with_values -%}
+        <fieldset class="opt"><legend>{{ option.name }}</legend>
+          <div class="opt-vals">{%- for value in option.values -%}<label><input type="radio" name="options[{{ option.name | escape }}]" value="{{ value | escape }}"{% if option.selected_value == value %} checked{% endif %}><span>{{ value }}</span></label>{%- endfor -%}</div>
+        </fieldset>
+        {%- endfor -%}
+      {%- endunless -%}
+      <input type="hidden" name="id" value="{{ v.id }}" data-variant-id>
+      <script type="application/json" data-variants>{{ product.variants | json }}</script>
+      <button class="btn block" type="submit" name="add"{% unless v.available %} disabled{% endunless %} data-add>{% if v.available %}{{ 'products.add' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif %}</button>
+    {%- endform -%}
+    <div class="rte prod-desc">{{ product.description }}</div>
+    <details class="acc" open><summary>{{ 'products.details' | t }}</summary>
+      <dl class="spec">
+        {%- if product.metafields.wonder.garment.value -%}<dt>Garment</dt><dd>{{ product.metafields.wonder.garment.value }}</dd>{%- endif -%}
+        {%- if product.metafields.wonder.fabric.value -%}<dt>Fabric</dt><dd>{{ product.metafields.wonder.fabric.value }}</dd>{%- endif -%}
+        {%- if product.metafields.wonder.decoration.value -%}<dt>Decoration</dt><dd>{{ product.metafields.wonder.decoration.value }}</dd>{%- endif -%}
+        <dt>{{ 'products.made_by' | t }}</dt><dd>{{ 'products.shipping' | t }}</dd>
+      </dl>
+    </details>
+  </div>
+  <div class="sticky-buy" data-sticky><span class="name">{{ product.title }}</span>{% render 'price', product: product %}<button class="btn" type="button" data-sticky-add{% unless v.available %} disabled{% endunless %}>{{ 'products.add' | t }}</button></div>
+</section>
+{%- if product.metafields.wonder.story.value != blank -%}<section class="story"><p class="story-intro">{{ product.metafields.wonder.story.value }}</p></section>{%- endif -%}
+{% schema %}{"name": "Product", "settings": []}{% endschema %}

@@ -1,0 +1,16 @@
+{
+ "sections": {
+  "main": {
+   "type": "main-product",
+   "settings": {}
+  },
+  "edition": {
+   "type": "product-edition",
+   "settings": {}
+  }
+ },
+ "order": [
+  "main",
+  "edition"
+ ]
+}

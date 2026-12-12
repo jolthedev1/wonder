@@ -226,11 +226,12 @@ def test_server_rejects_foreign_host_and_oversize(tmp_path):
     from wonder import server
     class Fake(server.H):
         def __init__(s, host, origin=None, n=0):
-            s.headers = {"Host": host, **({"Origin": origin} if origin else {})}; s.out = None
-        def _send(s, code, body, ctype=""): s.out = code
-    assert Fake("evil.example:8777")._local_only() is False
-    f = Fake("127.0.0.1:8777", "http://evil.example"); assert f._local_only() is False and f.out == 403
-    assert Fake("127.0.0.1:8777", "http://127.0.0.1:8777")._local_only() is True
+            s.headers = {"Host": host, **({"Origin": origin} if origin else {})}; s.out = None; s.client_address = ("127.0.0.1", 0); s.path = "/api/home"
+        def _send(s, code, body, ctype="", headers=()): s.out = code
+    assert server.LOCAL and server.PORT == 8777
+    assert Fake("evil.example:8777")._allowed() is False
+    f = Fake("127.0.0.1:8777", "http://evil.example"); assert f._allowed() is False and f.out == 403
+    assert Fake("127.0.0.1:8777", "http://127.0.0.1:8777")._allowed() is True
 
 
 def test_world_pack_renders(tmp_path):

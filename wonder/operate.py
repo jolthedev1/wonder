@@ -6,6 +6,8 @@ the director decides how to research, explore, generate, inspect, critique, refi
   sessions/<id>/events.jsonl   human-readable progress for HQ (tool calls, images made, costs, owner questions)
   sessions/<id>/cancel         flag file: the loop stops at the next step boundary
 
+  sessions/<id>/pause          flag file (server update): the loop pauses at the next safe point and the new server resumes it (wonder/cloud.py)
+
 Statuses: queued, running, awaiting_owner (the director asked a question), paused (budget/credit/step limit: resumable), cancelled, done, failed.
 Spend: every model call is guarded by llm.py (stage cap) and by this session's cap. The director never sees credentials and cannot approve anything for the owner.
 Run: python -m wonder.operate new "<instruction>" [--cap 5] [--delegate]   |   run <id>   |   reply <id> "<text>"   |   cancel <id>   |   list"""
@@ -138,6 +140,7 @@ def run(sid, max_steps=None):
         while True:
             if (_dir(sid) / "cancel").exists():
                 s = load(sid); s["status"] = "cancelled"; save(s); event(sid, "status", "cancelled"); return s
+            if _paused_for_update(sid): return load(sid)
             m = messages(sid)
             pending = _unanswered(m)
             if pending:                                   # resumed after a crash between the director's step and its tool results
@@ -176,6 +179,7 @@ def _execute(sid, s, ctx, m, calls, lim):
     """Run the director's tool calls in order; persist after each. Returns True when the session must stop (owner question or finish)."""
     images, stop = [], False
     for c in calls:
+        if _paused_for_update(sid): return True          # the remaining calls run on resume (see _unanswered)
         name = c["function"]["name"]
         try: args = json.loads(c["function"].get("arguments") or "{}")
         except ValueError: args = None
@@ -222,11 +226,18 @@ def _execute(sid, s, ctx, m, calls, lim):
     return stop
 
 
+def _paused_for_update(sid):
+    """The server is being updated (wonder/cloud.py drain): stop at this safe point; the new server resumes the session."""
+    f = _dir(sid) / "pause"
+    if not f.exists(): return False
+    f.unlink(missing_ok=True); s = load(sid); s.update(status="paused", why="paused for an update; resumes automatically"); save(s); event(sid, "status", s["why"]); return True
+
+
 def start_background(sid):
     """Run a session in its own process (HQ uses this). Its output goes to the session's events; the process ends when the session stops."""
     s = load(sid)
     if s["status"] == "running" and _alive(s.get("pid")): return s
-    (_dir(sid) / "cancel").unlink(missing_ok=True)
+    (_dir(sid) / "cancel").unlink(missing_ok=True); (_dir(sid) / "pause").unlink(missing_ok=True)
     log = open(_dir(sid) / "process.log", "a")
     p = subprocess.Popen([sys.executable, "-m", "wonder.operate", "run", sid], cwd=str(ROOT), stdout=log, stderr=log, start_new_session=True, env={**os.environ})
     s["pid"] = p.pid; s["status"] = "queued"; save(s); return s

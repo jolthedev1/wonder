@@ -1,0 +1,8 @@
+<a class="ecard reveal" href="{{ edition.system.url }}" {% render 'edition-style', edition: edition %}>
+  <div class="ecard-im">{%- if edition.hero.value -%}{{ edition.hero.value | image_url: width: 1000 | image_tag: loading: 'lazy', alt: edition.title.value }}{%- endif -%}</div>
+  <div class="ecard-t">
+    <span class="kicker">{{ 'general.edition' | t }} {{ edition.number.value }}{% if edition.sample.value %} · sample{% endif %}</span>
+    <span class="title">{{ edition.title.value }}</span>
+    {%- if edition.subtitle.value -%}<span class="sub">{{ edition.subtitle.value }}</span>{%- endif -%}
+  </div>
+</a>

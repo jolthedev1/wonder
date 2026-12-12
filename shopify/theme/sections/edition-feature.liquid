@@ -1,0 +1,14 @@
+{%- comment -%} Front page: the current edition, presented like a magazine cover. {%- endcomment -%}
+{%- assign e = section.settings.edition | default: shop.metaobjects.wonder_edition.values.first -%}
+{%- if e -%}
+<section class="feature" {% render 'edition-style', edition: e %}>
+  <a class="feature-im" href="{{ e.system.url }}">{%- if e.hero.value -%}{{ e.hero.value | image_url: width: 2000 | image_tag: loading: 'eager', fetchpriority: 'high', alt: e.title.value, sizes: '100vw' }}{%- endif -%}</a>
+  <div class="feature-t">
+    <span class="kicker">{{ 'general.current' | t }} · {{ 'general.edition' | t }} {{ e.number.value }}</span>
+    <h1 class="display">{{ e.title.value }}</h1>
+    {%- if e.subtitle.value -%}<p class="lede">{{ e.subtitle.value }}</p>{%- endif -%}
+    <div class="ctas"><a class="btn" href="{{ e.system.url }}">{{ 'general.read_edition' | t }}</a>{%- if e.collection.value -%}<a class="btn ghost" href="{{ e.collection.value.url }}">{{ 'general.shop_edition' | t }}</a>{%- endif -%}</div>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}{"name": "Current edition", "settings": [{"type": "metaobject", "id": "edition", "label": "Edition (leave empty for the latest)", "metaobject_type": "wonder_edition"}], "presets": [{"name": "Current edition"}]}{% endschema %}

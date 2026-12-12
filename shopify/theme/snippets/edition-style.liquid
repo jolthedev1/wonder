@@ -1,0 +1,2 @@
+{%- comment -%} Each edition carries its own identity: paper, ink and accent colours from the edition entry. Usage: {% render 'edition-style', edition: e %} {%- endcomment -%}
+{%- if edition -%}style="{% if edition.paper.value %}--paper:{{ edition.paper.value }};{% endif %}{% if edition.ink.value %}--ink:{{ edition.ink.value }};{% endif %}{% if edition.accent.value %}--accent:{{ edition.accent.value }};{% endif %}"{%- endif -%}

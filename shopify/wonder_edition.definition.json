@@ -1,0 +1,18 @@
+{"query": "mutation($definition: MetaobjectDefinitionCreateInput!){ metaobjectDefinitionCreate(definition:$definition){ metaobjectDefinition{ id type } userErrors{ field message } } }",
+ "variables": {"definition": {"type": "wonder_edition", "name": "Wonder edition", "access": {"storefront": "PUBLIC_READ"},
+  "capabilities": {"publishable": {"enabled": true}, "onlineStore": {"enabled": true, "data": {"urlHandle": "editions"}}},
+  "fieldDefinitions": [
+   {"key": "title", "name": "Title", "type": "single_line_text_field", "required": true},
+   {"key": "number", "name": "Number", "type": "single_line_text_field"},
+   {"key": "subtitle", "name": "Subtitle", "type": "single_line_text_field"},
+   {"key": "intro", "name": "Intro", "type": "multi_line_text_field"},
+   {"key": "story", "name": "Story", "type": "multi_line_text_field"},
+   {"key": "hero", "name": "Hero image", "type": "file_reference", "validations": [{"name": "file_type_options", "value": "[\"Image\"]"}]},
+   {"key": "mosaic", "name": "Mosaic (in order)", "type": "list.file_reference", "validations": [{"name": "file_type_options", "value": "[\"Image\"]"}]},
+   {"key": "paper", "name": "Paper colour", "type": "color"},
+   {"key": "ink", "name": "Ink colour", "type": "color"},
+   {"key": "accent", "name": "Accent colour", "type": "color"},
+   {"key": "collection", "name": "Collection", "type": "collection_reference"},
+   {"key": "release_date", "name": "Release date", "type": "date"},
+   {"key": "credits", "name": "Credits", "type": "multi_line_text_field"},
+   {"key": "sample", "name": "Sample (never shown live)", "type": "boolean"}]}}}

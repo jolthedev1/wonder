@@ -1,0 +1,16 @@
+<section class="page journal">
+  <div class="page-head"><span class="kicker">{{ shop.name }}</span><h1 class="display">{{ blog.title }}</h1>{%- if section.settings.intro != blank -%}<p class="lede">{{ section.settings.intro }}</p>{%- endif -%}</div>
+  {%- paginate blog.articles by 12 -%}
+  <div class="jlist">
+    {%- for article in blog.articles -%}
+    <a class="jcard reveal" href="{{ article.url }}">
+      {%- if article.image -%}{%- assign alt = article.image.alt | default: article.title -%}<div class="jcard-im">{{ article.image | image_url: width: 1200 | image_tag: loading: 'lazy', alt: alt, sizes: '(min-width: 900px) 45vw, 100vw' }}</div>{%- endif -%}
+      <div class="jcard-t"><span class="kicker">{{ article.published_at | date: '%-d %B %Y' }}</span><span class="title">{{ article.title }}</span>{%- if article.excerpt != blank -%}<span class="sub">{{ article.excerpt | strip_html | truncatewords: 32 }}</span>{%- endif -%}</div>
+    </a>
+    {%- else -%}<p class="lede">{{ 'journal.empty' | t }}</p>
+    {%- endfor -%}
+  </div>
+  {%- if paginate.pages > 1 -%}<nav class="pager">{%- if paginate.previous -%}<a href="{{ paginate.previous.url }}">←</a>{%- endif -%}<span>{{ paginate.current_page }} / {{ paginate.pages }}</span>{%- if paginate.next -%}<a href="{{ paginate.next.url }}">→</a>{%- endif -%}</nav>{%- endif -%}
+  {%- endpaginate -%}
+</section>
+{% schema %}{"name": "Journal", "settings": [{"type": "textarea", "id": "intro", "label": "Introduction", "default": ""}]}{% endschema %}

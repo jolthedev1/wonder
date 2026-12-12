@@ -1,0 +1,11 @@
+{%- comment -%} The edition's pictures in the three-column order readers know from the profile; tap to look closer. {%- endcomment -%}
+{%- assign e = section.settings.edition | default: metaobject | default: shop.metaobjects.wonder_edition.values.first -%}
+{%- if e.mosaic.value -%}{%- if e.mosaic.value.size > 0 -%}
+<section class="mosaic-s" {% render 'edition-style', edition: e %}>
+  {%- if section.settings.heading != blank -%}<h2 class="h2">{{ section.settings.heading }}</h2>{%- endif -%}
+  <div class="mosaic" data-gallery>
+    {%- for img in e.mosaic.value -%}<button type="button" class="tile reveal" data-full="{{ img | image_url: width: 2000 }}" aria-label="{{ img.alt | default: e.title.value | escape }}">{{ img | image_url: width: 700 | image_tag: loading: 'lazy', alt: img.alt }}</button>{%- endfor -%}
+  </div>
+</section>
+{%- endif -%}{%- endif -%}
+{% schema %}{"name": "Edition mosaic", "settings": [{"type": "metaobject", "id": "edition", "label": "Edition", "metaobject_type": "wonder_edition"}, {"type": "text", "id": "heading", "label": "Heading"}], "presets": [{"name": "Edition mosaic"}]}{% endschema %}

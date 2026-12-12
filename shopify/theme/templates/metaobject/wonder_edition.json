@@ -1,0 +1,1 @@
+{"sections": {"hero": {"type": "edition-hero", "settings": {}}, "story": {"type": "edition-story", "settings": {}}, "mosaic": {"type": "edition-mosaic", "settings": {}}, "products": {"type": "edition-collection", "settings": {}}, "next": {"type": "edition-next", "settings": {}}}, "order": ["hero", "story", "mosaic", "products", "next"]}

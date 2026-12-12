@@ -128,7 +128,7 @@ def routing(md):
 
 def write_snapshot(pages, source, root=DEFAULT_ROOT, out=OUT, captured=None):
     """pages: [{id, title, last_edited, url, parent, md}] -> versioned Markdown snapshot, swapped in atomically."""
-    root = root.replace("-", ""); out = Path(out); tmp = Path(str(out) + ".tmp"); shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir(parents=True)
+    root = root.replace("-", ""); out = Path(out).resolve(); tmp = Path(str(out) + ".tmp"); shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir(parents=True)
     index, names = [], set()
     for p in pages:
         pid = p["id"].replace("-", ""); name = _fname({**p, "id": pid}, root)
