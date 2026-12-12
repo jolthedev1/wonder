@@ -8,6 +8,15 @@
 
 
 
+# NOTION AS INSTITUTIONAL GUIDANCE (2026-12-12, owner direction)
+- Snapshot of the owner's audited Notion workspace (13 pages, revision ab50d2a5afc8) in `knowledge/notion/`, captured read-only from the owner's signed-in browser; `wonder/notion.py` writes it atomically with page ids, edit times, content hashes, revision and the homepage routing table. Automatic refresh needs the owner's read-only Notion integration token (`sync`).
+- Director: Notion homepage in its system prompt; `task_declare` returns the pages routed for the task (from Notion's own routing table); reads are recorded per session and per edition (Review Pack shows revision + pages read); finish refuses if routed pages were not read.
+- Modes and contracts (page 05/09) in `wonder/contracts.py`; proposals now carry preliminary apparel, Barrier and a production estimate; manufacturing preflight blocks production, not proposals; single-asset editions (`stage: asset`) skip edition gates.
+- Edition Register (`knowledge/register.json`): Notion's seed history linked to the actual files (3 approved references, 13 explorations); operator editions updated by code on build/selection; director adds creative records (`register_update`) and lessons (`lesson_record`); `python -m wonder.register patch` -> Markdown patch for Notion. Fixture runs write to state/ copies only.
+- Toolkit registry generated from code/tests/ledger (`knowledge/operator/toolkit.md`); every tool fixture-tested; paid tools show "not yet live-verified" until a real call is on record (ledger rows now carry the tool name).
+- `inspect` shows films as frames across their length plus measured loudness; any tool exception is reported to the director instead of ending the session.
+- Owner actions: read-only Notion integration token for automatic sync; decide whether register/lesson patches go into Notion by hand or via a write-enabled integration; paid pilot authorisation.
+
 # OPERATOR PLATFORM (2026-12-12, owner direction: "Claude Code builds Wonder. OpenRouter-powered frontier intelligence operates Wonder.")
 Branch `operator-platform`. No spend; validated end to end with the labelled fixture director (`wonder/fixtures_operator.py`).
 - `wonder/operate.py`: one director model (settings.json) in a plain tool-calling loop over OpenRouter chat completions; sessions persisted after every step (`sessions/<id>/`), cancel flag, resume (including crash between step and tools), owner questions (`ask_owner`), session cap + stage cap, OpenRouter server tools (web search/fetch/datetime) passed through.

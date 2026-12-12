@@ -162,6 +162,12 @@ def blocks(ed):
                  ("assumptions", "Unverified assumptions")]:
         if ed.get(k):
             b.append(("h", t)); b.append(("list", ed[k]))
+    if ed.get("knowledge"):
+        k = ed["knowledge"]
+        b.append(("h", "Institutional guidance used")); b.append(("list", [f"Notion snapshot revision {k.get('revision') or 'none'}" + (f" (current snapshot is {k['current']}: guidance changed since this edition began)" if k.get("current") and k.get("current") != k.get("revision") else ""),
+                                                                      "Pages read by the director: " + (", ".join(k.get("pages_read") or []) or "none recorded")]))
+    if ed.get("production_estimate"):
+        b.append(("h", "Estimated cost to produce in full")); b.append(("p", json.dumps(ed["production_estimate"]) if not isinstance(ed["production_estimate"], str) else ed["production_estimate"]))
     b.append(("h", "Owner checklist"))
     b.append(("list", ["Review the edition", "Approve the individual products", "Download the manufacturing artwork", "Create the products in Apliiq",
                        "Order samples if appropriate", "Link the resulting products in Wonder HQ", "Approve the commercial release and publication schedule"]))

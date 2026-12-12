@@ -74,7 +74,8 @@ class H(BaseHTTPRequestHandler):
         if path == "/api/studio":
             st = toolkit.settings(); stage = "mock" if llm.mock() else __import__("os").environ.get("WONDER_STAGE", "none"); caps = llm.authorized_caps()
             return self._send(200, {"director": st["director"]["model"], "critic": st["critic"]["model"], "image": st["image"]["default"], "default_cap_usd": st["session"]["default_cap_usd"],
-                                    "stage": stage, "stage_cap_usd": caps.get(stage, 0.0), "stage_spent_usd": llm.spent_upper(stage), "mock": llm.mock()})
+                                    "stage": stage, "stage_cap_usd": caps.get(stage, 0.0), "stage_spent_usd": llm.spent_upper(stage), "mock": llm.mock(),
+                                    "notion": __import__("wonder.notion", fromlist=["status"]).status(), "register_entries": len(__import__("wonder.register", fromlist=["entries"]).entries())})
         if path == "/api/costs":
             return self._send(200, cost_summary())
         if path.startswith("/api/edition/"):
@@ -151,7 +152,7 @@ class H(BaseHTTPRequestHandler):
             if self.path == "/api/instruct":
                 text = str(data.get("instruction", "")).strip()
                 if not text: return self._send(400, {"error": "write an instruction"})
-                s = operate.create(text, cap_usd=cap); return self._send(200, operate.start_background(s["id"]))
+                s = operate.create(text, cap_usd=cap, delegated=data.get("delegated") is True); return self._send(200, operate.start_background(s["id"]))
             if self.path == "/api/select":
                 s = operate.select(str(data.get("edition", "")), str(data.get("note", ""))[:2000], cap_usd=cap); return self._send(200, operate.start_background(s["id"]))
             sid = str(data.get("session", ""))

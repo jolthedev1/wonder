@@ -37,7 +37,8 @@ def _blank(R):
 
 def _edition_pieces(e, k):
     w = ["FIXTURE premise", "FIXTURE scene"][k % 2]
-    return [_call("edition_update", edition=e, fields={"premise": f"[FIXTURE] {w} {k + 1}", "overview": "[FIXTURE] overview", "art_direction": "[FIXTURE] art direction", "palette": ["#1e2c22", "#f2c14e", "#b8392b"]},
+    return [_call("edition_update", edition=e, fields={"premise": f"[FIXTURE] {w} {k + 1}", "overview": "[FIXTURE] overview", "art_direction": "[FIXTURE] art direction", "palette": ["#1e2c22", "#f2c14e", "#b8392b"],
+                                                       "production_estimate": {"usd": 3.0, "basis": "[FIXTURE] estimate"}},
                   process_note="[FIXTURE] explored two territories, kept one"),
             _call("image_generate", edition=e, asset="s1", prompt=f"[FIXTURE] still one {k}", aspect_ratio="4:5"),
             _call("image_generate", edition=e, asset="s2", prompt=f"[FIXTURE] still two {k}", model="black-forest-labs/flux-3-1-image", aspect_ratio="3:4"),
@@ -48,7 +49,11 @@ def _edition_pieces(e, k):
 
 def proposals(messages):
     R = _results(messages); t = _turn(messages); eds = [r["edition"] for r in R.get("edition_create", []) if r.get("edition")]
-    if t == 0: return _say("[FIXTURE] Reading the knowledge, references and history first.", [_call("knowledge_index"), _call("references", show=True), _call("past_editions"), _call("spend_status"), _call("knowledge_search", query="barrier")])
+    if t == 0:
+        return _say("[FIXTURE] Declaring the task, then reading the routed guidance, references and register.",
+                    [_call("task_declare", mode="proposals", target="three new editions", deliverable="[FIXTURE] proposal packets"), _call("knowledge_index")]
+                    + [_call("knowledge_read", path=n) for n in ("home", "01", "02", "03", "04", "05", "07", "09", "11")]
+                    + [_call("references", show=True), _call("register_read", query="antarctic", show=True), _call("register_read"), _call("spend_status"), _call("knowledge_search", query="barrier")])
     if t == 1: return _say("[FIXTURE] Three territories.", [_call("edition_create", title=f"FIXTURE proposal {c}") for c in "ABC"])
     if t == 2: return _say("", [c for k, e in enumerate(eds) for c in _edition_pieces(e, k)])
     if t == 3:
@@ -71,14 +76,23 @@ def proposals(messages):
         ph = (R.get("profile_render") or [{}])[-1].get("phone")
         return _say("", [_call("critique", edition=eds[0], media=[ph, f"{eds[1]}:s1", f"{eds[2]}:s1"], question="[FIXTURE] Which of these proposals reads as a Wonder publication, and which piece does not earn its place?")]
                     + [_call("critique", edition=e, media=["s1", "s2", "barrier_final"], question="[FIXTURE] Does this edition cohere?") for e in eds[1:]])
-    if t == 8: return _say("", [_call("edition_validate", edition=e) for e in eds])
+    if t == 8: return _say("", [_call("edition_validate", edition=e) for e in eds]
+                           + [_call("register_update", edition=e, fields={"lenses": "[FIXTURE] lens", "nearest_similar": "[FIXTURE] ref-001", "differences": "[FIXTURE] differs"}, note="[FIXTURE] proposal") for e in eds]
+                           + [_call("lesson_record", lesson="[FIXTURE] lesson", observation="[FIXTURE] observation", label="hypothesis", edition=eds[0])])
     if t == 9: return _say("", [_call("edition_build", edition=e) for e in eds])
+    refused = (R.get("finish_session") or [{}])[-1]
+    if refused.get("error"):
+        return _say("[FIXTURE] finishing honestly", [_call("finish_session", report="[FIXTURE] Proposals not complete.", incomplete=True, missing=refused.get("missing") or ["[FIXTURE]"])])
     return _say("[FIXTURE] done", [_call("finish_session", report=f"[FIXTURE] Three proposals built: {', '.join(eds)}.")])
 
 
 def production(messages, eid):
     R = _results(messages); t = _turn(messages)
-    if t == 0: return _say("[FIXTURE] Reading the selected proposal.", [_call("edition_read", edition=eid), _call("past_editions"), _call("garments_search", query="t shirt")])
+    if t == 0:
+        return _say("[FIXTURE] Reading the selected proposal and the routed guidance.",
+                    [_call("task_declare", mode="production", target=eid, deliverable="[FIXTURE] full packet")]
+                    + [_call("knowledge_read", path=n) for n in ("01", "03", "04", "05", "06", "07", "08", "09", "11")]
+                    + [_call("edition_read", edition=eid), _call("register_read", ids=[eid]), _call("garments_search", query="t shirt"), _call("analytics_summary", edition=eid)])
     if t == 1:
         b = _blank(R)
         return _say("", [_call("image_generate", edition=eid, asset="s3", prompt="[FIXTURE] still three", aspect_ratio="4:5"), _call("image_generate", edition=eid, asset="s4", prompt="[FIXTURE] still four", aspect_ratio="1:1"),
@@ -90,15 +104,31 @@ def production(messages, eid):
                          _call("place", edition=eid, asset="s4", role="post", order=5, caption="[FIXTURE] caption four", alt="[FIXTURE] alt", purpose="[FIXTURE]", presentation={"mode": "thin_border", "border": 0.012}),
                          _call("film_make", edition=eid, asset="film1", still="s1", method="ken_burns", seconds=4),
                          _call("sound_make", edition=eid, asset="snd1", plan={"bed": {"kind": "room", "gain": 0.5}, "hits": [{"t": 1.0, "what": "chime", "gain": 0.6}]}, seconds=4),
-                         _call("film_make", edition=eid, asset="film2", still="s3", method="generate", prompt="[FIXTURE] motion", seconds=4)])
+                         _call("film_make", edition=eid, asset="film2", still="s3", method="generate", prompt="[FIXTURE] motion", seconds=4),
+                         _call("image_edit", edition=eid, asset="s4", source="s4", instruction="[FIXTURE] targeted edit"),
+                         _call("product_define", edition=eid, key="spare", name="[FIXTURE] spare", garment="tee", blank=_blank(R), technique="dtg", colour_name="White", colour_hex="#ffffff", plate="lockup", rationale="[FIXTURE]"),
+                         _call("product_remove", edition=eid, key="spare")])
     if t == 3:
         return _say("", [_call("film_finish", edition=eid, asset="film1_final", film="film1", sound="snd1", caption="[FIXTURE] film", purpose="[FIXTURE]"),
                          _call("profile_render", editions=[eid], include_references=True, name="production")])
     if t == 4:
         ph = (R.get("profile_render") or [{}])[-1].get("phone")
         return _say("", [_call("critique", edition=eid, media=[ph, "crew_mockup"], question="[FIXTURE] Is this edition ready for the owner?"), _call("edition_validate", edition=eid)])
-    if t == 5: return _say("", [_call("edition_build", edition=eid, schedule_start="2027-01-04")])
-    return _say("[FIXTURE] done", [_call("finish_session", report=f"[FIXTURE] Edition {eid} produced.")])
+    if t == 5: return _say("", [_call("inspect", edition=eid, media=["film1_final", "snd1"]), _call("edition_build", edition=eid, schedule_start="2027-01-04"),
+                                _call("register_update", edition=eid, fields={"formats": "[FIXTURE] stills, film, typography"}, note="[FIXTURE] produced")])
+    if t == 6: return _say("[FIXTURE] done", [_call("finish_session", report=f"[FIXTURE] Edition {eid} produced.")])
+    refused = (R.get("finish_session") or [{}])[-1]
+    return _say("[FIXTURE] finishing honestly", [_call("finish_session", report=f"[FIXTURE] Edition {eid} produced, not ready.", incomplete=True, missing=refused.get("missing") or ["[FIXTURE]"])])
+
+
+def modes(messages):
+    """Exercise the deterministic operating rules: declare first, delegation, no paid media in ideas, the ideas contract."""
+    t = _turn(messages)
+    if t == 0: return _say("", [_call("edition_create", title="FIXTURE too early"), _call("task_declare", mode="end_to_end", deliverable="[FIXTURE]"),
+                                _call("task_declare", mode="ideas", deliverable="[FIXTURE] shortlist"), _call("image_generate", edition="nope", asset="a", prompt="[FIXTURE]")])
+    if t == 1: return _say("", [_call("finish_session", report="[FIXTURE] too short")])
+    if t == 2: return _say("", [_call("knowledge_read", path=n) for n in ("01", "02", "03", "04", "05", "07", "09", "11")])
+    return _say("", [_call("finish_session", report="[FIXTURE] Idea shortlist. " + "[FIXTURE] premise, appeal, differentiation, depth and product potential. " * 5)])
 
 
 def ask_first(messages):
@@ -110,6 +140,7 @@ def ask_first(messages):
 def director(messages, tools):
     first = next((m["content"] for m in messages if m.get("role") == "user" and isinstance(m.get("content"), str)), "")
     if "FIXTURE-ASK" in first: return ask_first(messages)
+    if "FIXTURE-MODES" in first: return modes(messages)
     if "selected edition '" in first: return production(messages, first.split("selected edition '", 1)[1].split("'", 1)[0])
     return proposals(messages)
 

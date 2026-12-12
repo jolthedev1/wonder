@@ -18,3 +18,8 @@ state/trace_mock/
 state/prompts/
 sessions/
 editions/*/work/
+state/mock_register.json*
+state/mock_learning.jsonl
+knowledge/register.json.lock
+knowledge/notion.tmp/
+knowledge/notion.old/

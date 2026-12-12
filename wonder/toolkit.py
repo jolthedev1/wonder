@@ -34,9 +34,10 @@ def family(model):
     return (models.TEXT.get(model) or {}).get("family") or str(model).split("/")[0]
 
 
-def tool(name, desc, props=None, required=()):
+def tool(name, desc, props=None, required=(), cost="free"):
+    """cost: 'free' (local, deterministic), 'paid' (a model call through llm.py's spend guard) or 'paid when ...' (depends on arguments)."""
     def deco(fn):
-        REG[name] = {"fn": fn, "spec": {"type": "function", "function": {"name": name, "description": desc,
+        REG[name] = {"fn": fn, "cost": cost, "spec": {"type": "function", "function": {"name": name, "description": desc,
                      "parameters": {"type": "object", "properties": props or {}, "required": list(required), "additionalProperties": False}}}}
         return fn
     return deco
@@ -54,9 +55,28 @@ def specs():
 
 
 class Ctx:
-    """Who is calling: the session (for attribution and the session cap) and the director model (for the critic-family rule)."""
-    def __init__(self, session=None, director=None, cap_usd=None):
+    """Who is calling: the session (attribution, session cap), the director model (critic-family rule) and, inside an operator session, the declared task
+    mode and whether the owner delegated selection (contracts.py). enforce=False for owner/engineer use from the shell."""
+    def __init__(self, session=None, director=None, cap_usd=None, mode=None, delegated=False, enforce=False):
         self.session = session; self.director = director or settings()["director"]["model"]; self.cap_usd = cap_usd
+        self.mode = mode; self.delegated = delegated; self.enforce = enforce
+
+
+READ_ONLY = {"knowledge_index", "knowledge_read", "knowledge_search", "references", "register_read", "inspect", "edition_read", "spend_status", "analytics_summary", "garments_search"}
+
+
+def _gate(name, args, ctx):
+    """Deterministic operating rules (Notion pages 05 and 12). Creative choices are never gated."""
+    from . import contracts
+    if not ctx.enforce: return None
+    if not ctx.mode and name not in READ_ONLY:
+        return "declare the task first with task_declare (mode, target, deliverable): reading knowledge, references and the register is allowed before that"
+    if ctx.mode and not contracts.MODES[ctx.mode]["paid_media"]:
+        if name in ("image_generate", "image_edit") or (name == "film_make" and args.get("method") == "generate"):
+            return f"'{ctx.mode}' mode makes no paid media (page 05); ask the owner (ask_owner) if visuals are wanted, or declare the task again"
+    if name == "edition_create" and args.get("stage") == "production" and not ctx.delegated:
+        return "full production needs the owner's selection (HQ 'Select for production') or explicit delegation of selection for this session (page 12)"
+    return None
 
 
 def call(name, args, ctx=None):
@@ -69,13 +89,15 @@ def call(name, args, ctx=None):
     if extra: return {"error": f"unknown argument(s) {extra} for {name}"}
     miss = [k for k in REG[name]["spec"]["function"]["parameters"]["required"] if k not in args]
     if miss: return {"error": f"missing argument(s) {miss} for {name}"}
+    refused = _gate(name, args, ctx)
+    if refused: return {"error": "refused: " + refused}
     try:
-        with llm.tag(session=ctx.session, edition=args.get("edition")):
+        with llm.tag(session=ctx.session, edition=args.get("edition"), tool=name):
             out = REG[name]["fn"](ctx, **args)
-    except (ToolError, ValueError, KeyError, TypeError, FileNotFoundError) as e:
-        out = {"error": f"{type(e).__name__}: {str(e)[:400]}"}
-    except llm.BudgetExceeded as e:
+    except (llm.BudgetExceeded, llm.OutOfCredits):
         raise                                 # the operator pauses the session; it is not the director's to work around
+    except Exception as e:                    # any other failure is reported to the director, never a crash of the session
+        out = {"error": f"{type(e).__name__}: {str(e)[:400]}"}
     if args.get("edition") and _is_op(args["edition"]):
         _log(args["edition"], {"ts": time.time(), "session": ctx.session, "tool": name, "args": _short(args), "result": _short({k: v for k, v in out.items() if k != "_images"})})
     return out
@@ -170,24 +192,28 @@ def _session_guard(ctx, worst):
 TEXT_EXT = (".md", ".json", ".txt")
 
 
-@tool("knowledge_index", "List Wonder's institutional knowledge: the Notion mirror (knowledge/notion/, the owner's source of truth when present), brand, owner taste and mandate, research, vocabulary, catalogue. Returns paths and sizes; read files with knowledge_read.",
-      {"folder": {"type": "string", "description": "optional sub-folder of knowledge/, e.g. 'notion' or 'research'"}})
+@tool("knowledge_index", "Wonder's institutional knowledge. FIRST the Notion snapshot (the owner's authoritative guidance: pages 00-12, its revision and the task routing table), then the repository's own knowledge files (research, vocabulary, catalogue, typography...). Read with knowledge_read.",
+      {"folder": {"type": "string", "description": "optional sub-folder of knowledge/, e.g. 'research' or 'vocabulary'"}})
 def knowledge_index(ctx, folder=""):
+    from . import notion
     base = (KNOW / folder).resolve()
     if not base.is_relative_to(KNOW.resolve()) or not base.is_dir(): raise ToolError("no such knowledge folder")
-    files = [p for p in sorted(base.rglob("*")) if p.is_file() and p.suffix in TEXT_EXT and "wiki_cache" not in p.parts and "archive" not in p.parts]
-    nm = KNOW / "notion" / "index.json"
-    return {"notion_mirror": json.loads(nm.read_text()).get("synced") if nm.exists() else "not synced yet (owner connects Notion; until then use the files below)",
+    files = [p for p in sorted(base.rglob("*")) if p.is_file() and p.suffix in TEXT_EXT and "wiki_cache" not in p.parts and "archive" not in p.parts and "notion" not in p.relative_to(KNOW).parts[:1]]
+    ix = notion.index()
+    return {"notion": {"status": notion.status(), "pages": [{"page": p["number"], "title": p["title"], "path": p["file"]} for p in ix["pages"]], "routing": ix["routing"]} if ix else notion.status(),
             "files": [{"path": str(p.relative_to(ROOT)), "kb": round(p.stat().st_size / 1024, 1)} for p in files][:400]}
 
 
-@tool("knowledge_read", "Read one knowledge file (Markdown/JSON/text under knowledge/). Long files come in parts: pass offset (characters) to continue.",
+@tool("knowledge_read", "Read one knowledge file: a Notion page by number ('05', 'notion:09', 'home') or any text file under knowledge/. Long files come in parts: pass offset (characters) to continue.",
       {"path": S_, "offset": I_}, ["path"])
 def knowledge_read(ctx, path, offset=0):
+    from . import notion
+    path = notion.resolve(path) or str(path)
     p = (ROOT / str(path)).resolve()
     if not p.is_relative_to(KNOW.resolve()) or not p.is_file() or p.suffix not in TEXT_EXT: raise ToolError("only text files under knowledge/ can be read")
-    t = p.read_text(errors="replace"); chunk = t[int(offset):int(offset) + 12000]
-    return {"path": str(path), "text": chunk, "next_offset": int(offset) + 12000 if int(offset) + 12000 < len(t) else None, "chars": len(t)}
+    n = min(12000, int((settings()["session"]["tool_result_chars"] - 600) / 1.2))       # a part always fits in one tool result (JSON escaping included)
+    t = p.read_text(errors="replace"); chunk = t[int(offset):int(offset) + n]
+    return {"path": str(path), "text": chunk, "next_offset": int(offset) + n if int(offset) + n < len(t) else None, "chars": len(t)}
 
 
 @tool("knowledge_search", "Case-insensitive search across knowledge/ text files. Returns matching lines with file paths.", {"query": S_, "limit": I_}, ["query"])
@@ -224,38 +250,79 @@ def references(ctx, polarity="all", show=False, ids=None):
     return res
 
 
-@tool("past_editions", "Wonder's earlier editions and proposals: id, title, status, stage, and the owner's latest decisions and notes on each.")
-def past_editions(ctx):
-    from . import hq
+@tool("register_read", "The Edition Register (Notion page 11, kept with the actual files): every past edition, exploration and approved reference with status, lessons, creative record, owner decisions and the real images. Check it before committing to a premise (compare mechanism, subject, setting, visual grammar, apparel motif; note nearest similarities). show=true lets you SEE the matching work (up to 8 images). Also returns recent dated lessons.",
+      {"query": S_, "show": B_, "ids": L_()})
+def register_read(ctx, query="", show=False, ids=None):
+    from . import hq, register
     out = []
-    for p in sorted(EDITIONS.glob("*/edition.json")):
-        try:
-            ed = json.loads(p.read_text()); eid = p.parent.name; st = hq.state(eid)
-            out.append({"id": eid, "title": ed.get("title"), "status": str(ed.get("status", ""))[:160], "operator": _is_op(eid), "stage": draft(eid).get("stage") if _is_op(eid) else "legacy",
-                        "owner_decisions": [{"target": k, "verdict": v["verdict"], "note": v.get("note", "")[:200], "stale": v["stale"]} for k, v in st["decisions"].items()][:20]})
-        except Exception:
-            continue
+    for e in register.entries(query or None):
+        if ids and e["id"] not in ids: continue
+        row = {k: e.get(k) for k in ("id", "title", "kind", "status", "images")} | {"creative": e.get("creative", {}), "where": e.get("ops", {}).get("where") or e.get("ops", {}).get("manifest"),
+               "history": e.get("history", [])[-4:]}
+        if _is_op(e["id"]) and (EDITIONS / e["id"] / "edition.json").exists(): row["owner_decisions"] = {k: {"verdict": v["verdict"], "note": v.get("note", "")[:200]} for k, v in hq.state(e["id"])["decisions"].items()}
+        out.append(row)
     fb = ROOT / "taste" / "feedback.jsonl"
-    notes = [json.loads(l) for l in fb.read_text().splitlines()[-30:]] if fb.exists() else []
-    return {"editions": out, "recent_owner_feedback": notes}
+    res = {"entries": out, "lessons": register.lessons(30), "recent_owner_feedback": [json.loads(l) for l in fb.read_text().splitlines()[-20:]] if fb.exists() else []}
+    if show:
+        pics = [(ROOT / f, f"{e['title']} ({e['status']})") for e in out for f in e["images"][:2] if (ROOT / f).exists()][:8]
+        res["_images"] = [(str(p), lab) for p, lab in pics]
+    return res
+
+
+@tool("register_update", "Record this edition in the Edition Register at meaningful milestones: its creative record (premise, lenses, subjects, settings, emotional_register, traditions, palette, compositions, formats, barrier, products, apparel_motifs, nearest_similar, differences, rejected_alternatives, lessons, avoid_repeating). Status, manifest, previews and cost are kept by code; history is appended, never rewritten.",
+      {"edition": ED, "fields": O_, "note": S_}, ["edition", "fields"])
+def register_update(ctx, edition, fields, note=""):
+    from . import register
+    d = draft(_edir(edition) and edition)
+    e = register.update(edition, title=d.get("title"), kind="edition", creative=fields, note=note, by=f"director ({ctx.session or 'shell'})",
+                        status=None if register.get(edition) else register.status_of(edition))
+    return {"ok": True, "entry": {k: e[k] for k in ("id", "status")}}
+
+
+@tool("lesson_record", "Record a durable lesson for Wonder's institutional learning (Notion page 12): what was observed, the outcome, the reusable lesson, an open question. label: owner decision | verified result | hypothesis | historical report | proposed method. Never infer owner taste from model criticism.",
+      {"lesson": S_, "observation": S_, "outcome": S_, "label": {"type": "string", "enum": ["owner decision", "verified result", "hypothesis", "historical report", "proposed method"]}, "edition": S_, "open_question": S_}, ["lesson", "label"])
+def lesson_record(ctx, lesson, label, observation="", outcome="", edition=None, open_question=""):
+    from . import register
+    return {"ok": True, "recorded": register.learn(lesson, observation, label, edition=edition, session=ctx.session, outcome=outcome, open_question=open_question)}
 
 
 # ------------------------------------------------------------------ looking
 @tool("inspect", "SEE images (up to 8): your own outputs (asset ids), other editions' assets ('edition:asset'), or reference files under knowledge/. Use it before deciding anything about an image.",
       {"edition": ED, "media": L_(), "note": S_}, ["media"])
 def inspect(ctx, media, edition=None, note=""):
-    media = list(media)[:8]
-    return {"shown": media, "_images": [(str(media_path(edition, m)), str(m)) for m in media]}
+    from .tools import media as M, sheet, film, sound
+    media = list(media)[:8]; imgs, facts = [], {}
+    def tmp(n):                                       # keep the extension: ffmpeg picks the format from it
+        stem, ext = n.rsplit(".", 1)
+        if edition: return str(_tmp(edition, stem)) + "." + ext
+        (ROOT / "state" / "tmp").mkdir(parents=True, exist_ok=True); return str(ROOT / "state" / "tmp" / f"{stem}_{uuid.uuid4().hex[:8]}.{ext}")
+    for m in media:
+        p = media_path(edition, m)
+        if p.suffix.lower() in (".mp4", ".mov", ".webm"):            # a film: frames ACROSS TIME and its sound, never just a cover frame (page 07)
+            pr = M.probe(p); n = 6; dur = pr["seconds"] or 0
+            frames = [film.frame_at(p, round(dur * (k + 0.5) / n, 2), tmp(f"insp_{_aid(str(m).split(':')[-1].split('@')[0])}_{k}.jpg")) for k in range(n)] if dur else []
+            frames = [f for f in frames if f and Path(f).exists()]
+            if frames:
+                cs = tmp(f"insp_{_aid(str(m).split(':')[-1].split('@')[0])}_sheet.jpg"); sheet.contact_sheet([(f, f"{dur * (k + 0.5) / n:.1f}s") for k, f in enumerate(frames)], cs, cols=3, cell=360)
+                imgs.append((str(cs), f"{m}: {len(frames)} frames across {dur:.1f}s"))
+            facts[str(m)] = {"seconds": dur, "has_audio": pr["has_audio"], **(sound.measure(p) if pr["has_audio"] else {}), "frames_seen": len(frames)}
+        elif p.suffix.lower() in (".wav", ".mp3", ".m4a", ".aac"):
+            pr = M.probe(p); facts[str(m)] = {"seconds": pr["seconds"], **sound.measure(p), "note": "audio is measured, not heard: judge it by its plan and these levels, or say so"}
+        else:
+            imgs.append((str(p), str(m)))
+    return {"shown": media, **({"media_facts": facts} if facts else {}), "_images": imgs}
 
 
 # ------------------------------------------------------------------ editions
 @tool("edition_create", "Start a new edition (a proposal first). Returns its id. Everything you make for it is versioned in its store.",
-      {"title": S_, "stage": {"type": "string", "enum": ["proposal", "production"]}}, ["title"])
+      {"title": S_, "stage": {"type": "string", "enum": ["proposal", "asset", "production"], "description": "proposal (default), asset (a single-asset task: no edition gates), production (only with the owner's delegation)"}}, ["title"])
 def edition_create(ctx, title, stage="proposal"):
+    from . import notion
     slug = re.sub(r"[^a-z0-9]+", "-", str(title).lower()).strip("-")[:40] or "edition"
     eid = f"{slug}-{uuid.uuid4().hex[:5]}"; d = EDITIONS / eid; d.mkdir(parents=True)
     _save_draft_new(d, {"id": eid, "operator": True, "stage": stage, "title": str(title)[:120], "created": time.time(), "sessions": [ctx.session] if ctx.session else [],
-                        "pieces": [], "products": [], "barrier": {}, "films": [], "critiques": [], "process_notes": []})
+                        "pieces": [], "products": [], "barrier": {}, "films": [], "critiques": [], "process_notes": [],
+                        "knowledge_revision": (notion.status() or {}).get("revision")})
     Store(d)
     return {"edition": eid}
 
@@ -264,10 +331,10 @@ def _save_draft_new(d, data):
     (d / "draft.json").write_text(json.dumps(data, indent=1))
 
 
-FIELDS = {"title", "tagline", "premise", "overview", "art_direction", "palette", "typography", "consumer_experience", "rationale"}
+FIELDS = {"title", "tagline", "premise", "overview", "art_direction", "palette", "typography", "consumer_experience", "rationale", "production_estimate"}
 
 
-@tool("edition_update", "Set the edition's words: title, tagline, premise, overview, art_direction, rationale, consumer_experience, palette (list of #hex), typography ({use: font}). Also add a process note (what you tried, rejected and why: the owner reads it).",
+@tool("edition_update", "Set the edition's words: title, tagline, premise, overview, art_direction, rationale, consumer_experience, palette (list of #hex), typography ({use: font}), production_estimate (proposals: {usd, basis}). Also add a process note (what you tried, rejected and why: the owner reads it).",
       {"edition": ED, "fields": O_, "process_note": S_}, ["edition"])
 def edition_update(ctx, edition, fields=None, process_note=""):
     bad = [k for k in (fields or {}) if k not in FIELDS]
@@ -304,13 +371,13 @@ def _gen_image(ctx, edition, asset, prompt, model, refs, aspect_ratio, kind, bri
 @tool("image_generate", "Generate an image with a specialised image model (default from settings.json; pass model to choose another). Re-using an asset id adds a new VERSION (earlier ones are kept). refs: media to condition on (asset ids or knowledge/ reference files). You SEE the result. Never ask an image model to write the Wonder wordmark, titles or lettering: code applies those.",
       {"edition": ED, "asset": AS, "prompt": S_, "model": S_, "refs": L_(), "aspect_ratio": {"type": "string", "description": "e.g. 4:5, 3:4, 1:1, 16:9, 21:9"},
        "kind": {"type": "string", "enum": ["still", "panorama", "plate", "texture", "keyframe"]}, "resolution": {"type": "string", "enum": ["1K", "2K", "4K"], "description": "print plates need enough pixels: 4K costs more"}},
-      ["edition", "asset", "prompt"])
+      ["edition", "asset", "prompt"], cost="paid")
 def image_generate(ctx, edition, asset, prompt, model=None, refs=None, aspect_ratio=None, kind="still", resolution=None):
     return _gen_image(ctx, edition, asset, prompt, model or settings()["image"]["default"], refs, aspect_ratio, kind, resolution=resolution)
 
 
 @tool("image_edit", "Edit an existing image with an editing model: the source asset's current version plus your instruction (plus optional extra refs). Result becomes a new version of `asset` (may be the same id as the source).",
-      {"edition": ED, "asset": AS, "source": S_, "instruction": S_, "model": S_, "refs": L_(), "aspect_ratio": S_}, ["edition", "asset", "source", "instruction"])
+      {"edition": ED, "asset": AS, "source": S_, "instruction": S_, "model": S_, "refs": L_(), "aspect_ratio": S_}, ["edition", "asset", "source", "instruction"], cost="paid")
 def image_edit(ctx, edition, asset, source, instruction, model=None, refs=None, aspect_ratio=None):
     return _gen_image(ctx, edition, asset, instruction, model or settings()["image"]["edit"], [source] + list(refs or []), aspect_ratio, _store(edition).asset(_aid(asset))["kind"] if _store(edition).asset(_aid(asset)) else "still",
                       {"edited_from": source}, "image_edit")
@@ -410,7 +477,7 @@ CRITIC_BRIEF = KNOW / "operator" / "critic.md"
 
 
 @tool("critique", "Ask Wonder's independent critic (a DIFFERENT model family from you, set in settings.json) to look at actual images and answer your question. Use it where an outside eye genuinely matters, at least once before work goes to the owner. It may say nothing is good enough.",
-      {"edition": ED, "media": L_(), "question": S_}, ["edition", "media", "question"])
+      {"edition": ED, "media": L_(), "question": S_}, ["edition", "media", "question"], cost="paid")
 def critique(ctx, edition, media, question):
     s = settings()["critic"]; m = s["model"]
     if family(m) == family(ctx.director): raise ToolError(f"critic {m} is the same family as the director {ctx.director}: change settings.json critic.model")
@@ -486,7 +553,7 @@ def product_remove(ctx, edition, key):
 
 # ------------------------------------------------------------------ film and sound
 @tool("film_make", "Make a short film asset from a still: method 'generate' (image-to-video model, paid, default from settings.json) or 'ken_burns' (free camera move). seconds 2-8.",
-      {"edition": ED, "asset": AS, "still": S_, "method": {"type": "string", "enum": ["generate", "ken_burns"]}, "prompt": S_, "seconds": N_, "model": S_}, ["edition", "asset", "still", "method"])
+      {"edition": ED, "asset": AS, "still": S_, "method": {"type": "string", "enum": ["generate", "ken_burns"]}, "prompt": S_, "seconds": N_, "model": S_}, ["edition", "asset", "still", "method"], cost="paid when method='generate'")
 def film_make(ctx, edition, asset, still, method, prompt="", seconds=5, model=None):
     from .tools import film
     sec = max(2.0, min(8.0, float(seconds))); src = media_path(edition, still); out = _tmp(edition, _aid(asset))
@@ -546,7 +613,55 @@ def analytics_summary(ctx, edition=None):
 
 
 # ------------------------------------------------------------------ CLI
+# ------------------------------------------------------------------ the registry (Notion page 06: every tool with path, schema, cost, rights, failure behaviour, tests, verification)
+REGISTRY_JSON, REGISTRY_MD = KNOW / "operator" / "toolkit.json", KNOW / "operator" / "toolkit.md"
+MODEL_OF = {"image_generate": ("image", "default"), "image_edit": ("image", "edit"), "critique": ("critic", "model"), "film_make": ("video", "default")}
+
+
+def registry():
+    """The toolkit as it actually is: generated from the code, the tests and the ledger, never written by hand."""
+    import inspect as _i
+    st = settings(); fx = (ROOT / "wonder" / "fixtures_operator.py").read_text(); tests = "".join(p.read_text() for p in (ROOT / "tests").glob("test_*.py"))
+    live = {}
+    for r in llm.ledger_rows():
+        if r.get("tool") and not r.get("mock") and not r.get("failed"): live.setdefault(r["tool"], []).append(r)
+    out = []
+    for name, t in REG.items():
+        fn = t["fn"]; line = _i.getsourcelines(fn)[1]; f = t["spec"]["function"]; mk = MODEL_OF.get(name)
+        rows = live.get(name, [])
+        out.append({"name": name, "path": f"wonder/toolkit.py:{line}", "description": f["description"], "parameters": f["parameters"],
+                    "cost": t["cost"], "model": st[mk[0]][mk[1]] if mk else None,
+                    "cost_bound": "worst case reserved by llm.py before the call; refused beyond the session cap or the authorised stage cap" if t["cost"] != "free" else "free (local code)",
+                    "rights": "per-model terms from wonder/models.py, else 'needs confirmation'; outputs are experimental until commercially cleared" if name in ("image_generate", "image_edit", "film_make") else None,
+                    "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+                    "external_writes": "none",
+                    "fixture_tested": f'"{name}"' in fx or f"'{name}'" in fx or f'"{name}"' in tests,
+                    "live_verified": {"calls": len(rows), "last": time.strftime("%Y-%m-%d", time.localtime(rows[-1]["ts"]))} if rows else ("not applicable (local code)" if t["cost"] == "free" else "not yet: no real call on record")})
+    return {"generated": time.strftime("%Y-%m-%d"), "tools": out,
+            "control_tools": {"task_declare": "declare the task mode, target and deliverable (contracts.py)", "ask_owner": "pause for the owner's answer in HQ", "finish_session": "end with a report; the mode's contract is checked first (incomplete=true with what is missing is allowed)"},
+            "server_tools": st.get("server_tools", []),
+            "not_available_to_the_director": ["credentials and .env", "shell or arbitrary network", "approve / publish / order / supplier upload / store writes", "writing to Notion"]}
+
+
+def write_registry():
+    r = registry(); REGISTRY_JSON.write_text(json.dumps(r, indent=1))
+    L = ["# Wonder production toolkit registry", "", f"Generated from the code, tests and spend ledger by `python -m wonder.toolkit registry` ({r['generated']}). Do not edit by hand.", "",
+         "| Tool | Cost | Model (settings.json) | Fixture-tested | Live-verified | Code |", "| --- | --- | --- | --- | --- | --- |"]
+    for t in r["tools"]:
+        lv = t["live_verified"]; lv = f"{lv['calls']} calls, last {lv['last']}" if isinstance(lv, dict) else lv
+        L.append(f"| `{t['name']}` | {t['cost']} | {t['model'] or ''} | {'yes' if t['fixture_tested'] else 'NO'} | {lv} | `{t['path']}` |")
+    L += ["", "## Tools", ""]
+    for t in r["tools"]:
+        ps = t["parameters"]["properties"]; req = set(t["parameters"]["required"])
+        L += [f"### `{t['name']}`", t["description"], "", "Arguments: " + (", ".join(f"`{k}`{'*' if k in req else ''} ({v.get('type', 'any')}{': ' + '|'.join(v['enum']) if v.get('enum') else ''})" for k, v in ps.items()) or "none") + " (* required)", ""]
+    L += ["## Control tools (the session loop, wonder/operate.py)", ""] + [f"- `{k}`: {v}" for k, v in r["control_tools"].items()]
+    L += ["", "## OpenRouter server tools", ""] + [f"- `{x}`" for x in r["server_tools"]]
+    L += ["", "## Never available to the director", ""] + [f"- {x}" for x in r["not_available_to_the_director"]]
+    REGISTRY_MD.write_text("\n".join(L) + "\n"); return {"tools": len(r["tools"]), "json": str(REGISTRY_JSON.relative_to(ROOT)), "md": str(REGISTRY_MD.relative_to(ROOT))}
+
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) < 2: print("\n".join(sorted(REG))); raise SystemExit
+    if sys.argv[1] == "registry": print(json.dumps(write_registry(), indent=1)); raise SystemExit
     print(json.dumps(call(sys.argv[1], json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}), indent=1, default=str))

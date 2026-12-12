@@ -1,0 +1,544 @@
+{
+ "entries": [
+  {
+   "id": "ref-001",
+   "title": "The Antarctic Open",
+   "kind": "reference",
+   "status": "owner-approved reference",
+   "images": [
+    "knowledge/references/editions/ref-001_1.jpg",
+    "knowledge/references/editions/ref-001_2.jpg",
+    "knowledge/references/editions/ref-001_3.jpg",
+    "knowledge/references/brief_p1_1.jpg"
+   ],
+   "creative": {
+    "lessons": "Familiar golf, charming penguins, premium miniature embroidery"
+   },
+   "ops": {
+    "where": "knowledge/references",
+    "images": [
+     "knowledge/references/editions/ref-001_1.jpg",
+     "knowledge/references/editions/ref-001_2.jpg",
+     "knowledge/references/editions/ref-001_3.jpg",
+     "knowledge/references/brief_p1_1.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "owner-approved reference",
+     "by": "notion:11 seed history",
+     "note": "Familiar golf, charming penguins, premium miniature embroidery"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "ref-002",
+   "title": "Another Saturday",
+   "kind": "reference",
+   "status": "owner-approved reference",
+   "images": [
+    "knowledge/references/editions/ref-002_1.jpg",
+    "knowledge/references/editions/ref-002_2.jpg",
+    "knowledge/references/editions/ref-002_3.jpg",
+    "knowledge/references/brief_p6_6.jpg"
+   ],
+   "creative": {
+    "lessons": "Ordinary lunar lawn care, immediately readable"
+   },
+   "ops": {
+    "where": "knowledge/references",
+    "images": [
+     "knowledge/references/editions/ref-002_1.jpg",
+     "knowledge/references/editions/ref-002_2.jpg",
+     "knowledge/references/editions/ref-002_3.jpg",
+     "knowledge/references/brief_p6_6.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "owner-approved reference",
+     "by": "notion:11 seed history",
+     "note": "Ordinary lunar lawn care, immediately readable"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "ref-003",
+   "title": "Winter Break",
+   "kind": "reference",
+   "status": "owner-approved reference",
+   "images": [
+    "knowledge/references/editions/ref-003_1.jpg",
+    "knowledge/references/editions/ref-003_2.jpg",
+    "knowledge/references/editions/ref-003_3.jpg",
+    "knowledge/references/brief_p6_5.jpg"
+   ],
+   "creative": {
+    "lessons": "Polar bear leisure, aspirational setting"
+   },
+   "ops": {
+    "where": "knowledge/references",
+    "images": [
+     "knowledge/references/editions/ref-003_1.jpg",
+     "knowledge/references/editions/ref-003_2.jpg",
+     "knowledge/references/editions/ref-003_3.jpg",
+     "knowledge/references/brief_p6_5.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "owner-approved reference",
+     "by": "notion:11 seed history",
+     "note": "Polar bear leisure, aspirational setting"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "tidal-laundry",
+   "title": "Tidal Laundry",
+   "kind": "exploration",
+   "status": "rejected",
+   "images": [
+    "knowledge/references/negative/editorial_photo__meta_muse-image.jpg",
+    "knowledge/references/negative/raster_illustration__meta_muse-image.jpg",
+    "knowledge/references/negative/apparel_graphic__openai_gpt-image-2.jpg"
+   ],
+   "creative": {
+    "lessons": "Too quiet/conceptual"
+   },
+   "ops": {
+    "where": "editions/bakeoff-1",
+    "images": [
+     "knowledge/references/negative/editorial_photo__meta_muse-image.jpg",
+     "knowledge/references/negative/raster_illustration__meta_muse-image.jpg",
+     "knowledge/references/negative/apparel_graphic__openai_gpt-image-2.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "rejected",
+     "by": "notion:11 seed history",
+     "note": "Too quiet/conceptual"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "savile-row-octopus",
+   "title": "The Savile Row Octopus",
+   "kind": "exploration",
+   "status": "rejected",
+   "images": [
+    "editions/stage2-pitches/assets/S18_hero.webp",
+    "editions/stage2-pitches/assets/S18_product.jpg",
+    "editions/stage2-pitches/assets/S18_v2_hero.webp",
+    "editions/stage2-pitches/assets/S18_v2_product.jpg"
+   ],
+   "creative": {
+    "lessons": "Confusing, contrived or thin"
+   },
+   "ops": {
+    "where": "editions/stage2-pitches (S18)",
+    "images": [
+     "editions/stage2-pitches/assets/S18_hero.webp",
+     "editions/stage2-pitches/assets/S18_product.jpg",
+     "editions/stage2-pitches/assets/S18_v2_hero.webp",
+     "editions/stage2-pitches/assets/S18_v2_product.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "rejected",
+     "by": "notion:11 seed history",
+     "note": "Confusing, contrived or thin"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "cloud-herding",
+   "title": "The Cloud Herding Championships",
+   "kind": "exploration",
+   "status": "rejected",
+   "images": [
+    "editions/stage2-pitches/assets/S24_hero.webp",
+    "editions/stage2-pitches/assets/S24_product.jpg",
+    "editions/stage2-pitches/assets/S24_v2_hero.webp",
+    "editions/stage2-pitches/assets/S24_v2_product.jpg"
+   ],
+   "creative": {
+    "lessons": "Confusing, contrived or thin; hard to read"
+   },
+   "ops": {
+    "where": "editions/stage2-pitches (S24)",
+    "images": [
+     "editions/stage2-pitches/assets/S24_hero.webp",
+     "editions/stage2-pitches/assets/S24_product.jpg",
+     "editions/stage2-pitches/assets/S24_v2_hero.webp",
+     "editions/stage2-pitches/assets/S24_v2_product.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "rejected",
+     "by": "notion:11 seed history",
+     "note": "Confusing, contrived or thin; hard to read"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "lighthouse-regatta",
+   "title": "The Lighthouse Regatta",
+   "kind": "exploration",
+   "status": "rejected",
+   "images": [
+    "editions/stage2-pitches/assets/S13_hero.webp",
+    "editions/stage2-pitches/assets/S13_product.jpg",
+    "editions/stage2-pitches/assets/S13_v2_hero.webp",
+    "editions/stage2-pitches/assets/S13_v2_product.jpg"
+   ],
+   "creative": {
+    "lessons": "Confusing, contrived or thin; hard to read"
+   },
+   "ops": {
+    "where": "editions/stage2-pitches (S13)",
+    "images": [
+     "editions/stage2-pitches/assets/S13_hero.webp",
+     "editions/stage2-pitches/assets/S13_product.jpg",
+     "editions/stage2-pitches/assets/S13_v2_hero.webp",
+     "editions/stage2-pitches/assets/S13_v2_product.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "rejected",
+     "by": "notion:11 seed history",
+     "note": "Confusing, contrived or thin; hard to read"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "autumn-crew",
+   "title": "The Autumn Crew",
+   "kind": "exploration",
+   "status": "rejected",
+   "images": [
+    "editions/stage2-pitches/assets/S16_hero.webp",
+    "editions/stage2-pitches/assets/S16_product.jpg",
+    "editions/stage2-pitches/assets/S16_v2_hero.webp",
+    "editions/stage2-pitches/assets/S16_v2_product.jpg"
+   ],
+   "creative": {
+    "lessons": "Confusing, contrived or thin"
+   },
+   "ops": {
+    "where": "editions/stage2-pitches (S16)",
+    "images": [
+     "editions/stage2-pitches/assets/S16_hero.webp",
+     "editions/stage2-pitches/assets/S16_product.jpg",
+     "editions/stage2-pitches/assets/S16_v2_hero.webp",
+     "editions/stage2-pitches/assets/S16_v2_product.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "rejected",
+     "by": "notion:11 seed history",
+     "note": "Confusing, contrived or thin"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "last-stop-before-saturn",
+   "title": "Last Stop Before Saturn",
+   "kind": "exploration",
+   "status": "held",
+   "images": [
+    "editions/stage2-pitches/assets/S10_hero.webp",
+    "editions/stage2-pitches/assets/S10_product.jpg",
+    "editions/stage2-pitches/assets/S10_v2_hero.webp",
+    "editions/stage2-pitches/assets/S10_v2_product.jpg"
+   ],
+   "creative": {
+    "lessons": "Mixed, not approved: recognizable world; execution insufficient"
+   },
+   "ops": {
+    "where": "editions/stage2-pitches (S10)",
+    "images": [
+     "editions/stage2-pitches/assets/S10_hero.webp",
+     "editions/stage2-pitches/assets/S10_product.jpg",
+     "editions/stage2-pitches/assets/S10_v2_hero.webp",
+     "editions/stage2-pitches/assets/S10_v2_product.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "held",
+     "by": "notion:11 seed history",
+     "note": "Mixed, not approved: recognizable world; execution insufficient"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "volcano-lido",
+   "title": "The Volcano Lido",
+   "kind": "exploration",
+   "status": "held",
+   "images": [
+    "editions/stage2-pitches/assets/S04_hero.webp",
+    "editions/stage2-pitches/assets/S04_product.jpg",
+    "editions/stage2-pitches/assets/S04_v2_hero.webp",
+    "editions/stage2-pitches/assets/S04_v2_product.jpg"
+   ],
+   "creative": {
+    "lessons": "Mixed, not approved: recognizable world; execution insufficient"
+   },
+   "ops": {
+    "where": "editions/stage2-pitches (S04)",
+    "images": [
+     "editions/stage2-pitches/assets/S04_hero.webp",
+     "editions/stage2-pitches/assets/S04_product.jpg",
+     "editions/stage2-pitches/assets/S04_v2_hero.webp",
+     "editions/stage2-pitches/assets/S04_v2_product.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "held",
+     "by": "notion:11 seed history",
+     "note": "Mixed, not approved: recognizable world; execution insufficient"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "top-floor",
+   "title": "Top Floor",
+   "kind": "exploration",
+   "status": "exploratory",
+   "images": [
+    "editions/stage3-worlds/assets/P14_barrier.webp",
+    "editions/stage3-worlds/assets/P14_hero.webp",
+    "editions/stage3-worlds/assets/P14_scene1.webp",
+    "editions/stage3-worlds/assets/P14_scene2.webp"
+   ],
+   "creative": {
+    "lessons": "Not selected: editorial mechanics improved, taste not proven"
+   },
+   "ops": {
+    "where": "editions/stage3-worlds (P14)",
+    "images": [
+     "editions/stage3-worlds/assets/P14_barrier.webp",
+     "editions/stage3-worlds/assets/P14_hero.webp",
+     "editions/stage3-worlds/assets/P14_scene1.webp",
+     "editions/stage3-worlds/assets/P14_scene2.webp"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "exploratory",
+     "by": "notion:11 seed history",
+     "note": "Not selected: editorial mechanics improved, taste not proven"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "small-captains",
+   "title": "The Small Captains",
+   "kind": "exploration",
+   "status": "exploratory",
+   "images": [
+    "editions/stage3-worlds/assets/P15_barrier.webp",
+    "editions/stage3-worlds/assets/P15_hero.webp",
+    "editions/stage3-worlds/assets/P15_scene1.webp",
+    "editions/stage3-worlds/assets/P15_scene2.webp"
+   ],
+   "creative": {
+    "lessons": "Not selected: editorial mechanics improved, taste not proven"
+   },
+   "ops": {
+    "where": "editions/stage3-worlds (P15)",
+    "images": [
+     "editions/stage3-worlds/assets/P15_barrier.webp",
+     "editions/stage3-worlds/assets/P15_hero.webp",
+     "editions/stage3-worlds/assets/P15_scene1.webp",
+     "editions/stage3-worlds/assets/P15_scene2.webp"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "exploratory",
+     "by": "notion:11 seed history",
+     "note": "Not selected: editorial mechanics improved, taste not proven"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "ice-road-caravan",
+   "title": "The Ice Road Caravan",
+   "kind": "exploration",
+   "status": "exploratory",
+   "images": [
+    "editions/stage3-worlds/assets/P42_barrier.webp",
+    "editions/stage3-worlds/assets/P42_hero.webp",
+    "editions/stage3-worlds/assets/P42_scene1.webp",
+    "editions/stage3-worlds/assets/P42_scene2.webp"
+   ],
+   "creative": {
+    "lessons": "Not selected: editorial mechanics improved, taste not proven"
+   },
+   "ops": {
+    "where": "editions/stage3-worlds (P42)",
+    "images": [
+     "editions/stage3-worlds/assets/P42_barrier.webp",
+     "editions/stage3-worlds/assets/P42_hero.webp",
+     "editions/stage3-worlds/assets/P42_scene1.webp",
+     "editions/stage3-worlds/assets/P42_scene2.webp"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "exploratory",
+     "by": "notion:11 seed history",
+     "note": "Not selected: editorial mechanics improved, taste not proven"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "daily-loaf",
+   "title": "The Daily Loaf",
+   "kind": "exploration",
+   "status": "retired",
+   "images": [
+    "editions/edition-002/assets/mood_P003.jpg"
+   ],
+   "creative": {
+    "lessons": "Retired: repetitive, insufficiently premium, filler"
+   },
+   "ops": {
+    "where": "editions/edition-002 (P003)",
+    "images": [
+     "editions/edition-002/assets/mood_P003.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "retired",
+     "by": "notion:11 seed history",
+     "note": "Retired: repetitive, insufficiently premium, filler"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "club-sleeper",
+   "title": "The Club Sleeper",
+   "kind": "exploration",
+   "status": "retired",
+   "images": [
+    "editions/edition-002/assets/mood_P005.jpg"
+   ],
+   "creative": {
+    "lessons": "Retired: repetitive, insufficiently premium, filler"
+   },
+   "ops": {
+    "where": "editions/edition-002 (P005)",
+    "images": [
+     "editions/edition-002/assets/mood_P005.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "retired",
+     "by": "notion:11 seed history",
+     "note": "Retired: repetitive, insufficiently premium, filler"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  },
+  {
+   "id": "ocean-limited",
+   "title": "The Ocean Limited",
+   "kind": "exploration",
+   "status": "retired",
+   "images": [
+    "editions/edition-002/assets/mood_P006.jpg"
+   ],
+   "creative": {
+    "lessons": "Retired: repetitive, insufficiently premium, filler"
+   },
+   "ops": {
+    "where": "editions/edition-001, edition-002 (P006)",
+    "images": [
+     "editions/edition-002/assets/mood_P006.jpg"
+    ],
+    "source": "Notion page 11 seed history (historical report, not finished inventory)"
+   },
+   "history": [
+    {
+     "at": "2026-12-12 10:40",
+     "status": "retired",
+     "by": "notion:11 seed history",
+     "note": "Retired: repetitive, insufficiently premium, filler"
+    }
+   ],
+   "notion_synced": "2026-12-12 10:40",
+   "updated": "2026-12-12 10:40"
+  }
+ ]
+}

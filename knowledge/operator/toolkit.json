@@ -1,0 +1,1285 @@
+{
+ "generated": "2026-12-12",
+ "tools": [
+  {
+   "name": "knowledge_index",
+   "path": "wonder/toolkit.py:195",
+   "description": "Wonder's institutional knowledge. FIRST the Notion snapshot (the owner's authoritative guidance: pages 00-12, its revision and the task routing table), then the repository's own knowledge files (research, vocabulary, catalogue, typography...). Read with knowledge_read.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "folder": {
+      "type": "string",
+      "description": "optional sub-folder of knowledge/, e.g. 'research' or 'vocabulary'"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "knowledge_read",
+   "path": "wonder/toolkit.py:207",
+   "description": "Read one knowledge file: a Notion page by number ('05', 'notion:09', 'home') or any text file under knowledge/. Long files come in parts: pass offset (characters) to continue.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "path": {
+      "type": "string"
+     },
+     "offset": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "path"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "knowledge_search",
+   "path": "wonder/toolkit.py:219",
+   "description": "Case-insensitive search across knowledge/ text files. Returns matching lines with file paths.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "references",
+   "path": "wonder/toolkit.py:233",
+   "description": "The owner's visual references (positive and negative, with notes) and the approved reference editions. Set show=true to SEE a selection (up to 8 images).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "polarity": {
+      "type": "string",
+      "enum": [
+       "positive",
+       "negative",
+       "all"
+      ]
+     },
+     "show": {
+      "type": "boolean"
+     },
+     "ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "register_read",
+   "path": "wonder/toolkit.py:253",
+   "description": "The Edition Register (Notion page 11, kept with the actual files): every past edition, exploration and approved reference with status, lessons, creative record, owner decisions and the real images. Check it before committing to a premise (compare mechanism, subject, setting, visual grammar, apparel motif; note nearest similarities). show=true lets you SEE the matching work (up to 8 images). Also returns recent dated lessons.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "show": {
+      "type": "boolean"
+     },
+     "ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "register_update",
+   "path": "wonder/toolkit.py:272",
+   "description": "Record this edition in the Edition Register at meaningful milestones: its creative record (premise, lenses, subjects, settings, emotional_register, traditions, palette, compositions, formats, barrier, products, apparel_motifs, nearest_similar, differences, rejected_alternatives, lessons, avoid_repeating). Status, manifest, previews and cost are kept by code; history is appended, never rewritten.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "fields": {
+      "type": "object"
+     },
+     "note": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "fields"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "lesson_record",
+   "path": "wonder/toolkit.py:282",
+   "description": "Record a durable lesson for Wonder's institutional learning (Notion page 12): what was observed, the outcome, the reusable lesson, an open question. label: owner decision | verified result | hypothesis | historical report | proposed method. Never infer owner taste from model criticism.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "lesson": {
+      "type": "string"
+     },
+     "observation": {
+      "type": "string"
+     },
+     "outcome": {
+      "type": "string"
+     },
+     "label": {
+      "type": "string",
+      "enum": [
+       "owner decision",
+       "verified result",
+       "hypothesis",
+       "historical report",
+       "proposed method"
+      ]
+     },
+     "edition": {
+      "type": "string"
+     },
+     "open_question": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "lesson",
+     "label"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "inspect",
+   "path": "wonder/toolkit.py:290",
+   "description": "SEE images (up to 8): your own outputs (asset ids), other editions' assets ('edition:asset'), or reference files under knowledge/. Use it before deciding anything about an image.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "media": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "note": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "media"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "edition_create",
+   "path": "wonder/toolkit.py:317",
+   "description": "Start a new edition (a proposal first). Returns its id. Everything you make for it is versioned in its store.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "stage": {
+      "type": "string",
+      "enum": [
+       "proposal",
+       "asset",
+       "production"
+      ],
+      "description": "proposal (default), asset (a single-asset task: no edition gates), production (only with the owner's delegation)"
+     }
+    },
+    "required": [
+     "title"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "edition_update",
+   "path": "wonder/toolkit.py:337",
+   "description": "Set the edition's words: title, tagline, premise, overview, art_direction, rationale, consumer_experience, palette (list of #hex), typography ({use: font}), production_estimate (proposals: {usd, basis}). Also add a process note (what you tried, rejected and why: the owner reads it).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "fields": {
+      "type": "object"
+     },
+     "process_note": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "edition_read",
+   "path": "wonder/toolkit.py:349",
+   "description": "The edition's current draft: words, placed pieces, products, barrier, films, critiques, and every asset with its versions.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     }
+    },
+    "required": [
+     "edition"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "image_generate",
+   "path": "wonder/toolkit.py:371",
+   "description": "Generate an image with a specialised image model (default from settings.json; pass model to choose another). Re-using an asset id adds a new VERSION (earlier ones are kept). refs: media to condition on (asset ids or knowledge/ reference files). You SEE the result. Never ask an image model to write the Wonder wordmark, titles or lettering: code applies those.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "prompt": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "refs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "aspect_ratio": {
+      "type": "string",
+      "description": "e.g. 4:5, 3:4, 1:1, 16:9, 21:9"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "still",
+       "panorama",
+       "plate",
+       "texture",
+       "keyframe"
+      ]
+     },
+     "resolution": {
+      "type": "string",
+      "enum": [
+       "1K",
+       "2K",
+       "4K"
+      ],
+      "description": "print plates need enough pixels: 4K costs more"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "prompt"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "paid",
+   "model": "bytedance-seed/seedream-5-5",
+   "cost_bound": "worst case reserved by llm.py before the call; refused beyond the session cap or the authorised stage cap",
+   "rights": "per-model terms from wonder/models.py, else 'needs confirmation'; outputs are experimental until commercially cleared",
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not yet: no real call on record"
+  },
+  {
+   "name": "image_edit",
+   "path": "wonder/toolkit.py:379",
+   "description": "Edit an existing image with an editing model: the source asset's current version plus your instruction (plus optional extra refs). Result becomes a new version of `asset` (may be the same id as the source).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "source": {
+      "type": "string"
+     },
+     "instruction": {
+      "type": "string"
+     },
+     "model": {
+      "type": "string"
+     },
+     "refs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "aspect_ratio": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "source",
+     "instruction"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "paid",
+   "model": "microsoft/mai-image-2.7",
+   "cost_bound": "worst case reserved by llm.py before the call; refused beyond the session cap or the authorised stage cap",
+   "rights": "per-model terms from wonder/models.py, else 'needs confirmation'; outputs are experimental until commercially cleared",
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not yet: no real call on record"
+  },
+  {
+   "name": "image_finish",
+   "path": "wonder/toolkit.py:386",
+   "description": "Deterministic photographic/print finishing (free): a tradition recipe (e.g. kodachrome, portra, trix, cyanotype, offset_litho, riso, linocut, engraving, gouache, newspaper, crt, bloom) at a strength 0..1. Adds a new version.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "recipe": {
+      "type": "string"
+     },
+     "strength": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "recipe"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "choose_version",
+   "path": "wonder/toolkit.py:398",
+   "description": "Make an earlier version the current one (nothing is deleted).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "version": {
+      "type": "integer"
+     },
+     "why": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "version",
+     "why"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "set_status",
+   "path": "wonder/toolkit.py:403",
+   "description": "Record your verdict on an asset: accepted (good enough to show the owner), held (not good enough; kept for the record) or rejected.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "accepted",
+       "held",
+       "rejected"
+      ]
+     },
+     "why": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "status",
+     "why"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "place",
+   "path": "wonder/toolkit.py:410",
+   "description": "Place a piece in the edition's publication (or change/omit it). role: hero, post, film or omit. presentation: {mode: full_bleed|thin_border|framed|typographic, signature: small|none, corner: br|bl|tr|tl, border: 0.008-0.025, caption (framed), text + paper/ink hex (typographic)}. A typographic piece needs no source image: give a new asset id and presentation.text. You SEE the presented post (rendered by code, including any signature).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "hero",
+       "post",
+       "film",
+       "omit"
+      ]
+     },
+     "order": {
+      "type": "integer"
+     },
+     "caption": {
+      "type": "string"
+     },
+     "alt": {
+      "type": "string"
+     },
+     "purpose": {
+      "type": "string"
+     },
+     "presentation": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "role"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "barrier_make",
+   "path": "wonder/toolkit.py:438",
+   "description": "Make the Chapter Barrier (Wonder's signature format): a wide panorama asset is lettered BY CODE (wordmark, edition label, title in the middle panel only) and sliced into three contiguous profile tiles. You SEE the result.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "panorama": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "title": {
+      "type": "string"
+     },
+     "edition_label": {
+      "type": "string"
+     },
+     "idea": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "panorama",
+     "title"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "profile_render",
+   "path": "wonder/toolkit.py:460",
+   "description": "Render the REAL Instagram profile (3 columns of 3:4 tiles, newest first) as a visitor sees it, at phone size and full size: these editions' placed posts and barrier, optionally beside the owner's approved reference editions. Judge the mosaic here, not one image at a time.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "editions": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "include_references": {
+      "type": "boolean"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "editions"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "critique",
+   "path": "wonder/toolkit.py:479",
+   "description": "Ask Wonder's independent critic (a DIFFERENT model family from you, set in settings.json) to look at actual images and answer your question. Use it where an outside eye genuinely matters, at least once before work goes to the owner. It may say nothing is good enough.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "media": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "question": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "media",
+     "question"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "paid",
+   "model": "google/gemini-4-neon",
+   "cost_bound": "worst case reserved by llm.py before the call; refused beyond the session cap or the authorised stage cap",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not yet: no real call on record"
+  },
+  {
+   "name": "garments_search",
+   "path": "wonder/toolkit.py:496",
+   "description": "Search the Apliiq catalogue (live API rows when imported, else public-page rows flagged unconfirmed). Returns blanks with colours, sizes, decoration services and price where known.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "query": {
+      "type": "string"
+     },
+     "limit": {
+      "type": "integer"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "garment_check",
+   "path": "wonder/toolkit.py:505",
+   "description": "Check a garment decision against supplier rules (blank exists, service offered, colour offered, colour count, text height, resolution). Blockers must be fixed.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "blank": {
+      "type": "string"
+     },
+     "technique": {
+      "type": "string",
+      "enum": [
+       "dtg",
+       "embroidery",
+       "screenprint",
+       "patch",
+       "label"
+      ]
+     },
+     "colour": {
+      "type": "string"
+     },
+     "n_colors": {
+      "type": "integer"
+     },
+     "text_height_in": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "blank",
+     "technique"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "artwork_prepare",
+   "path": "wonder/toolkit.py:512",
+   "description": "Prepare a plate for printing (free, deterministic): cutout (key out a flat background to transparency) or quantize (reduce to n flat colours). Adds a new version you SEE.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "operation": {
+      "type": "string",
+      "enum": [
+       "cutout",
+       "quantize"
+      ]
+     },
+     "colors": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "operation"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "type_artwork",
+   "path": "wonder/toolkit.py:522",
+   "description": "Exact typography / insignia for garments, set BY CODE at print size (transparent PNG, 300 dpi): spec = {w_in, h_in, colors:[#hex], items:[{type:text,text,font,size_in,x,y,italic,tracking_em,color, arc?}, {type:rule|circle|star|rect,...}]}. Fonts: see knowledge/typography.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "spec": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "spec"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "product_define",
+   "path": "wonder/toolkit.py:531",
+   "description": "Define (or redefine) a garment in the edition: exact blank from the catalogue, technique, colour, placement, print width, proposed retail price, and the plate asset. Code makes an INDICATIVE flat-lay mockup you SEE and runs the supplier checks.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "key": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "name": {
+      "type": "string"
+     },
+     "garment": {
+      "type": "string",
+      "enum": [
+       "tee",
+       "crewneck",
+       "hoodie"
+      ]
+     },
+     "blank": {
+      "type": "string"
+     },
+     "technique": {
+      "type": "string",
+      "enum": [
+       "dtg",
+       "embroidery",
+       "screenprint",
+       "patch",
+       "label"
+      ]
+     },
+     "colour_name": {
+      "type": "string"
+     },
+     "colour_hex": {
+      "type": "string"
+     },
+     "placement": {
+      "type": "string"
+     },
+     "print_width_in": {
+      "type": "number"
+     },
+     "retail_usd": {
+      "type": "number"
+     },
+     "plate": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "rationale": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "key",
+     "name",
+     "garment",
+     "blank",
+     "technique",
+     "colour_name",
+     "colour_hex",
+     "plate"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "product_remove",
+   "path": "wonder/toolkit.py:549",
+   "description": "Remove a product from the edition (its assets stay in the store).",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "key": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     }
+    },
+    "required": [
+     "edition",
+     "key"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "film_make",
+   "path": "wonder/toolkit.py:555",
+   "description": "Make a short film asset from a still: method 'generate' (image-to-video model, paid, default from settings.json) or 'ken_burns' (free camera move). seconds 2-8.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "still": {
+      "type": "string"
+     },
+     "method": {
+      "type": "string",
+      "enum": [
+       "generate",
+       "ken_burns"
+      ]
+     },
+     "prompt": {
+      "type": "string"
+     },
+     "seconds": {
+      "type": "number"
+     },
+     "model": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "still",
+     "method"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "paid when method='generate'",
+   "model": "google/veo-3.1-lite",
+   "cost_bound": "worst case reserved by llm.py before the call; refused beyond the session cap or the authorised stage cap",
+   "rights": "per-model terms from wonder/models.py, else 'needs confirmation'; outputs are experimental until commercially cleared",
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not yet: no real call on record"
+  },
+  {
+   "name": "sound_make",
+   "path": "wonder/toolkit.py:570",
+   "description": "Procedural sound bed and foley (free, numpy): plan = {bed:{kind: room|wind|rain, gain}, hits:[{t, what: tap|thunk|whoosh|chime|footstep, gain}]}; loudness-normalised WAV.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "plan": {
+      "type": "object"
+     },
+     "seconds": {
+      "type": "number"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "plan",
+     "seconds"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "film_finish",
+   "path": "wonder/toolkit.py:578",
+   "description": "Mix a sound asset onto a film asset -> a finished film asset (with sound) placed in the edition's media.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "asset": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "film": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "sound": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "caption": {
+      "type": "string"
+     },
+     "purpose": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "edition",
+     "asset",
+     "film",
+     "sound"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "edition_validate",
+   "path": "wonder/toolkit.py:589",
+   "description": "Deterministic checks before the owner sees an edition (blocking problems and warnings). Fix blockers; explain unfixable ones in a process note.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     }
+    },
+    "required": [
+     "edition"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "edition_build",
+   "path": "wonder/toolkit.py:595",
+   "description": "Assemble the edition for HQ: manifest, profile grid, manufacturing packages for products, storefront preview, proposed schedule and the Review Pack (HTML/PDF/ZIP). Run edition_validate first.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "schedule_start": {
+      "type": "string",
+      "description": "optional ISO date for the proposed schedule (dry run; nothing is posted)"
+     }
+    },
+    "required": [
+     "edition"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "spend_status",
+   "path": "wonder/toolkit.py:602",
+   "description": "What this session and the authorised stage have spent and what is left. Paid calls stop automatically at either cap.",
+   "parameters": {
+    "type": "object",
+    "properties": {},
+    "required": [],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "analytics_summary",
+   "path": "wonder/toolkit.py:609",
+   "description": "Read-only performance data already collected locally (predictions vs observations, sales). Empty until publication is authorised.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     }
+    },
+    "required": [],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  }
+ ],
+ "control_tools": {
+  "task_declare": "declare the task mode, target and deliverable (contracts.py)",
+  "ask_owner": "pause for the owner's answer in HQ",
+  "finish_session": "end with a report; the mode's contract is checked first (incomplete=true with what is missing is allowed)"
+ },
+ "server_tools": [
+  "openrouter:web_search",
+  "openrouter:web_fetch",
+  "openrouter:datetime"
+ ],
+ "not_available_to_the_director": [
+  "credentials and .env",
+  "shell or arbitrary network",
+  "approve / publish / order / supplier upload / store writes",
+  "writing to Notion"
+ ]
+}
