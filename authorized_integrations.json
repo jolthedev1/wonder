@@ -1,4 +1,5 @@
 {
- "_note": "Integrations the owner has authorised. notion_read: owner supplied the read-only Notion integration token, 2026-12-12.",
- "notion_read": true
+ "_note": "Integrations the owner has authorised. notion_read: owner supplied the read-only Notion integration token, 2026-12-12. apliiq_read: owner supplied the Apliiq custom-store API key and asked to connect Apliiq to HQ, 2026-12-12 (catalogue reads only; apliiq_write stays off).",
+ "notion_read": true,
+ "apliiq_read": true
 }

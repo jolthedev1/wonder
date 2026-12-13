@@ -1,7 +1,7 @@
 """Apliiq REST client (https://api.apliiq.com/v1). Built from Apliiq's published API docs (knowledge/research/apliiq-integration.md); request shapes marked UNVERIFIED there are verified at the first
 authorised read. Two scopes: apliiq_read (GET catalogue; safe) and apliiq_write (POST Artwork / POST Design: creates objects in the owner's Apliiq account; never orders). There is NO order call here on purpose
 (Shopify's Apliiq app does fulfilment; duplicate orders would double-produce).
-Credentials: .env APLIIQ_APP_ID and APLIIQ_SHARED_SECRET (from the Apliiq Stores page of a custom store). Auth header x-apliiq-auth: RTS:SIG:APPID:STATE with
+Credentials: .env APLIIQ_APP_ID and APLIIQ_SHARED_SECRET (from the Apliiq Stores page of a custom store). Auth header (verified 2026-12-12 against the live API): "Authorization: x-apliiq-auth RTS:SIG:APPID:STATE" (raw secret, Base64 HMAC); a bare x-apliiq-auth header gets a 500. With
 SIG = Base64(HMAC-SHA256(secret, APPID + RTS + STATE + Base64(body) or '')). The doc has inconsistencies (hex vs Base64); `auth_variant` lets the first read try the alternative without code changes."""
 import base64, hashlib, hmac, json, os, time, uuid
 from pathlib import Path
@@ -19,7 +19,7 @@ def auth_header(body=None, app_id=None, secret=None, rts=None, state=None, varia
     b = (base64.b64encode(body).decode() if body else "")
     mac = hmac.new(secret.encode(), (app_id + rts + state + b).encode(), hashlib.sha256)
     sig = base64.b64encode(mac.digest()).decode() if variant == "base64" else mac.hexdigest()
-    return {"x-apliiq-auth": f"{rts}:{sig}:{app_id}:{state}"}
+    return {"Authorization": f"x-apliiq-auth {rts}:{sig}:{app_id}:{state}"}
 
 
 def _get(path, scope="apliiq_read"):
@@ -28,9 +28,10 @@ def _get(path, scope="apliiq_read"):
     return js
 
 
-def products(page=1, size=100): return _get(f"/Products?PageNumber={page}&PageSize={size}")
+def _list(r): return r.get("Products") or [] if isinstance(r, dict) else (r or [])     # the live API wraps lists as {"Products": [...]} (verified 2026-12-12)
+def products(page=1, size=100): return _list(_get(f"/Products?PageNumber={page}&PageSize={size}"))
 def product(pid): return _get(f"/Product/{int(pid)}")
-def by_style(code): return _get(f"/Products?StyleCode={code}")
+def by_style(code): return _list(_get(f"/Products?StyleCode={code}"))
 
 
 def normalise(p):
@@ -55,7 +56,7 @@ def import_catalogue(style_codes=None, max_pages=20):
             if not r: break
             rows += r
     out = [normalise(r) for r in rows if isinstance(r, dict)]
-    tmp = LIVE.with_suffix(f".{os.getpid()}.tmp"); tmp.write_text(json.dumps(out, indent=1)); tmp.replace(LIVE); return len(out)
+    tmp = LIVE.with_suffix(f".{os.getpid()}.tmp"); tmp.write_text(json.dumps(out, separators=(",", ":"))); tmp.replace(LIVE); return len(out)
 
 
 def live_catalogue():

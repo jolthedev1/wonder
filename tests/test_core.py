@@ -787,7 +787,7 @@ def test_integrations_gate_apliiq_shopify_meta_with_fixtures(tmp_path, monkeypat
     monkeypatch.setenv("META_IG_USER_ID", "1789"); monkeypatch.setenv("META_ACCESS_TOKEN", "EAAfixturetoken1")
     monkeypatch.setattr(apliiq, "LIVE", tmp_path / "live.json")
     assert apliiq.import_catalogue(["FIXTURE-1"]) == 1 and apliiq.live_catalogue()[0]["services"][0]["service"] == "embroidery"
-    h = apliiq.auth_header(b'{"a":1}', "app", "sec", rts=100, state="n"); assert h["x-apliiq-auth"].startswith("100:") and h["x-apliiq-auth"].endswith(":app:n")
+    h = apliiq.auth_header(b'{"a":1}', "app", "sec", rts=100, state="n"); assert h["Authorization"].startswith("x-apliiq-auth 100:") and h["Authorization"].endswith(":app:n")
     with pytest.raises(AssertionError): apliiq.artwork_payload("x", "http://insecure/x.png")
     with pytest.raises(ValueError): apliiq.design_payload({"apliiq_id": 1, "style_code": "A"}, 1, [{"id": 1, "artworks": [{"id": 5, "service": "print", "colors": list("1234567")}]}])
     monkeypatch.setattr(garments, "apliiq", apliiq); b = garments.resolve("[FIXTURE] Heavyweight Tee"); assert b and b["confirmed"] and b["price_usd"] == 9.55
