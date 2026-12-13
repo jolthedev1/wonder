@@ -101,6 +101,9 @@ def create_design(payload, confirm=False):
     return js
 
 
+LOCATION = {"chest": "front", "front": "front", "left_chest": "front", "back": "back", "sleeve": "sleeve"}   # Wonder placement -> Apliiq location name (left chest is a small print on the Front location)
+
+
 def create_product(edir, key, host_fn=None, confirm=False):
     """Apliiq product creation from a manufacturing package: host the artwork at an https URL, upload it (POST /Artwork), then create the design (POST /Design) for the chosen blank, colour, location and service.
     DRY-RUN by default: returns the exact payloads and what is still unknown ('needs confirmation'). With confirm=True it needs apliiq_write and an https-hosting function (shopify.host_file). Never places an order.
@@ -110,9 +113,10 @@ def create_product(edir, key, host_fn=None, confirm=False):
     from . import garments
     blank = garments.resolve(pk["blank"]["name"])
     if not blank or not blank.get("apliiq_id"): fl.append("blank has no confirmed Apliiq id: import the live catalogue first (apliiq.import_catalogue)")
-    cid = (blank or {}).get("color_ids", {}).get(pk["colour"]["requested"]) if blank else None
+    cid = next((v for k, v in ((blank or {}).get("color_ids") or {}).items() if k.lower() == str(pk["colour"]["requested"]).lower()), None)
     if not cid: fl.append(f"colour '{pk['colour']['requested']}' has no confirmed Apliiq colour id")
-    loc = next((l for l in (blank or {}).get("locations", []) if (pk["decoration"]["placement"] or "").split("_")[0].lower() in (l.get("name") or "").lower()), None)
+    want = LOCATION.get((pk["decoration"]["placement"] or "front").lower(), (pk["decoration"]["placement"] or "").lower())
+    loc = next((l for l in (blank or {}).get("locations", []) if (l.get("name") or "").lower() == want), None)
     if not loc: fl.append(f"placement '{pk['decoration']['placement']}' has no matching confirmed Apliiq location")
     png = edir / "manufacturing" / key / pk["files"]["png"]
     plan = {"unknown_or_blocking": fl, "artwork_file": str(png), "service": pk["decoration"]["apliiq_service"], "colors": pk["decoration"]["print_colors_hex"], "payload_preview": pk.get("apliiq_payload")}

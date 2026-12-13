@@ -134,6 +134,12 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urllib.parse.unquote(self.path.split("?")[0])
         if path == "/healthz": return self._send(200, {"ok": True})
+        if path.startswith("/pub/"):                       # a signed, expiring link to one print file, for the supplier (wonder/publink.py)
+            from . import publink
+            f = publink.resolve(path[len("/pub/"):])
+            if not f: return self._send(404, {"error": "not found"})
+            self.send_response(200); self.send_header("Content-Type", "image/png"); self.send_header("Content-Length", str(f.stat().st_size)); self.send_header("Cache-Control", "no-store"); self.end_headers()
+            self.wfile.write(f.read_bytes()); return
         if path in ("/login.html", "/app.css", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png"):
             return self._file(VIEWER, path.lstrip("/"))     # the sign-in page and its assets are public; nothing else is
         if not self._allowed():
@@ -150,6 +156,14 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/software": return self._send(200, hqapi.software_notes())
             if path.startswith("/api/release/"):
                 from . import shoptheme; return self._send(200, shoptheme.release_plan(path[len("/api/release/"):], write=False))
+            if path == "/api/projects": from . import flow; return self._send(200, flow.projects())
+            if path.startswith("/api/project/"): from . import flow; return self._send(200, flow.view(path[len("/api/project/"):]))
+            if path == "/api/estimate":
+                from . import flow
+                k = {x: q[x] for x in ("photos", "designs", "skus", "kinds", "count") if q.get(x, "").isdigit()}
+                if q.get("numbers"): k["numbers"] = [n for n in q["numbers"].split(",") if n.isdigit()]
+                return self._send(200, flow.estimate(q.get("action", ""), **k))
+            if path == "/api/pricing": from . import pricing; return self._send(200, pricing.policy())
             if path == "/api/register":
                 from . import register; return self._send(200, {"entries": register.entries(), "lessons": register.lessons(40)})
         except ValueError as e:
@@ -167,6 +181,7 @@ class H(BaseHTTPRequestHandler):
             except ValueError: return self._send(404, {"error": "unknown session"})
         if path.startswith("/brand/"): return self._file(ROOT / "brand", path[len("/brand/"):])
         if path.startswith("/editions/"): return self._file(EDITIONS, path[len("/editions/"):])
+        if path.startswith("/projects/") and "/refs/" in path: return self._file(ROOT / "projects", path[len("/projects/"):])
         if path.startswith("/knowledge/references/"): return self._file(ROOT / "knowledge" / "references", path[len("/knowledge/references/"):])
         if path == "/shop" or path.startswith("/shop/"): return self._shop(path)
         self._file(VIEWER, "index.html" if path == "/" or not Path(path).suffix else path.lstrip("/"))
@@ -214,6 +229,8 @@ class H(BaseHTTPRequestHandler):
             return
         if self.path in ("/api/instruct", "/api/session/cancel", "/api/session/resume", "/api/session/reply", "/api/select"):
             return self._studio_action()
+        if self.path.startswith("/api/project/") or self.path == "/api/pricing":
+            return self._flow_action()
         if self.path in ("/api/asset/decision", "/api/product/decision", "/api/edition/decision", "/api/creative-feedback", "/api/software-note", "/api/software-note/done"):
             return self._hq_action()
         if self.path == "/api/notion/sync":
@@ -248,6 +265,43 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, hqapi.creative_feedback(e, data.get("text", ""), data.get("target") or None, cap_usd=cap))
         except (ValueError, AssertionError) as ex:
             return self._send(400, {"error": str(ex)})
+
+    def _flow_action(self):
+        """The Studio flow (wonder/flow.py): the owner's choices at each stage, and the stage buttons that start the director."""
+        from . import flow, pricing
+        path = self.path.split("?")[0]
+        try:
+            if path == "/api/project/upload":
+                q = dict(x.split("=", 1) for x in self.path.split("?", 1)[1].split("&") if "=" in x) if "?" in self.path else {}
+                n = int(self.headers.get("Content-Length", 0))
+                if not 0 < n <= 12 * 1024 * 1024: return self._send(400, {"error": "image must be under 12 MB"})
+                return self._send(200, {"ref": flow.add_upload(urllib.parse.unquote(q.get("project", "")), urllib.parse.unquote(q.get("name", "image.jpg")), self.rfile.read(n))})
+            data = self._json()
+            if not isinstance(data, dict): return self._send(400, {"error": "bad request"})
+            if path == "/api/pricing": return self._send(200, pricing.set_policy(**{k: v for k, v in data.items() if k in pricing.POLICY_DEFAULTS}))
+            cap = data.get("cap_usd"); cap = float(cap) if cap not in (None, "") else None
+            if cap is not None and not (0 < cap <= 100): return self._send(400, {"error": "session cap must be between $0 and $100"})
+            pid, eid = str(data.get("project", "")), str(data.get("edition", ""))
+            act = path[len("/api/project/"):]
+            if act == "new": return self._send(200, flow.create(str(data.get("title", "")).strip() or "Untitled edition", data.get("direction") if isinstance(data.get("direction"), dict) else None))
+            if act == "direction": return self._send(200, flow.set_direction(pid, **{k: data[k] for k in ("brief", "avoid", "refs", "photos", "ideas", "pick", "title") if k in data}))
+            if act == "ideas": return self._send(200, flow.run_ideas(pid, cap))
+            if act == "pick": return self._send(200, flow.pick_ideas(pid, data.get("numbers") or []))
+            if act == "editions": return self._send(200, flow.run_editions(pid, cap))
+            if act == "feedback": return self._send(200, flow.feedback(pid, eid, data.get("text", ""), data.get("numbers") or [], cap))
+            if act == "approve": return self._send(200, flow.approve_edition(pid, eid, str(data.get("note", ""))[:2000]))
+            if act == "apparel": return self._send(200, flow.run_apparel(pid, eid, data.get("counts") or {}, cap))
+            if act == "designs": return self._send(200, flow.pick_designs(pid, eid, data.get("keys") or []))
+            if act == "renders": return self._send(200, flow.run_renders(pid, eid, data.get("kinds") or flow.RENDER_KINDS, str(data.get("provider") or "openrouter"), cap))
+            if act == "apliiq": return self._send(200, flow.apliiq(pid, eid, confirm=data.get("confirm") is True))
+            if act == "auto":
+                p = flow.set_auto(pid, data.get("on") is True, data.get("schedule") if "schedule" in data else None)
+                if isinstance(data.get("counts"), dict): flow._edit(pid, lambda q: q["auto"].update(counts={g: int(data["counts"].get(g) or 0) for g in flow.GARMENTS}))
+                if data.get("on") is True: flow.advance(pid, cap)
+                return self._send(200, flow.load(pid))
+            return self._send(404, {"error": "not found"})
+        except (ValueError, TypeError, KeyError) as e:
+            return self._send(400, {"error": str(e)})
 
     def _owner_action(self):
         try:
@@ -309,6 +363,15 @@ def main(recover_sessions=False):
     if not LOCAL and len(CODE) < 8:
         raise SystemExit("Refusing to serve beyond this Mac without WONDER_ACCESS_CODE (8+ characters) in .env")
     httpd = ThreadingHTTPServer((HOST, PORT), H); httpd.daemon_threads = True
+    def ticker():
+        """A-to-Z projects advance and scheduled projects start, once a minute (wonder/flow.py)."""
+        from . import flow
+        while True:
+            time.sleep(60)
+            try:
+                for pid, what in flow.tick(): print(json.dumps({"studio": pid, "did": what}), flush=True)
+            except Exception as e: print(json.dumps({"studio_tick_error": f"{type(e).__name__}: {str(e)[:200]}"}), flush=True)
+    threading.Thread(target=ticker, daemon=True).start()
     if CLOUD:
         from . import cloud
         def stop(*_):

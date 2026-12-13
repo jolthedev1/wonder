@@ -3,7 +3,7 @@
  "tools": [
   {
    "name": "knowledge_index",
-   "path": "wonder/toolkit.py:189",
+   "path": "wonder/toolkit.py:193",
    "description": "Wonder's institutional knowledge. FIRST the Notion snapshot (the owner's authoritative guidance: pages 00-12, its revision and the task routing table), then the repository's own knowledge files (research, vocabulary, catalogue, typography...). Read with knowledge_read.",
    "parameters": {
     "type": "object",
@@ -27,7 +27,7 @@
   },
   {
    "name": "knowledge_read",
-   "path": "wonder/toolkit.py:201",
+   "path": "wonder/toolkit.py:205",
    "description": "Read one knowledge file: a Notion page by number ('05', 'notion:09', 'home') or any text file under knowledge/. Long files come in parts: pass offset (characters) to continue.",
    "parameters": {
     "type": "object",
@@ -55,7 +55,7 @@
   },
   {
    "name": "knowledge_search",
-   "path": "wonder/toolkit.py:213",
+   "path": "wonder/toolkit.py:217",
    "description": "Case-insensitive search across knowledge/ text files. Returns matching lines with file paths.",
    "parameters": {
     "type": "object",
@@ -83,7 +83,7 @@
   },
   {
    "name": "references",
-   "path": "wonder/toolkit.py:227",
+   "path": "wonder/toolkit.py:231",
    "description": "The owner's visual references (positive and negative, with notes) and the approved reference editions. Set show=true to SEE a selection (up to 8 images).",
    "parameters": {
     "type": "object",
@@ -120,7 +120,7 @@
   },
   {
    "name": "register_read",
-   "path": "wonder/toolkit.py:247",
+   "path": "wonder/toolkit.py:251",
    "description": "The Edition Register (Notion page 11, kept with the actual files): every past edition, exploration and approved reference with status, lessons, creative record, owner decisions and the real images. Check it before committing to a premise (compare mechanism, subject, setting, visual grammar, apparel motif; note nearest similarities). show=true lets you SEE the matching work (up to 8 images). Also returns recent dated lessons.",
    "parameters": {
     "type": "object",
@@ -152,7 +152,7 @@
   },
   {
    "name": "register_update",
-   "path": "wonder/toolkit.py:266",
+   "path": "wonder/toolkit.py:270",
    "description": "Record this edition in the Edition Register at meaningful milestones: its creative record (premise, lenses, subjects, settings, emotional_register, traditions, palette, compositions, formats, barrier, products, apparel_motifs, nearest_similar, differences, rejected_alternatives, lessons, avoid_repeating). Status, manifest, previews and cost are kept by code; history is appended, never rewritten.",
    "parameters": {
     "type": "object",
@@ -185,7 +185,7 @@
   },
   {
    "name": "lesson_record",
-   "path": "wonder/toolkit.py:276",
+   "path": "wonder/toolkit.py:280",
    "description": "Record a durable lesson for Wonder's institutional learning (Notion page 12): what was observed, the outcome, the reusable lesson, an open question. label: owner decision | verified result | hypothesis | historical report | proposed method. Never infer owner taste from model criticism.",
    "parameters": {
     "type": "object",
@@ -233,7 +233,7 @@
   },
   {
    "name": "inspect",
-   "path": "wonder/toolkit.py:284",
+   "path": "wonder/toolkit.py:288",
    "description": "SEE images (up to 8): your own outputs (asset ids), other editions' assets ('edition:asset'), or reference files under knowledge/. Use it before deciding anything about an image.",
    "parameters": {
     "type": "object",
@@ -268,7 +268,7 @@
   },
   {
    "name": "edition_create",
-   "path": "wonder/toolkit.py:311",
+   "path": "wonder/toolkit.py:315",
    "description": "Start a new edition (a proposal first). Returns its id. Everything you make for it is versioned in its store.",
    "parameters": {
     "type": "object",
@@ -302,7 +302,7 @@
   },
   {
    "name": "edition_update",
-   "path": "wonder/toolkit.py:331",
+   "path": "wonder/toolkit.py:335",
    "description": "Set the edition's words: title, tagline, premise, overview, art_direction, rationale, consumer_experience, palette (list of #hex), typography ({use: font}), production_estimate (proposals: {usd, basis}). Also add a process note (what you tried, rejected and why: the owner reads it).",
    "parameters": {
     "type": "object",
@@ -334,7 +334,7 @@
   },
   {
    "name": "edition_read",
-   "path": "wonder/toolkit.py:343",
+   "path": "wonder/toolkit.py:347",
    "description": "The edition's current draft: words, placed pieces, products, barrier, films, critiques, and every asset with its versions.",
    "parameters": {
     "type": "object",
@@ -360,7 +360,7 @@
   },
   {
    "name": "image_generate",
-   "path": "wonder/toolkit.py:365",
+   "path": "wonder/toolkit.py:369",
    "description": "Generate an image with a specialised image model (default from settings.json; pass model to choose another). Re-using an asset id adds a new VERSION (earlier ones are kept). refs: media to condition on (asset ids or knowledge/ reference files). You SEE the result. Never ask an image model to write the Wonder wordmark, titles or lettering: code applies those.",
    "parameters": {
     "type": "object",
@@ -430,7 +430,7 @@
   },
   {
    "name": "image_edit",
-   "path": "wonder/toolkit.py:373",
+   "path": "wonder/toolkit.py:377",
    "description": "Edit an existing image with an editing model: the source asset's current version plus your instruction (plus optional extra refs). Result becomes a new version of `asset` (may be the same id as the source).",
    "parameters": {
     "type": "object",
@@ -481,7 +481,7 @@
   },
   {
    "name": "image_finish",
-   "path": "wonder/toolkit.py:380",
+   "path": "wonder/toolkit.py:384",
    "description": "Deterministic photographic/print finishing (free): a tradition recipe (e.g. kodachrome, portra, trix, cyanotype, offset_litho, riso, linocut, engraving, gouache, newspaper, crt, bloom) at a strength 0..1. Adds a new version.",
    "parameters": {
     "type": "object",
@@ -519,7 +519,7 @@
   },
   {
    "name": "choose_version",
-   "path": "wonder/toolkit.py:392",
+   "path": "wonder/toolkit.py:396",
    "description": "Make an earlier version the current one (nothing is deleted).",
    "parameters": {
     "type": "object",
@@ -558,7 +558,7 @@
   },
   {
    "name": "set_status",
-   "path": "wonder/toolkit.py:397",
+   "path": "wonder/toolkit.py:401",
    "description": "Record your verdict on an asset: accepted (good enough to show the owner), held (not good enough; kept for the record) or rejected.",
    "parameters": {
     "type": "object",
@@ -602,7 +602,7 @@
   },
   {
    "name": "place",
-   "path": "wonder/toolkit.py:404",
+   "path": "wonder/toolkit.py:408",
    "description": "Place a piece in the edition's publication (or change/omit it). role: hero, post, film or omit. presentation: {mode: full_bleed|thin_border|framed|typographic, signature: small|none, corner: br|bl|tr|tl, border: 0.008-0.025, caption (framed), text + paper/ink hex (typographic)}. A typographic piece needs no source image: give a new asset id and presentation.text. You SEE the presented post (rendered by code, including any signature).",
    "parameters": {
     "type": "object",
@@ -658,7 +658,7 @@
   },
   {
    "name": "barrier_make",
-   "path": "wonder/toolkit.py:432",
+   "path": "wonder/toolkit.py:439",
    "description": "Make the Chapter Barrier (Wonder's signature format): a wide panorama asset is lettered BY CODE (wordmark, edition label, title in the middle panel only) and sliced into three contiguous profile tiles. You SEE the result.",
    "parameters": {
     "type": "object",
@@ -699,7 +699,7 @@
   },
   {
    "name": "profile_render",
-   "path": "wonder/toolkit.py:454",
+   "path": "wonder/toolkit.py:461",
    "description": "Render the REAL Instagram profile (3 columns of 3:4 tiles, newest first) as a visitor sees it, at phone size and full size: these editions' placed posts and barrier, optionally beside the owner's approved reference editions. Judge the mosaic here, not one image at a time.",
    "parameters": {
     "type": "object",
@@ -733,7 +733,7 @@
   },
   {
    "name": "critique",
-   "path": "wonder/toolkit.py:473",
+   "path": "wonder/toolkit.py:480",
    "description": "Ask Wonder's independent critic (a DIFFERENT model family from you, set in settings.json) to look at actual images and answer your question. Use it where an outside eye genuinely matters, at least once before work goes to the owner. It may say nothing is good enough.",
    "parameters": {
     "type": "object",
@@ -773,7 +773,7 @@
   },
   {
    "name": "garments_search",
-   "path": "wonder/toolkit.py:490",
+   "path": "wonder/toolkit.py:497",
    "description": "Search the Apliiq catalogue (live API rows when imported, else public-page rows flagged unconfirmed). Returns blanks with colours, sizes, decoration services and price where known.",
    "parameters": {
     "type": "object",
@@ -799,7 +799,7 @@
   },
   {
    "name": "garment_check",
-   "path": "wonder/toolkit.py:509",
+   "path": "wonder/toolkit.py:516",
    "description": "Check a garment decision against supplier rules (blank exists, service offered, colour offered, colour count, text height, resolution). Blockers must be fixed.",
    "parameters": {
     "type": "object",
@@ -844,7 +844,7 @@
   },
   {
    "name": "artwork_prepare",
-   "path": "wonder/toolkit.py:516",
+   "path": "wonder/toolkit.py:523",
    "description": "Prepare a plate for printing (free, deterministic): cutout (key out a flat background to transparency) or quantize (reduce to n flat colours). Adds a new version you SEE.",
    "parameters": {
     "type": "object",
@@ -886,7 +886,7 @@
   },
   {
    "name": "type_artwork",
-   "path": "wonder/toolkit.py:526",
+   "path": "wonder/toolkit.py:533",
    "description": "Exact typography / insignia for garments, set BY CODE at print size (transparent PNG, 300 dpi): spec = {w_in, h_in, colors:[#hex], items:[{type:text,text,font,size_in,x,y,italic,tracking_em,color, arc?}, {type:rule|circle|star|rect,...}]}. Fonts: see knowledge/typography.",
    "parameters": {
     "type": "object",
@@ -921,7 +921,7 @@
   },
   {
    "name": "product_define",
-   "path": "wonder/toolkit.py:535",
+   "path": "wonder/toolkit.py:542",
    "description": "Define (or redefine) a garment in the edition: exact blank from the catalogue, technique, colour, placement, print width, proposed retail price, and the plate asset. Code makes an INDICATIVE flat-lay mockup you SEE and runs the supplier checks.",
    "parameters": {
     "type": "object",
@@ -942,7 +942,8 @@
       "enum": [
        "tee",
        "crewneck",
-       "hoodie"
+       "hoodie",
+       "cap"
       ]
      },
      "blank": {
@@ -965,7 +966,8 @@
       "type": "string"
      },
      "placement": {
-      "type": "string"
+      "type": "string",
+      "description": "tee: chest, left_chest, back; crewneck/hoodie: chest, left_chest; cap: front"
      },
      "print_width_in": {
       "type": "number"
@@ -1004,8 +1006,171 @@
    "live_verified": "not applicable (local code)"
   },
   {
+   "name": "ideas_record",
+   "path": "wonder/toolkit.py:561",
+   "description": "Record your idea shortlist for the owner in the Studio project (they pick by number). Each idea: title, premise, appeal, differentiation, depth, product_potential.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "project": {
+      "type": "string"
+     },
+     "ideas": {
+      "type": "array",
+      "items": {
+       "type": "object"
+      }
+     }
+    },
+    "required": [
+     "project",
+     "ideas"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "ideas_pick",
+   "path": "wonder/toolkit.py:568",
+   "description": "A-to-Z runs only (the owner delegated selection for this project): pick the ideas to make into editions, by number.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "project": {
+      "type": "string"
+     },
+     "numbers": {
+      "type": "array",
+      "items": {
+       "type": "integer"
+      }
+     }
+    },
+    "required": [
+     "project",
+     "numbers"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "designs_pick",
+   "path": "wonder/toolkit.py:575",
+   "description": "A-to-Z runs only (the owner delegated selection): pick the designs to take to renders, by product key.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "project": {
+      "type": "string"
+     },
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "keys": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "project",
+     "edition",
+     "keys"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "free",
+   "model": null,
+   "cost_bound": "free (local code)",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not applicable (local code)"
+  },
+  {
+   "name": "render_make",
+   "path": "wonder/toolkit.py:582",
+   "description": "Render a defined product (product_define) as a photograph: kind 'product' (the garment alone, true to its blank, colour and decoration) or 'model' (a person wearing it). Conditions on the product's mockup and plate automatically; your prompt describes the photograph (light, setting, person, pose). The asset is render_<key>_<kind>[_variant]. provider: openrouter (an image model) or runpod (Wonder's GPU service, when connected). You SEE it: check it is faithful.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "edition": {
+      "type": "string",
+      "description": "edition id"
+     },
+     "key": {
+      "type": "string",
+      "description": "asset id: lowercase letters, digits, underscore"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "product",
+       "model"
+      ]
+     },
+     "prompt": {
+      "type": "string"
+     },
+     "variant": {
+      "type": "string"
+     },
+     "provider": {
+      "type": "string",
+      "enum": [
+       "openrouter",
+       "runpod"
+      ]
+     },
+     "model": {
+      "type": "string"
+     },
+     "refs": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "required": [
+     "edition",
+     "key",
+     "kind",
+     "prompt"
+    ],
+    "additionalProperties": false
+   },
+   "cost": "paid",
+   "model": null,
+   "cost_bound": "worst case reserved by llm.py before the call; refused beyond the session cap or the authorised stage cap",
+   "rights": null,
+   "failure": "returns {error}: the director sees it and can correct itself; BudgetExceeded pauses the session",
+   "external_writes": "none",
+   "fixture_tested": true,
+   "live_verified": "not yet: no real call on record"
+  },
+  {
    "name": "product_remove",
-   "path": "wonder/toolkit.py:553",
+   "path": "wonder/toolkit.py:600",
    "description": "Remove a product from the edition (its assets stay in the store).",
    "parameters": {
     "type": "object",
@@ -1036,7 +1201,7 @@
   },
   {
    "name": "film_make",
-   "path": "wonder/toolkit.py:559",
+   "path": "wonder/toolkit.py:606",
    "description": "Make a short film asset from a still: method 'generate' (image-to-video model, paid, default from settings.json) or 'ken_burns' (free camera move). seconds 2-8.",
    "parameters": {
     "type": "object",
@@ -1088,7 +1253,7 @@
   },
   {
    "name": "sound_make",
-   "path": "wonder/toolkit.py:574",
+   "path": "wonder/toolkit.py:621",
    "description": "Procedural sound bed and foley (free, numpy): plan = {bed:{kind: room|wind|rain, gain}, hits:[{t, what: tap|thunk|whoosh|chime|footstep, gain}]}; loudness-normalised WAV.",
    "parameters": {
     "type": "object",
@@ -1127,7 +1292,7 @@
   },
   {
    "name": "film_finish",
-   "path": "wonder/toolkit.py:582",
+   "path": "wonder/toolkit.py:629",
    "description": "Mix a sound asset onto a film asset -> a finished film asset (with sound) placed in the edition's media.",
    "parameters": {
     "type": "object",
@@ -1174,7 +1339,7 @@
   },
   {
    "name": "edition_validate",
-   "path": "wonder/toolkit.py:593",
+   "path": "wonder/toolkit.py:640",
    "description": "Deterministic checks before the owner sees an edition (blocking problems and warnings). Fix blockers; explain unfixable ones in a process note.",
    "parameters": {
     "type": "object",
@@ -1200,7 +1365,7 @@
   },
   {
    "name": "edition_build",
-   "path": "wonder/toolkit.py:599",
+   "path": "wonder/toolkit.py:646",
    "description": "Assemble the edition for HQ: manifest, profile grid, manufacturing packages for products, storefront preview, proposed schedule and the Review Pack (HTML/PDF/ZIP). Run edition_validate first.",
    "parameters": {
     "type": "object",
@@ -1230,7 +1395,7 @@
   },
   {
    "name": "spend_status",
-   "path": "wonder/toolkit.py:606",
+   "path": "wonder/toolkit.py:653",
    "description": "What this session and the authorised stage have spent and what is left. Paid calls stop automatically at either cap.",
    "parameters": {
     "type": "object",
@@ -1249,7 +1414,7 @@
   },
   {
    "name": "analytics_summary",
-   "path": "wonder/toolkit.py:613",
+   "path": "wonder/toolkit.py:660",
    "description": "Read-only performance data already collected locally (predictions vs observations, sales). Empty until publication is authorised.",
    "parameters": {
     "type": "object",

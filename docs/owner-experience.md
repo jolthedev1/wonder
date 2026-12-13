@@ -15,10 +15,24 @@ There are five places, the same on the phone (bottom bar) and the desktop (top b
 | Place | What it is for |
 | --- | --- |
 | **Today** | What needs you (questions from Wonder, proposals to review, editions to approve), sessions at work, latest editions, budget. |
-| **Studio** | Instruct Wonder's director in plain words, on new work or on an existing edition, with a budget. You can watch progress, see intermediate pictures, reply to questions, and cancel, resume or continue. Sessions keep running when the page or phone is closed. |
+| **Studio** | Make an edition step by step (below), or instruct Wonder's director in plain words, on new work or on an existing edition, with a budget. You can watch progress, see intermediate pictures, reply to questions, and cancel, resume or continue. Sessions keep running when the page or phone is closed. |
 | **Editions** | Each edition has five views. **Mosaic**: the three-column profile as a phone shows it, plus the Chapter Barrier. **Pieces**: tap to see full screen, compare versions with a slider, approve, refine or reject. **Films**. **Apparel**: swipeable mockups, specification, print-readiness, and downloads of the artwork and manufacturing package. **Notes**: how it was made, the independent criticism, the register entry and checks. Proposals have *Select for production*, *Give feedback* and *Not this one*. |
 | **Shop** | The storefront theme previewed on a phone or desktop frame, and a release checklist per edition. |
 | **More** | The publication calendar, observed performance, the Edition Register and lessons, settings and connections, and notes for Claude Code. |
+
+### Making an edition in the Studio
+
+**Studio > Start the edition** opens an edition project. Its tabs are the stages. Every button that spends money shows its expected cost underneath, based on the real ledger, and the page says what the project has cost so far, stage by stage.
+
+1. **Direction**: the vibe in your words, anything to avoid, and a mood board. Tap the reference pictures that carry the vibe, or add your own. Also set how many pictures the grid gets (whole rows: 3 to 18, plus the Chapter Barrier) and how many ideas to see.
+2. **Ideas**: Wonder imagines numbered ideas (no images, cheap). Tap one or several; each becomes its own edition.
+3. **Pictures**: the profile grid, numbered in reading order. **1 is the Chapter Barrier**, then the posts. Tap pictures by number, or type numbers ("2 and 5 need warmer light"), and send it to Wonder. New versions keep their numbers, and the old versions are kept. When you like it, **Approve these pictures**.
+4. **Apparel**: how many T-shirts, crewnecks, hoodies and caps. Wonder designs each for a real Apliiq blank and varies blanks, colours and techniques. Tap the designs you want.
+5. **Renders**: product photos and/or on-model photos of the picked designs, made by an OpenRouter image model or by Wonder's GPU service once RunPod is connected (`gpu/README.md`).
+6. **Pricing**: fully burdened unit cost, suggested retail, gross margin, the ad budget per sale and what is left. Your rules (target margin, floor, ad %, returns, card fee, price ending, and planning figures for decoration and shipping until Apliiq's price sheet is in) are on the same tab.
+7. **Launch**: status, queue, planned dates, **Create in Apliiq** for the picked designs (from the cloud HQ; never orders) and places for sales, margin, ad spend, purchases and engagement once the edition is live.
+
+**A to Z** (Direction tab): Wonder runs every stage itself, picks for you, and stops when the edition is priced and ready for review. It never publishes. You can also repeat it every N days with the same direction.
 
 ### Feedback
 

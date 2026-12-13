@@ -70,12 +70,12 @@ async function chrome() {
 }
 
 /* ----------------------------------------------------------------- router */
-const views = {today, studio, session, editions, edition, shop, more, calendar, register, settings, software, performance};
+const views = {today, studio, session, project, editions, edition, shop, more, calendar, register, settings, software, performance};
 async function route() {
   timers.forEach(clearInterval); timers = []; closeLb(); document.body.classList.remove("focus");
   const [, name = "", a, b] = location.hash.split("/");
-  const v = {"": "today", studio: a ? "session" : "studio", editions: "editions", e: "edition", shop: "shop", more: "more", calendar: "calendar", register: "register", settings: "settings", software: "software", performance: "performance"}[name] || "today";
-  const tab = {session: "studio", edition: "editions", calendar: "more", register: "more", settings: "more", software: "more", performance: "more"}[v] || v;
+  const v = {"": "today", studio: a ? "session" : "studio", make: "project", editions: "editions", e: "edition", shop: "shop", more: "more", calendar: "calendar", register: "register", settings: "settings", software: "software", performance: "performance"}[name] || "today";
+  const tab = {session: "studio", project: "studio", edition: "editions", calendar: "more", register: "more", settings: "more", software: "more", performance: "more"}[v] || v;
   $$("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === tab));
   app.innerHTML = skeleton(); window.scrollTo(0, 0);
   try { await views[v](a, b); } catch (e) { failed(e); }
@@ -114,20 +114,39 @@ async function today() {
   every(8000, async () => { const n = await api("/api/home").catch(() => null); if (n && (n.needs.length !== h.needs.length || n.sessions.map(s => s.status).join() !== h.sessions.map(s => s.status).join())) route(); });
 }
 
-/* ----------------------------------------------------------------- Studio */
+/* ----------------------------------------------------------------- Studio: edition projects (wonder/flow.py), then free instructions */
 const PROMPTS = ["Create three extraordinary new edition proposals.", "Develop this selected edition.", "Improve the apparel collection.", "Make this image more sophisticated.", "Reconsider the overall editorial mosaic."];
+const STAGE_NAME = {direction: "Direction", ideas: "Ideas", edition: "Pictures", apparel: "Apparel", renders: "Renders", pricing: "Pricing", launch: "Launch"};
+const STAGE_LINE = {direction: "Waiting for your direction.", ideas: "At the ideas.", edition: "At the pictures.", apparel: "At the apparel.", renders: "At the renders.", pricing: "Priced and ready for your review.", launch: "Ready to launch."};
+const about = e => e ? `about ${money(e.usd)}` : "";
+const costBtn = (id, label, est, cls = "btn") => `<button class="${cls} costed" id="${id}"><span>${esc(label)}</span>${est ? `<small>${about(est)}</small>` : ""}</button>`;
+function projRow(p) {
+  return `<a class="li" href="#/make/${enc(p.id)}">${p.thumb ? `<img loading="lazy" src="${esc(p.thumb)}" alt="">` : `<span class="li-blank" aria-hidden="true">W.</span>`}
+    <div class="grow"><h3 class="li-title">${esc(p.title)}</h3><p class="small" style="margin:4px 0 0">${esc(p.running ? "Wonder is working on it. " : p.waiting ? "Something here needs you. " : "")}${esc(STAGE_LINE[p.stage] || "")}${p.auto ? " Running A to Z." : ""} ${p.spend ? `${money(p.spend)} so far.` : ""}</p></div></a>`;
+}
 async function studio() {
-  const [h, ss] = await Promise.all([HOME ? Promise.resolve(HOME) : api("/api/home"), api("/api/sessions")]);
+  const [h, ss, ps] = await Promise.all([HOME ? Promise.resolve(HOME) : api("/api/home"), api("/api/sessions"), api("/api/projects")]);
   const eds = h.editions.filter(e => e.operator);
-  app.innerHTML = `<section class="page-head"><h1>What shall we make?</h1></section>
+  app.innerHTML = `<section class="page-head"><h1>What shall we make?</h1><p class="lede">Start an edition and take it step by step: direction, ideas, pictures, apparel, renders, prices. Or let Wonder run it A to Z.</p></section>
+    <div class="composer"><input class="title-in" id="pt" placeholder="A working title (only for you)" aria-label="Working title" maxlength="120">
+      <textarea class="field" id="pb" placeholder="What is the vibe? Describe the feeling, the world, what you want people to love…" aria-label="Direction"></textarea>
+      <div class="bar"><span class="cap" style="color:var(--ink-2)">You add pictures for the mood board on the next screen.</span><button class="btn p" id="pgo">Start the edition</button></div></div>
+    <section class="section"><header><h2>Editions in the making</h2></header><div id="projs">${ps.map(projRow).join("") || `<div class="quiet">None yet. Start one above.</div>`}</div></section>
+    <section class="section"><header><h2>Or tell Wonder anything</h2></header>
     <div class="composer"><textarea class="field" id="ins" placeholder="Tell Wonder what to make, in your own words…" aria-label="Instruction"></textarea>
       <div class="chips" id="chips">${PROMPTS.map(p => `<button class="chip" type="button">${esc(p)}</button>`).join("")}</div>
       <div class="bar"><label class="cap">On <select id="ed"><option value="">a new piece of work</option>${eds.map(e => `<option value="${esc(e.id)}">${esc(e.title)}</option>`).join("")}</select></label>
         <label class="cap">Budget $<input id="cap" type="number" min="0.5" max="100" step="0.5" value="${h.default_cap}" inputmode="decimal"></label>
         <label class="toggle" title="Wonder may choose a concept and produce it fully without your selection. It never publishes."><input type="checkbox" id="dl">Delegate selection</label>
-        <button class="btn p" id="go">Begin</button></div></div>
-    <p class="small" style="margin:14px 0 0;max-width:62ch">${h.mock ? "Fixture mode: nothing is spent." : `This stage has spent ${money(h.spend.spent)}${h.spend.cap == null ? "" : ` of ${money(h.spend.cap)}`}. `}Wonder's director reads the institutional guidance in Notion, works with the production tools, and shows its work here. Sessions keep running when you close this page.</p>
+        <button class="btn" id="go">Begin</button></div></div>
+    <p class="small" style="margin:14px 0 0;max-width:62ch">${h.mock ? "Fixture mode: nothing is spent." : `This stage has spent ${money(h.spend.spent)}${h.spend.cap == null ? "" : ` of ${money(h.spend.cap)}`}. `}Sessions keep running when you close this page.</p></section>
     <section class="section"><header><h2>Sessions</h2></header><div id="sess">${ss.map(sessRow).join("") || `<div class="quiet">No sessions yet.</div>`}</div></section>`;
+  $("#pgo").onclick = async () => {
+    const title = $("#pt").value.trim(), brief = $("#pb").value.trim(); if (!title && !brief) { $("#pb").focus(); return toast("Give it a title or a few words of direction"); }
+    $("#pgo").disabled = true;
+    try { const p = await post("/api/project/new", {title: title || brief.split(/[.,\n]/)[0].slice(0, 60), direction: {brief}}); location.hash = `#/make/${p.id}/direction`; }
+    catch (e) { toast(e.message); $("#pgo").disabled = false; }
+  };
   $("#chips").onclick = e => { const c = e.target.closest(".chip"); if (c) { $("#ins").value = c.textContent; $("#ins").focus(); } };
   $("#go").onclick = async () => {
     const t = $("#ins").value.trim(); if (!t) { $("#ins").focus(); return toast("Write an instruction first"); }
@@ -139,17 +158,177 @@ async function studio() {
   every(5000, async () => { const n = await api("/api/sessions").catch(() => null); if (n && $("#sess")) $("#sess").innerHTML = n.map(sessRow).join("") || `<div class="quiet">No sessions yet.</div>`; });
 }
 
-function evRow(e) {
-  const t = esc(e.text);
-  if (e.kind === "image") return `<li class="image"><div><div class="meta">${t}</div>${e.path ? `<img loading="lazy" src="/${esc(e.path)}" data-zoom="sess" data-src="/${esc(e.path)}" data-cap="${t}" alt="${t}">` : ""}</div></li>`;
-  if (e.kind === "director") return `<li class="director"><div class="say">${t}</div></li>`;
-  if (e.kind === "tool") return `<li class="tool"><div class="tool">${t}</div></li>`;
-  if (e.kind === "tool_error" || e.kind === "error") return `<li class="tool_error"><div class="err">${t}</div></li>`;
-  if (e.kind === "task") return `<li class="task"><div><span class="eyebrow">Task</span><div>${t}</div></div></li>`;
-  if (e.kind === "question") return `<li class="question"><div><span class="eyebrow">Question for you</span><div>${t}</div></div></li>`;
-  if (e.kind === "owner") return `<li><div><span class="eyebrow">You</span><div class="say">${t}</div></div></li>`;
-  return `<li><div class="meta">${t}</div></li>`;
+/* ----------------------------------------------------------------- one edition project, stage by stage */
+async function project(pid, stage) {
+  const P = await api(`/api/project/${enc(pid)}`), st = stage || P.stage;
+  const eds = Object.entries(P.editions_view), busy = P.sessions.filter(s => ["queued", "running"].includes(s.status)), stuck = P.sessions.filter(s => ["awaiting_owner", "paused", "failed"].includes(s.status));
+  const sp = P.spend, spLine = sp.total ? `It has cost ${money(sp.total)} so far (${Object.entries(sp.by_stage).map(([k, v]) => `${STAGE_NAME[k].toLowerCase()} ${money(v)}`).join(", ")}).` : "Nothing spent yet.";
+  const tabs = ["direction", "ideas", "edition", "apparel", "renders", "pricing", "launch"];
+  app.innerHTML = `<section class="page-head"><h1>${esc(P.title)}</h1><p class="lede">${busy.length ? "Wonder is working on it now. " : ""}${esc(STAGE_LINE[P.stage])} ${spLine}${P.auto.on ? " Running A to Z: Wonder picks for you and stops before anything goes public." : ""}</p></section>
+    ${stuck.map(s => `<a class="need ${s.status === "awaiting_owner" ? "question" : "paused"}" href="#/studio/${s.sid}"><span class="ic"></span><span class="t">${esc(s.status === "awaiting_owner" ? "Wonder asks: " + (s.question || "") : `The ${STAGE_NAME[s.stage].toLowerCase()} work stopped: ${s.why || "open it to see why"}.`)}</span><span class="go" aria-hidden="true">›</span></a>`).join("")}
+    <div class="seg" role="tablist">${tabs.map(k => `<button role="tab" aria-selected="${k === st}" class="${k === st ? "on" : ""}" onclick="location.hash='#/make/${enc(pid)}/${k}'">${STAGE_NAME[k]}</button>`).join("")}</div>
+    <div id="stage"></div>
+    ${P.sessions.length ? `<section class="section"><header><h2>Wonder's work on this edition</h2></header>${P.sessions.slice().reverse().map(workRow).join("")}</section>` : ""}`;
+  const S = $("#stage"), act = async (path, body, msg) => { try { await post(path, {project: pid, ...body}); toast(msg); route(); } catch (e) { toast(e.message); } };
+  ({direction: stDirection, ideas: stIdeas, edition: stPictures, apparel: stApparel, renders: stRenders, pricing: stPricing, launch: stLaunch})[st](S, P, act, busy);
+  if (busy.length) every(6000, async () => { const n = await api(`/api/project/${enc(pid)}`).catch(() => null); if (n && n.sessions.map(s => s.status).join() !== P.sessions.map(s => s.status).join()) route(); });
 }
+
+function workRow(x) {
+  const what = {ideas: "Imagining ideas", edition: x.feedback ? "Changing pictures after your feedback" : "Making the pictures", apparel: "Designing the apparel", renders: "Rendering the designs"}[x.stage] || STAGE_NAME[x.stage];
+  return `<a class="li" href="#/studio/${x.sid}"><div class="grow"><span class="status ${esc(x.status)}">${esc(statusText(x.status))}</span>${x.incomplete ? ` <span class="badge warn">incomplete</span>` : ""}
+    <h3 class="li-title" style="font-size:var(--step-1);margin-top:6px">${esc(what)}</h3><p class="small" style="margin:4px 0 0">${esc((x.report || x.why || x.question || "").replace(/\s+/g, " ").slice(0, 180))}${x.report || x.why || x.question ? "<br>" : ""}Cost ${money(x.spent_usd)}, ${ago(x.ts)}.</p></div><span class="go" aria-hidden="true">›</span></a>`;
+}
+
+function stDirection(S, P, act) {
+  const d = P.direction, mine = new Set(d.refs), lib = P.references.filter(r => r.polarity !== "negative"), ups = d.refs.filter(r => r.startsWith("projects/"));
+  S.innerHTML = `<div class="composer"><textarea class="field" id="db" aria-label="Direction" placeholder="What is the vibe? The feeling, the world, what people should love…">${esc(d.brief)}</textarea>
+      <input class="title-in small-in" id="da" value="${esc(d.avoid)}" placeholder="Anything to avoid (optional)" aria-label="Avoid"></div>
+    <section class="section"><header><h2>Mood board</h2></header><p class="small" style="margin:0 0 12px">Tap the pictures that carry the vibe, or add your own. Wonder sees them before it imagines anything.</p>
+      <div class="board" id="board">${lib.map(r => `<button type="button" class="pick ${mine.has(r.id) ? "on" : ""}" data-ref="${esc(r.id)}" aria-pressed="${mine.has(r.id)}" title="${esc(r.shows)}"><img loading="lazy" src="${esc(r.url)}" alt="${esc(r.shows)}"></button>`).join("")}
+        ${ups.map(u => `<button type="button" class="pick on" data-ref="${esc(u)}" aria-pressed="true"><img loading="lazy" src="/${esc(u)}" alt="Your picture"></button>`).join("")}
+        <label class="pick add"><input type="file" id="up" accept="image/jpeg,image/png,image/webp" multiple hidden><span>Add pictures</span></label></div></section>
+    <section class="section"><header><h2>Shape of the edition</h2></header>
+      <div class="facts"><div><b>Pictures in the grid</b><span class="steps" id="ph">${P.photo_choices.map(n => `<button type="button" class="${n === d.photos ? "on" : ""}" data-n="${n}">${n}</button>`).join("")}</span></div>
+      <div><b>Ideas to see</b><span><input class="num-in" id="di" type="number" min="2" max="12" value="${d.ideas}" inputmode="numeric"></span></div></div>
+      <p class="small">Plus the Chapter Barrier on top, which is always number 1.</p></section>
+    <div class="actions-row"><button class="btn" id="dsave">Save the direction</button>${costBtn("dgo", "Save and make ideas", P.estimates.ideas, "btn p")}</div>
+    <section class="section"><header><h2>A to Z</h2></header><p class="small" style="max-width:60ch">Wonder runs every stage itself, picks the ideas and designs, approves its own pictures and stops when the edition is priced and ready for you. Nothing is published, ordered or sent. ${P.auto.on ? "It is running now." : ""}</p>
+      <div class="actions-row"><label class="toggle"><input type="checkbox" id="az" ${P.auto.on ? "checked" : ""}>Run this edition A to Z</label>
+        <label class="cap">Repeat with this direction every <input id="every" type="number" min="1" max="60" value="${P.auto.schedule?.every_days || ""}" placeholder="—" inputmode="numeric"> days</label></div>
+      ${P.auto.log.length ? `<p class="small">${esc(P.auto.log.slice(-1)[0].text)}, ${ago(P.auto.log.slice(-1)[0].ts)}.</p>` : ""}</section>`;
+  let photos = d.photos;
+  $("#ph").onclick = e => { const b = e.target.closest("button"); if (!b) return; photos = +b.dataset.n; $$("#ph button").forEach(x => x.classList.toggle("on", x === b)); };
+  $("#board").onclick = e => { const b = e.target.closest(".pick[data-ref]"); if (!b) return; b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on")); };
+  const save = () => post("/api/project/direction", {project: P.id, brief: $("#db").value, avoid: $("#da").value, photos, ideas: +$("#di").value, refs: $$("#board .pick.on").map(b => b.dataset.ref)});
+  $("#up").onchange = async e => {
+    for (const f of e.target.files) {
+      try { await save(); const r = await fetch(`/api/project/upload?project=${enc(P.id)}&name=${enc(f.name)}`, {method: "POST", body: f}); const j = await r.json(); if (!r.ok) throw new Error(j.error); }
+      catch (x) { toast(x.message); }
+    }
+    route();
+  };
+  $("#dsave").onclick = async () => { try { await save(); toast("Direction saved"); } catch (e) { toast(e.message); } };
+  $("#dgo").onclick = async () => { try { await save(); } catch (e) { return toast(e.message); } act("/api/project/ideas", {}, "Wonder is imagining ideas"); location.hash = `#/make/${enc(P.id)}/ideas`; };
+  $("#az").onchange = async e => {
+    if (e.target.checked && !confirm("A to Z: Wonder picks ideas and designs for you and approves its own pictures, within each session's budget. Nothing is published. Start?")) { e.target.checked = false; return; }
+    try { await save(); } catch (x) { return toast(x.message); }
+    act("/api/project/auto", {on: e.target.checked, schedule: +$("#every").value ? {every_days: +$("#every").value} : null}, e.target.checked ? "Wonder is running it A to Z" : "A to Z is off");
+  };
+  $("#every").onchange = () => act("/api/project/auto", {on: P.auto.on, schedule: +$("#every").value ? {every_days: +$("#every").value} : null}, +$("#every").value ? `A new edition every ${$("#every").value} days` : "No repeat");
+}
+
+function stIdeas(S, P, act, busy) {
+  const working = busy.some(s => s.stage === "ideas"), picked = new Set(P.ideas.filter(i => i.picked).map(i => i.n));
+  S.innerHTML = (working ? `<p class="quiet">Wonder is imagining. Ideas appear here when they are ready.</p>` : "")
+    + (P.ideas.length ? `<p class="small" style="margin:0 0 6px">Pick one or several. Each becomes its own edition.</p><div class="ideas" id="ideas">${P.ideas.map(i => `
+      <button type="button" class="idea ${i.picked ? "on" : ""}" data-n="${i.n}" aria-pressed="${i.picked}" ${P.editions_view && Object.values(P.editions).some(v => v.idea === i.n) ? "disabled" : ""}>
+        <span class="n">${i.n}</span><span class="body"><h3>${esc(i.title)}</h3><p>${esc(i.premise)}</p>
+        ${i.appeal ? `<p class="small"><b>Why people will love it.</b> ${esc(i.appeal)}</p>` : ""}${i.product_potential ? `<p class="small"><b>What they would wear.</b> ${esc(i.product_potential)}</p>` : ""}</span></button>`).join("")}</div>`
+      : working ? "" : `<div class="empty"><h3>No ideas yet</h3><p>Set the direction, then ask Wonder for ideas.</p></div>`)
+    + `<div class="actions-row">${costBtn("more", P.ideas.length ? "More ideas" : "Make ideas", P.estimates.ideas)}${P.ideas.length ? costBtn("make", "Make the picked editions", P.estimates.edition, "btn p") : ""}</div>`;
+  $("#ideas")?.addEventListener("click", e => { const b = e.target.closest(".idea"); if (!b || b.disabled) return; b.classList.toggle("on"); b.setAttribute("aria-pressed", b.classList.contains("on")); });
+  $("#more").onclick = () => act("/api/project/ideas", {}, "Wonder is imagining more ideas");
+  $("#make") && ($("#make").onclick = async () => {
+    const ns = $$("#ideas .idea.on:not([disabled])").map(b => +b.dataset.n); if (!ns.length) return toast("Pick at least one idea");
+    try { await post("/api/project/pick", {project: P.id, numbers: ns}); await post("/api/project/editions", {project: P.id}); toast(`Wonder is making ${plural(ns.length, "edition", "editions")}`); location.hash = `#/make/${enc(P.id)}/edition`; }
+    catch (e) { toast(e.message); }
+  });
+}
+
+function stPictures(S, P, act, busy) {
+  const eds = Object.entries(P.editions_view), making = busy.filter(s => s.stage === "edition");
+  if (!eds.length) { S.innerHTML = making.length ? `<p class="quiet">Wonder is making the pictures. The grid appears here as it comes together.</p>` : `<div class="empty"><h3>No pictures yet</h3><p>Pick an idea first.</p><a class="btn" href="#/make/${enc(P.id)}/ideas">Go to ideas</a></div>`; return; }
+  S.innerHTML = eds.map(([eid, e]) => {
+    const bar = e.posts.find(x => x.kind === "barrier"), rest = e.posts.filter(x => x.kind !== "barrier");
+    return `<section class="ed-grid" data-ed="${esc(eid)}"><header><h2>${esc(e.title || "Untitled")}</h2><p class="small">${e.busy ? "Wonder is working on these pictures now." : e.status === "approved" ? "You approved these pictures." : "Tap pictures by number to talk about them, or write about the whole edition."}</p></header>
+      <div class="grid3">${bar ? `<button type="button" class="tile bar-row" data-n="1" aria-pressed="false" aria-label="Number 1, the Chapter Barrier">${bar.tiles.map(t => `<img loading="lazy" src="${esc(t)}" alt="">`).join("")}<span class="no">1 <em>Chapter Barrier</em></span></button>` : ""}
+        ${rest.map(x => `<button type="button" class="tile" data-n="${x.n}" aria-pressed="false" aria-label="Number ${x.n}"><img loading="lazy" src="${esc(x.tiles[0])}" alt="${esc(x.caption)}"><span class="no">${x.n}</span></button>`).join("")}</div>
+      ${e.status === "approved" ? `<div class="actions-row"><a class="btn" href="#/make/${enc(P.id)}/apparel">On to the apparel</a><a class="btn q" href="#/e/${enc(eid)}">Open the edition</a></div>` : `
+      <div class="composer fb"><p class="about" data-about>About the whole edition.</p><textarea class="field" data-text placeholder="What should change? For example: 2 and 5 need warmer light…" aria-label="Feedback"></textarea>
+        <div class="bar">${costBtn("", "Send to Wonder", P.estimates.feedback_one).replace('id=""', `data-send`)}<button class="btn p" data-approve ${e.busy ? "disabled" : ""}>Approve these pictures</button></div></div>`}</section>`;
+  }).join("") + (making.some(s => !s.edition) ? `<p class="quiet">Wonder is making another edition from your picks.</p>` : "");
+  $$(".ed-grid").forEach(sec => {
+    const eid = sec.dataset.ed, sel = new Set(), about = $("[data-about]", sec);
+    sec.addEventListener("click", e => {
+      const t = e.target.closest(".tile"); if (!t || !about) return;
+      const n = +t.dataset.n; sel.has(n) ? sel.delete(n) : sel.add(n); t.classList.toggle("on"); t.setAttribute("aria-pressed", sel.has(n));
+      about.textContent = sel.size ? `About ${[...sel].sort((a, b) => a - b).map(n => "number " + n).join(", ").replace(/, ([^,]*)$/, " and $1")}.` : "About the whole edition.";
+    });
+    $("[data-send]", sec)?.addEventListener("click", () => {
+      const txt = $("[data-text]", sec).value.trim(), typed = [...txt.matchAll(/\b(\d{1,2})\b/g)].map(m => +m[1]);
+      if (!txt) return toast("Write what should change");
+      act("/api/project/feedback", {edition: eid, text: txt, numbers: [...new Set([...sel, ...typed])]}, "Sent to Wonder's director");
+    });
+    $("[data-approve]", sec)?.addEventListener("click", () => act("/api/project/approve", {edition: eid}, "Approved. On to the apparel."));
+  });
+}
+
+function stApparel(S, P, act, busy) {
+  const ok = Object.entries(P.editions_view).filter(([, e]) => e.status === "approved");
+  if (!ok.length) { S.innerHTML = `<div class="empty"><h3>Approve the pictures first</h3><p>The apparel is designed for an edition you have approved.</p><a class="btn" href="#/make/${enc(P.id)}/edition">Go to the pictures</a></div>`; return; }
+  const LBL = {tee: "T-shirts", crewneck: "Crewnecks", hoodie: "Hoodies", cap: "Caps"};
+  S.innerHTML = ok.map(([eid, e]) => {
+    const a = P.apparel[eid] || {}, c = a.counts || {tee: 2, hoodie: 1, crewneck: 0, cap: 2}, picked = new Set(a.picked || []), working = busy.some(s => s.stage === "apparel" && s.edition === eid);
+    return `<section class="ed-grid" data-ed="${esc(eid)}"><header><h2>${esc(e.title)}</h2><p class="small">${working ? "Wonder is designing the range now." : "How many designs of each? Wonder designs each one for a real blank from the catalogue, and varies blanks, colours and techniques as well as the art."}</p></header>
+      <div class="counts">${P.garments.map(g => `<label class="count"><span>${LBL[g]}</span><input class="num-in" type="number" min="0" max="8" value="${c[g] || 0}" data-g="${g}" inputmode="numeric"></label>`).join("")}</div>
+      <div class="actions-row">${costBtn("", e.products.length ? "Design the range again" : "Design the range", null, e.products.length ? "btn" : "btn p").replace('id=""', "data-design")}</div>
+      ${e.products.length ? `<p class="small" style="margin-top:var(--space-m)">Tap the designs you want. Only the ones you pick are rendered and priced.</p><div class="designs">${e.products.map(x => `
+        <button type="button" class="design ${picked.has(x.key) ? "on" : ""}" data-k="${esc(x.key)}" aria-pressed="${picked.has(x.key)}">${x.mockup ? `<img loading="lazy" src="${esc(x.mockup)}" alt="">` : ""}
+          <h3>${esc(x.name)}</h3><p class="small">${esc(x.blank)}, ${esc(x.colour_name)}, ${esc(x.technique)} on the ${esc(String(x.placement || "").replace("_", " "))}</p></button>`).join("")}</div>
+        <div class="actions-row"><button class="btn p" data-pick>Take the picked designs to renders</button></div>` : ""}</section>`;
+  }).join("");
+  $$(".ed-grid").forEach(sec => {
+    const eid = sec.dataset.ed, counts = () => Object.fromEntries($$("[data-g]", sec).map(i => [i.dataset.g, +i.value || 0]));
+    const label = async () => { const n = Object.values(counts()).reduce((a, b) => a + b, 0); const est = n ? await api(`/api/estimate?action=apparel&designs=${n}`).catch(() => null) : null; const s = $("[data-design] small", sec) || $("[data-design]", sec).appendChild(document.createElement("small")); s.textContent = n ? `${plural(n, "design", "designs")}, ${about(est)}` : "choose at least one"; };
+    $$("[data-g]", sec).forEach(i => i.oninput = label); label();
+    $("[data-design]", sec).onclick = () => act("/api/project/apparel", {edition: eid, counts: counts()}, "Wonder is designing the range");
+    sec.addEventListener("click", e => { const d = e.target.closest(".design"); if (d) { d.classList.toggle("on"); d.setAttribute("aria-pressed", d.classList.contains("on")); } });
+    $("[data-pick]", sec)?.addEventListener("click", async () => { const ks = $$(".design.on", sec).map(d => d.dataset.k); if (!ks.length) return toast("Pick at least one design"); await act("/api/project/designs", {edition: eid, keys: ks}, `${plural(ks.length, "design", "designs")} picked`); location.hash = `#/make/${enc(P.id)}/renders`; });
+  });
+}
+
+function stRenders(S, P, act, busy) {
+  const ready = Object.entries(P.editions_view).filter(([eid]) => (P.apparel[eid] || {}).picked?.length);
+  if (!ready.length) { S.innerHTML = `<div class="empty"><h3>Pick designs first</h3><p>Renders are made for the designs you pick.</p><a class="btn" href="#/make/${enc(P.id)}/apparel">Go to the apparel</a></div>`; return; }
+  S.innerHTML = ready.map(([eid, e]) => {
+    const keys = P.apparel[eid].picked, prods = e.products.filter(x => keys.includes(x.key)), r = P.renders[eid] || {}, working = busy.some(s => s.stage === "renders" && s.edition === eid);
+    return `<section class="ed-grid" data-ed="${esc(eid)}" data-skus="${keys.length}"><header><h2>${esc(e.title)}</h2><p class="small">${working ? "Wonder is rendering now." : `${plural(keys.length, "design", "designs")} to render.`}</p></header>
+      <div class="actions-row"><label class="toggle"><input type="checkbox" data-kind="product" ${!r.kinds || r.kinds.includes("product") ? "checked" : ""}>Product photos</label><label class="toggle"><input type="checkbox" data-kind="model" ${!r.kinds || r.kinds.includes("model") ? "checked" : ""}>On a model</label></div>
+      <div class="providers">${P.providers.map((p, k) => `<label class="toggle ${p.connected ? "" : "off"}"><input type="radio" name="prov-${esc(eid)}" value="${p.id}" ${(r.provider || "openrouter") === p.id ? "checked" : ""} ${p.connected ? "" : "disabled"}><span><b>${esc(p.name)}</b><br><span class="small">${esc(p.note)}</span></span></label>`).join("")}</div>
+      <div class="actions-row">${costBtn("", "Make the renders", null, "btn p").replace('id=""', "data-render")}</div>
+      <div class="designs">${prods.map(x => `<div class="design static">${x.mockup ? `<img loading="lazy" src="${esc(x.mockup)}" alt="Mockup" data-zoom="r-${esc(eid)}" data-src="${esc(x.mockup)}" data-cap="${esc(x.name)}, mockup">` : ""}
+        ${x.renders.map(rr => `<img loading="lazy" src="${esc(rr.url)}" alt="${esc(rr.kind)} render" data-zoom="r-${esc(eid)}" data-src="${esc(rr.url)}" data-cap="${esc(x.name)}, ${rr.kind === "model" ? "on a model" : "product photo"}">`).join("")}
+        <h3>${esc(x.name)}</h3><p class="small">${x.renders.length ? plural(x.renders.length, "render", "renders") : "Not rendered yet."}</p></div>`).join("")}</div></section>`;
+  }).join("");
+  $$(".ed-grid").forEach(sec => {
+    const eid = sec.dataset.ed, kinds = () => $$("[data-kind]", sec).filter(i => i.checked).map(i => i.dataset.kind);
+    const label = async () => { const k = kinds().length; const est = k ? await api(`/api/estimate?action=renders&skus=${sec.dataset.skus}&kinds=${k}`).catch(() => null) : null; const b = $("[data-render]", sec); (b.querySelector("small") || b.appendChild(document.createElement("small"))).textContent = k ? about(est) : "choose a kind"; };
+    $$("[data-kind]", sec).forEach(i => i.onchange = label); label();
+    $("[data-render]", sec).onclick = () => act("/api/project/renders", {edition: eid, kinds: kinds(), provider: ($(`input[name="prov-${eid}"]:checked`, sec) || {}).value || "openrouter"}, "Wonder is rendering");
+  });
+}
+
+async function stPricing(S, P) {
+  const pol = await api("/api/pricing"), rows = Object.entries(P.editions_view).flatMap(([eid, e]) => e.products.filter(x => ((P.apparel[eid] || {}).picked || []).includes(x.key)));
+  const pct = v => `${Math.round(v)}%`;
+  S.innerHTML = (rows.length ? `<div class="products">${rows.map(x => { const q = x.price; return `<div class="product"><h2>${esc(x.name)}</h2>
+      ${q.ok ? `<p class="lede" style="margin:0">Sell at <b>$${Math.round(q.suggested_retail)}</b>. Each sale leaves ${money(q.contribution_usd)} (${pct(q.contribution_pct)}) after costs, fees, returns and ${money(q.ad_pool_usd)} for ads.</p>` : `<p class="lede" style="margin:0">No price yet: ${esc(q.missing.join(", "))} needs confirmation.</p>`}
+      <table class="spec">${q.lines.map(l => `<tr><td>${esc(l.item[0].toUpperCase() + l.item.slice(1))}</td><td>${money(l.usd)} <span class="small">${esc(l.basis)}</span></td></tr>`).join("")}
+        ${q.ok ? `<tr><td>Unit cost</td><td>${money(q.unit_cost)}</td></tr><tr><td>Card fees and returns</td><td>${money(q.fees_usd + q.returns_usd)}</td></tr><tr><td>Fully burdened</td><td>${money(q.fully_burdened_usd)}</td></tr><tr><td>Gross margin</td><td>${pct(q.gross_margin_pct)}${q.below_floor ? " <span class='badge warn'>below your floor</span>" : ""}</td></tr><tr><td>Ad and sales budget</td><td>${money(q.ad_pool_usd)} a sale</td></tr>` : ""}</table></div>`; }).join("")}</div>`
+      : `<div class="empty"><h3>Nothing to price yet</h3><p>Pick designs in the apparel stage.</p></div>`)
+    + `<section class="section"><header><h2>Your pricing rules</h2></header><p class="small" style="max-width:62ch">These apply to every product. Costs Wonder cannot confirm from Apliiq are your planning figures until the price sheet is in, and are labelled that way.</p>
+      <div class="facts" id="pol">${[["target_margin_pct", "Target margin %"], ["floor_margin_pct", "Lowest margin %"], ["ad_pool_pct", "For ads, % of each sale"], ["returns_pct", "Returns allowance %"], ["payment_fee_pct", "Card fee %"], ["price_ending", "Prices end in"]].map(([k, l]) => `<div><b>${l}</b><span><input class="num-in" type="number" step="0.5" data-k="${k}" value="${pol[k] ?? ""}" inputmode="decimal"></span></div>`).join("")}</div>
+      <div class="facts">${["embroidery", "dtg", "screenprint", "patch"].map(t => `<div><b>${t === "dtg" ? "Digital print" : t[0].toUpperCase() + t.slice(1)} decoration $</b><span><input class="num-in" type="number" step="0.5" data-dec="${t}" value="${pol.planning.decoration_usd[t] ?? ""}" placeholder="needs confirmation" inputmode="decimal"></span></div>`).join("")}
+        <div><b>Fulfilment and shipping $</b><span><input class="num-in" type="number" step="0.5" id="ful" value="${pol.planning.fulfilment_usd ?? ""}" placeholder="needs confirmation" inputmode="decimal"></span></div></div>
+      <div class="actions-row"><button class="btn" id="psave">Save the rules</button></div></section>`;
+  $("#psave").onclick = async () => {
+    const body = Object.fromEntries($$("#pol [data-k]").map(i => [i.dataset.k, i.value === "" ? null : +i.value]));
+    body.planning = {decoration_usd: Object.fromEntries($$("[data-dec]").filter(i => i.value !== "").map(i => [i.dataset.dec, +i.value])), fulfilment_usd: $("#ful").value === "" ? null : +$("#ful").value};
+    try { await post("/api/pricing", body); toast("Pricing rules saved"); route(); } catch (e) { toast(e.message); }
+  };
+}
+
 async function session(sid) {
   let n = 0, last = null;
   const d = await api(`/api/session/${sid}`);
@@ -390,3 +569,30 @@ async function software() {
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 fetch("/api/dev/events").then(r => { if (r.ok) { r.body?.cancel(); const es = new EventSource("/api/dev/events"); es.onmessage = () => location.reload(); es.onerror = () => { es.close(); setTimeout(() => location.reload(), 1500); }; } }).catch(() => {});
 chrome(); route();
+
+async function stLaunch(S, P) {
+  const eds = Object.entries(P.editions_view).filter(([, e]) => e.status === "approved");
+  if (!eds.length) { S.innerHTML = `<div class="empty"><h3>Nothing to launch yet</h3><p>An edition reaches this panel once you approve its pictures.</p></div>`; return; }
+  const cal = await api("/api/calendar").catch(() => []);
+  S.innerHTML = eds.map(([eid, e]) => {
+    const keys = (P.apparel[eid] || {}).picked || [], done = (P.launch || {})[eid] || {}, sched = cal.filter(r => r.edition === eid), first = sched.map(r => r.date).filter(Boolean).sort()[0];
+    return `<section class="ed-grid" data-ed="${esc(eid)}"><header><h2>${esc(e.title)}</h2><p class="small">Pictures approved. ${plural(keys.length, "design", "designs")} picked. ${first ? `First post planned for ${esc(first)} (a plan only: nothing is posted).` : "No posting dates planned yet."}</p></header>
+      <table class="spec">${[["Status", "Ready for your review. Not published."], ["Queue", sched.length ? plural(sched.length, "post planned", "posts planned") : "Nothing queued"], ["Published", "Not yet"]].map(([a, b]) => `<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join("")}</table>
+      <h3 class="li-title" style="font-size:var(--step-2);margin-top:var(--space-l)">Apliiq</h3>
+      <p class="small" style="max-width:62ch">Wonder can upload each picked design's artwork to Apliiq and create the product there for you to review. It never places an order and nothing reaches your shop.</p>
+      ${keys.map(k => { const x = e.products.find(p => p.key === k) || {name: k}, d = done[k]; return `<div class="li"><div class="grow"><h3 class="li-title" style="font-size:var(--step-1)">${esc(x.name)}</h3><p class="small" style="margin:4px 0 0" data-k="${esc(k)}">${d?.design_id ? `Created in Apliiq as design ${esc(d.design_id)}.` : d?.error ? `Last try failed: ${esc(d.error)}` : "Not in Apliiq yet."}</p></div></div>`; }).join("")}
+      <div class="actions-row"><button class="btn" data-check>Check what Apliiq would get</button><button class="btn p" data-create>Create in Apliiq</button></div>
+      <h3 class="li-title" style="font-size:var(--step-2);margin-top:var(--space-l)">How it is doing</h3>
+      <p class="small">These fill in once the edition is live and connected to the shop and Instagram.</p>
+      <div class="facts">${["Sales", "Margin", "Ad spend", "Purchases", "Engagement per post"].map(m => `<div><b>${m}</b><span class="small">No data yet</span></div>`).join("")}</div></section>`;
+  }).join("");
+  $$(".ed-grid").forEach(sec => {
+    const eid = sec.dataset.ed;
+    const show = r => Object.entries(r.results).forEach(([k, v]) => { const el = $(`[data-k="${k}"]`, sec); if (el) el.textContent = v.error ? v.error : v.design_id ? `Created in Apliiq as design ${v.design_id}.` : (v.unknown_or_blocking || []).length ? "Not ready: " + v.unknown_or_blocking.join("; ") : "Ready: Apliiq would get the artwork, blank, colour and placement."; });
+    $("[data-check]", sec).onclick = async () => { try { show(await post("/api/project/apliiq", {project: P.id, edition: eid})); } catch (e) { toast(e.message); } };
+    $("[data-create]", sec).onclick = async () => {
+      if (!confirm("Create these designs in Apliiq? Wonder uploads the artwork and creates each product there. No order is placed and nothing reaches your shop.")) return;
+      try { show(await post("/api/project/apliiq", {project: P.id, edition: eid, confirm: true})); toast("Sent to Apliiq"); } catch (e) { toast(e.message); }
+    };
+  });
+}

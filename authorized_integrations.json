@@ -1,5 +1,6 @@
 {
- "_note": "Integrations the owner has authorised. notion_read: owner supplied the read-only Notion integration token, 2026-12-12. apliiq_read: owner supplied the Apliiq custom-store API key and asked to connect Apliiq to HQ, 2026-12-12 (catalogue reads only; apliiq_write stays off).",
+ "_note": "Integrations the owner has authorised. notion_read: owner supplied the read-only Notion integration token, 2026-12-12. apliiq_read: owner supplied the Apliiq custom-store API key and asked to connect Apliiq to HQ, 2026-12-12 (catalogue reads only; apliiq_write stays off). apliiq_write: the owner allowed Wonder to upload artwork and create designs in Apliiq for the items they select (HQ Studio > Pricing > Create in Apliiq), 2026-12-12. Never orders.",
  "notion_read": true,
- "apliiq_read": true
+ "apliiq_read": true,
+ "apliiq_write": true
 }

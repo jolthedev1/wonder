@@ -36,5 +36,11 @@
   "default_cap_usd": 5.0,
   "images_in_context": 6,
   "tool_result_chars": 9000
+ },
+ "gpu": {
+  "_doc": "Wonder's own GPU render service (RunPod serverless, worker spec in gpu/README.md). Connected when RUNPOD_API_KEY and RUNPOD_ENDPOINT_ID are in .env. price_per_s is the endpoint's GPU price per second from the RunPod console: null = needs confirmation (renders refuse until the owner sets it).",
+  "provider": "runpod",
+  "price_per_s": null,
+  "max_seconds": 240
  }
 }

@@ -297,6 +297,35 @@ def _download(url, out, timeout=300):
     return out
 
 
+def gpu(task, inputs, out, *, discipline, edition=None, price_per_s=None, max_seconds=240):
+    """Wonder's GPU render service (RunPod serverless; worker contract in gpu/README.md). Same guard as every paid call: reserved at the worst case
+    (max_seconds x the endpoint's price per second, which the owner confirms in settings.json), ledgered with the provider's reported execution time."""
+    out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
+    if not price_per_s: raise BudgetExceeded("GPU price per second needs confirmation: set settings.json gpu.price_per_s from the RunPod console (refusing to guess)")
+    w = round(float(price_per_s) * max_seconds, 4); ticket = reserve(w, f"{discipline}:runpod")
+    try:
+        if mock():
+            res = _mock_media("image", "runpod/" + task, inputs.get("prompt", ""), out, discipline, edition, w, [], exp=w * 0.2); return res
+        ep, key = os.environ.get("RUNPOD_ENDPOINT_ID", ""), os.environ.get("RUNPOD_API_KEY", "")
+        if not (ep and key): raise ProviderRejected("RunPod is not connected (RUNPOD_API_KEY and RUNPOD_ENDPOINT_ID in .env)")
+        req = urllib.request.Request(f"https://api.runpod.ai/v2/{ep}/runsync", json.dumps({"input": {"task": task, **inputs}, "policy": {"executionTimeout": max_seconds * 1000}}).encode(),
+                                     {"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=max_seconds + 60, context=_CTX) as r: body = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            msg = f"RunPod {e.code}: {e.read()[:300]!r}".replace(key, "***")
+            raise (ProviderRejected(msg) if 400 <= e.code < 500 and e.code not in (408, 429) else RuntimeError(msg)) from None
+        secs = float(body.get("executionTime") or 0) / 1000          # execution time as RunPod reports it (whether cold-start delay is billed too: needs confirmation)
+        cost = round(secs * float(price_per_s), 6) if secs else w
+        if body.get("status") != "COMPLETED" or not (body.get("output") or {}).get("image"):
+            log(kind="image", model="runpod/" + task, discipline=discipline, edition=edition, cost=cost, estimated=not secs, failed=True); raise RuntimeError(f"RunPod job {body.get('status')}: {str(body.get('error') or body.get('output'))[:300]}")
+        path = Path(str(out) + ".png"); path.write_bytes(base64.b64decode(body["output"]["image"]))
+        log(kind="image", model="runpod/" + task, discipline=discipline, edition=edition, cost=cost, estimated=not secs, gpu_seconds=round(secs, 2), file=str(path.relative_to(ROOT)) if ROOT in path.parents else str(path))
+        return {"path": str(path), "cost": cost, "media_type": "image/png"}
+    finally:
+        release(ticket)
+
+
 EMBED_CEILING_PER_IMAGE = 0.002   # ~16x the listed $0.00012/image; text embeddings are far cheaper
 
 

@@ -72,7 +72,7 @@ def _gate(name, args, ctx):
     if not ctx.mode and name not in READ_ONLY:
         return "declare the task first with task_declare (mode, target, deliverable): reading knowledge, references and the register is allowed before that"
     if ctx.mode and not contracts.MODES[ctx.mode]["paid_media"]:
-        if name in ("image_generate", "image_edit") or (name == "film_make" and args.get("method") == "generate"):
+        if name in ("image_generate", "image_edit", "render_make") or (name == "film_make" and args.get("method") == "generate"):
             return f"'{ctx.mode}' mode makes no paid media (page 05); ask the owner (ask_owner) if visuals are wanted, or declare the task again"
     if name == "edition_create" and args.get("stage") == "production" and not ctx.delegated:
         return "full production needs the owner's selection (HQ 'Select for production') or explicit delegation of selection for this session (page 12)"
@@ -150,6 +150,10 @@ def media_path(eid, ref):
     if ref.startswith("knowledge/"):
         p = (ROOT / ref).resolve()
         if not p.is_relative_to(KNOW.resolve()) or not p.is_file(): raise ToolError(f"no such reference file {ref}")
+        return p
+    if ref.startswith("projects/"):                  # the owner's mood-board uploads for a Studio project: read-only
+        p = (ROOT / ref).resolve()
+        if not p.is_relative_to((ROOT / "projects").resolve()) or "/refs/" not in ref or not p.is_file(): raise ToolError(f"no such mood-board image {ref}")
         return p
     if ref.startswith("editions/"):                  # rendered files (profile views, grids) inside an edition folder: read-only
         p = (ROOT / ref).resolve()
@@ -418,6 +422,9 @@ def place(ctx, edition, asset, role, order=None, caption="", alt="", purpose="",
         present.present(S.path(aid) if spec["mode"] != "typographic" else None, post, spec)
         if S.asset(aid)["status"] in ("pending", "built"): S.set_status(aid, "accepted", f"placed in the publication as {role} by the director")
     def f(d):
+        nonlocal order
+        was = next((p["order"] for p in d["pieces"] if p["asset"] == aid), None)        # re-placing keeps the post's place in the grid (the owner calls posts by number)
+        if order is None and was is not None: order = was
         d["pieces"] = [p for p in d["pieces"] if p["asset"] != aid]
         if role != "omit":
             d["pieces"].append({"asset": aid, "role": role, "order": int(order) if order is not None else len(d["pieces"]) + 1, "caption": str(caption)[:2200], "alt": str(alt)[:500],
@@ -533,8 +540,8 @@ def type_artwork(ctx, edition, asset, spec):
 
 
 @tool("product_define", "Define (or redefine) a garment in the edition: exact blank from the catalogue, technique, colour, placement, print width, proposed retail price, and the plate asset. Code makes an INDICATIVE flat-lay mockup you SEE and runs the supplier checks.",
-      {"edition": ED, "key": AS, "name": S_, "garment": {"type": "string", "enum": ["tee", "crewneck", "hoodie"]}, "blank": S_, "technique": {"type": "string", "enum": ["dtg", "embroidery", "screenprint", "patch", "label"]},
-       "colour_name": S_, "colour_hex": S_, "placement": S_, "print_width_in": N_, "retail_usd": N_, "plate": AS, "rationale": S_}, ["edition", "key", "name", "garment", "blank", "technique", "colour_name", "colour_hex", "plate"])
+      {"edition": ED, "key": AS, "name": S_, "garment": {"type": "string", "enum": ["tee", "crewneck", "hoodie", "cap"]}, "blank": S_, "technique": {"type": "string", "enum": ["dtg", "embroidery", "screenprint", "patch", "label"]},
+       "colour_name": S_, "colour_hex": S_, "placement": {"type": "string", "description": "tee: chest, left_chest, back; crewneck/hoodie: chest, left_chest; cap: front"}, "print_width_in": N_, "retail_usd": N_, "plate": AS, "rationale": S_}, ["edition", "key", "name", "garment", "blank", "technique", "colour_name", "colour_hex", "plate"])
 def product_define(ctx, edition, key, name, garment, blank, technique, colour_name, colour_hex, plate, placement="chest", print_width_in=None, retail_usd=None, rationale=""):
     from . import garments
     from .tools import mockup
@@ -548,6 +555,46 @@ def product_define(ctx, edition, key, name, garment, blank, technique, colour_na
         d["products"] = [p for p in d["products"] if p["key"] != key] + [{"key": key, **brief}]
     _edit(edition, f)
     res.update(checks=chk, _images=[(str(out), f"{name}: INDICATIVE flat-lay, not the supplier blank")]); return res
+
+
+# ------------------------------------------------------------------ the Studio flow (wonder/flow.py): the owner's choices live in the project
+@tool("ideas_record", "Record your idea shortlist for the owner in the Studio project (they pick by number). Each idea: title, premise, appeal, differentiation, depth, product_potential.",
+      {"project": S_, "ideas": L_(O_)}, ["project", "ideas"])
+def ideas_record(ctx, project, ideas):
+    from . import flow
+    return flow.record_ideas(str(project), ideas, session=ctx.session)
+
+
+@tool("ideas_pick", "A-to-Z runs only (the owner delegated selection for this project): pick the ideas to make into editions, by number.", {"project": S_, "numbers": L_(I_)}, ["project", "numbers"])
+def ideas_pick(ctx, project, numbers):
+    from . import flow
+    if ctx.enforce and not ctx.delegated: raise ToolError("picking ideas is the owner's decision in this session (they pick in the Studio)")
+    flow.pick_ideas(str(project), numbers, by="director (delegated)"); return {"ok": True}
+
+
+@tool("designs_pick", "A-to-Z runs only (the owner delegated selection): pick the designs to take to renders, by product key.", {"project": S_, "edition": ED, "keys": L_()}, ["project", "edition", "keys"])
+def designs_pick(ctx, project, edition, keys):
+    from . import flow
+    if ctx.enforce and not ctx.delegated: raise ToolError("picking designs is the owner's decision in this session (they pick in the Studio)")
+    flow.pick_designs(str(project), edition, keys, by="director (delegated)"); return {"ok": True}
+
+
+@tool("render_make", "Render a defined product (product_define) as a photograph: kind 'product' (the garment alone, true to its blank, colour and decoration) or 'model' (a person wearing it). "
+      "Conditions on the product's mockup and plate automatically; your prompt describes the photograph (light, setting, person, pose). The asset is render_<key>_<kind>[_variant]. provider: openrouter (an image model) or runpod (Wonder's GPU service, when connected). You SEE it: check it is faithful.",
+      {"edition": ED, "key": AS, "kind": {"type": "string", "enum": ["product", "model"]}, "prompt": S_, "variant": S_, "provider": {"type": "string", "enum": ["openrouter", "runpod"]}, "model": S_, "refs": L_()},
+      ["edition", "key", "kind", "prompt"], cost="paid")
+def render_make(ctx, edition, key, kind, prompt, variant="", provider="openrouter", model=None, refs=None):
+    from . import renders
+    key = _aid(key); prod = next((p for p in draft(edition).get("products", []) if p["key"] == key), None)
+    if not prod: raise ToolError(f"no product '{key}' in this edition (product_define first)")
+    aid = f"render_{key}_{kind}" + (f"_{_aid(variant)}" if variant else "")
+    base = [f"{key}_mockup", prod["plate_asset"]] + list(refs or [])
+    fixed = (f" The garment: {prod['garment']} ({prod['blank']}), colour {prod['colour_name']}, {prod['technique']} decoration at {prod['placement']}. Reproduce the decoration exactly as in the "
+             "reference mockup and plate; do not invent or alter lettering.")
+    prov = renders.provider(provider)
+    if prov["id"] == "runpod":
+        return renders.runpod_render(ctx, edition, aid, kind, prod, [str(media_path(edition, r)) for r in base], str(prompt) + fixed)
+    return _gen_image(ctx, edition, aid, str(prompt) + fixed, model or settings()["image"]["edit"], base, "4:5", "still", {"product": key, "render": kind}, f"render:{kind}")
 
 
 @tool("product_remove", "Remove a product from the edition (its assets stay in the store).", {"edition": ED, "key": AS}, ["edition", "key"])

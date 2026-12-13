@@ -51,7 +51,7 @@ def events(sid, since=0):
     return rows[since:]
 
 
-MODE_ROUTE = {"ideas": ("ideas",), "proposals": ("proposals",), "production": ("selected edition",), "end_to_end": ("selected edition",),
+MODE_ROUTE = {"ideas": ("ideas",), "proposals": ("proposals",), "edition": ("proposals",), "apparel": ("garment",), "renders": ("photo", "garment"), "production": ("selected edition",), "end_to_end": ("selected edition",),
               "asset": ("garment", "photo"), "change": ("refine",), "curate": ("curate",), "prepare": ("commerce",)}
 
 
@@ -70,17 +70,18 @@ def system_prompt(s):
              + (ROOT / home).read_text().split("-->", 1)[-1].strip()) if home else "\n\n# Notion snapshot: none yet. Work from knowledge/ and say so in your report."
     return (brief + guide + "\n\n# Task modes (declare one with task_declare before making anything)\n" + json.dumps(contracts.describe(), indent=1)
             + "\n\n# This session\n" + json.dumps({"session": s["id"], "director_model": s["model"], "critic_model": st["critic"]["model"], "session_cap_usd": s["cap_usd"],
-            "owner_delegated_selection": bool(s.get("delegated")), "image_models": st["image"], "video_model": st["video"]["default"],
+            "owner_delegated_selection": bool(s.get("delegated")), "studio_project": s.get("project"), "image_models": st["image"], "video_model": st["video"]["default"],
             "editions_in_this_session": s.get("editions", []), "notion_snapshot": ns, "date": time.strftime("%Y-%m-%d")}, indent=1))
 
 
-def create(instruction, cap_usd=None, edition=None, model=None, delegated=False):
+def create(instruction, cap_usd=None, edition=None, model=None, delegated=False, meta=None):
     """delegated=True: the owner explicitly delegates selection for this session (one-shot production, page 12). Only the owner sets it (HQ or the shell)."""
     st = toolkit.settings(); sid = time.strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:4]
     d = SESSIONS / sid; d.mkdir(parents=True)
     s = {"id": sid, "instruction": str(instruction)[:4000], "status": "queued", "model": model or st["director"]["model"], "cap_usd": float(cap_usd if cap_usd is not None else st["session"]["default_cap_usd"]),
          "created": time.time(), "steps": 0, "editions": [edition] if edition else [], "question": None, "pid": None, "delegated": bool(delegated),
          "mode": None, "task": None, "knowledge_revision": notion.status().get("revision"), "knowledge_read": []}
+    s.update({k: v for k, v in (meta or {}).items() if k in ("project", "stage", "idea", "feedback", "provider")})      # the Studio flow's context (wonder/flow.py)
     _atomic(d / "session.json", s)
     user = s["instruction"] + (f"\n\n(The owner selected edition '{edition}' for this instruction.)" if edition else "")
     _atomic(d / "messages.json", [{"role": "system", "content": system_prompt(s)}, {"role": "user", "content": user}])
@@ -215,6 +216,7 @@ def _execute(sid, s, ctx, m, calls, lim):
             out = toolkit.call(name, args, ctx) if isinstance(args, dict) else {"error": "arguments were not valid JSON"}
             if isinstance(args, dict) and name == "edition_create" and out.get("edition"):
                 s = load(sid); s["editions"] = list(dict.fromkeys(s.get("editions", []) + [out["edition"]])); save(s)
+                if s.get("project"): from . import flow; flow.link_edition(s["project"], out["edition"], s.get("idea"))
             if isinstance(args, dict) and name == "knowledge_read" and not out.get("error"):   # which guidance this task actually used (page 12: record the revision per task)
                 ref = out.get("path", ""); num = next((p["number"] for p in (notion.index() or {}).get("pages", []) if p["file"] == ref), None)
                 s = load(sid); s["knowledge_read"] = list(dict.fromkeys(s.get("knowledge_read", []) + [num or ref])); save(s)
@@ -255,7 +257,7 @@ def overview():
             s = json.loads(f.read_text())
             if s["status"] == "running" and not _alive(s.get("pid")): s["status"] = "paused"; s["why"] = "process ended unexpectedly (resume to continue)"; _atomic(f, s)
             out.append({k: s.get(k) for k in ("id", "instruction", "status", "question", "why", "editions", "steps", "cap_usd", "report", "created", "updated", "model",
-                                              "mode", "task", "delegated", "incomplete", "missing", "knowledge_revision", "knowledge_read")} | {"spent_usd": llm.spent_upper(session=s["id"])})
+                                              "mode", "task", "delegated", "incomplete", "missing", "knowledge_revision", "knowledge_read", "project", "stage")} | {"spent_usd": llm.spent_upper(session=s["id"])})
         except Exception:
             continue
     return out

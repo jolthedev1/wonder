@@ -199,3 +199,11 @@ Outstanding: see the table at the end of `docs/owner-experience.md`.
 - Next (owner feedback first): pins on images for feedback; reversible Keep/Maybe/Cut cull with swipe and K/M/X; remembered scroll position;
   native-range compare slider; Lighthouse run of the storefront once it is on Shopify; owner approval of the typefaces (brand.json still lists
   them as "to be approved").
+
+## STUDIO FLOW AND CLEAN SLATE (2026-12-12)
+- Owner: "get rid of anything placeholder or legacy". The pre-operator engine, its 9 editions and legacy HQ pages are retired (tags `orchestrated-engine-v1`, `pre-cleanup-2026-12-12`). The cloud moves retired editions to `/data/.retired/`. The register keeps their lessons.
+- New `wonder/flow.py` and the HQ Studio: edition projects (direction with a mood board, then ideas, picks, a numbered grid with numbered feedback, approval, apparel counts per garment, design picks, renders, pricing, launch). Each stage is one focused director session with a deliverable contract (`contracts.py` modes edition, apparel, renders). Cost estimates come from ledger averages; spend is shown per stage. A to Z runs with owner-delegated selection, plus a schedule every N days.
+- Pricing (`pricing.policy/quote`): fully burdened cost; target margin 62%, floor 50%, 10% ad pool, 4% returns, card fees; prices end in 8. All adjustable in HQ. Unknown supplier costs block the price ("needs confirmation") unless the owner enters a labelled planning figure.
+- Renders: `render_make` (OpenRouter, conditioned on the mockup and plate) and RunPod GPU (`llm.gpu`, `gpu/` worker spec: Qwen-Image-Edit-2509 and FASHN VTON 1.5, both reported Apache-2.0). Needs the owner's RunPod account, keys and the price per second.
+- Apliiq writes authorised by the owner for picked designs (artwork + design; never orders), through one-hour signed print-file links from the cloud HQ (`wonder/publink.py`).
+- Next: the first real edition through the Studio (owner); RunPod endpoint (owner account); Apliiq decoration price sheet into pricing; the ad lab (ideas and ads per edition and SKU, single or batch).

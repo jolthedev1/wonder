@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # What Wonder makes or records (persistent) - everything else in the image is code and guidance.
-DATA_DIRS = ["editions", "sessions", "state", "taste", "share", "performance", "knowledge/notion", "knowledge/notion_patches", "knowledge/embeddings"]
+DATA_DIRS = ["editions", "sessions", "projects", "state", "taste", "share", "performance", "knowledge/notion", "knowledge/notion_patches", "knowledge/embeddings"]
 DATA_FILES = ["ledger.jsonl", "knowledge/register.json", "knowledge/learning.jsonl", "knowledge/changes.jsonl", "knowledge/changes_pending.jsonl", "SOFTWARE_FEEDBACK.md"]
 SKIP = ("state/tmp", "/cache/", "/work/", ".lock", ".tmp")          # never backed up: scratch, caches, locks
 MARK = ".wonder-data"

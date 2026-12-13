@@ -4,39 +4,43 @@ Generated from the code, tests and spend ledger by `python -m wonder.toolkit reg
 
 | Tool | Cost | Model (settings.json) | Fixture-tested | Live-verified | Code |
 | --- | --- | --- | --- | --- | --- |
-| `knowledge_index` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:189` |
-| `knowledge_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:201` |
-| `knowledge_search` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:213` |
-| `references` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:227` |
-| `register_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:247` |
-| `register_update` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:266` |
-| `lesson_record` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:276` |
-| `inspect` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:284` |
-| `edition_create` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:311` |
-| `edition_update` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:331` |
-| `edition_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:343` |
-| `image_generate` | paid | bytedance-seed/seedream-5-5 | yes | 3 calls, last 2026-12-12 | `wonder/toolkit.py:365` |
-| `image_edit` | paid | microsoft/mai-image-2.7 | yes | not yet: no real call on record | `wonder/toolkit.py:373` |
-| `image_finish` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:380` |
-| `choose_version` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:392` |
-| `set_status` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:397` |
-| `place` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:404` |
-| `barrier_make` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:432` |
-| `profile_render` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:454` |
-| `critique` | paid | google/gemini-4-neon | yes | 1 calls, last 2026-12-12 | `wonder/toolkit.py:473` |
-| `garments_search` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:490` |
-| `garment_check` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:509` |
-| `artwork_prepare` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:516` |
-| `type_artwork` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:526` |
-| `product_define` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:535` |
-| `product_remove` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:553` |
-| `film_make` | paid when method='generate' | google/veo-3.1-lite | yes | not yet: no real call on record | `wonder/toolkit.py:559` |
-| `sound_make` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:574` |
-| `film_finish` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:582` |
-| `edition_validate` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:593` |
-| `edition_build` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:599` |
-| `spend_status` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:606` |
-| `analytics_summary` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:613` |
+| `knowledge_index` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:193` |
+| `knowledge_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:205` |
+| `knowledge_search` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:217` |
+| `references` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:231` |
+| `register_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:251` |
+| `register_update` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:270` |
+| `lesson_record` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:280` |
+| `inspect` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:288` |
+| `edition_create` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:315` |
+| `edition_update` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:335` |
+| `edition_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:347` |
+| `image_generate` | paid | bytedance-seed/seedream-5-5 | yes | 3 calls, last 2026-12-12 | `wonder/toolkit.py:369` |
+| `image_edit` | paid | microsoft/mai-image-2.7 | yes | not yet: no real call on record | `wonder/toolkit.py:377` |
+| `image_finish` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:384` |
+| `choose_version` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:396` |
+| `set_status` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:401` |
+| `place` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:408` |
+| `barrier_make` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:439` |
+| `profile_render` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:461` |
+| `critique` | paid | google/gemini-4-neon | yes | 1 calls, last 2026-12-12 | `wonder/toolkit.py:480` |
+| `garments_search` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:497` |
+| `garment_check` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:516` |
+| `artwork_prepare` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:523` |
+| `type_artwork` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:533` |
+| `product_define` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:542` |
+| `ideas_record` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:561` |
+| `ideas_pick` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:568` |
+| `designs_pick` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:575` |
+| `render_make` | paid |  | yes | not yet: no real call on record | `wonder/toolkit.py:582` |
+| `product_remove` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:600` |
+| `film_make` | paid when method='generate' | google/veo-3.1-lite | yes | not yet: no real call on record | `wonder/toolkit.py:606` |
+| `sound_make` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:621` |
+| `film_finish` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:629` |
+| `edition_validate` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:640` |
+| `edition_build` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:646` |
+| `spend_status` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:653` |
+| `analytics_summary` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:660` |
 
 ## Tools
 
@@ -163,7 +167,27 @@ Arguments: `edition`* (string), `asset`* (string), `spec`* (object) (* required)
 ### `product_define`
 Define (or redefine) a garment in the edition: exact blank from the catalogue, technique, colour, placement, print width, proposed retail price, and the plate asset. Code makes an INDICATIVE flat-lay mockup you SEE and runs the supplier checks.
 
-Arguments: `edition`* (string), `key`* (string), `name`* (string), `garment`* (string: tee|crewneck|hoodie), `blank`* (string), `technique`* (string: dtg|embroidery|screenprint|patch|label), `colour_name`* (string), `colour_hex`* (string), `placement` (string), `print_width_in` (number), `retail_usd` (number), `plate`* (string), `rationale` (string) (* required)
+Arguments: `edition`* (string), `key`* (string), `name`* (string), `garment`* (string: tee|crewneck|hoodie|cap), `blank`* (string), `technique`* (string: dtg|embroidery|screenprint|patch|label), `colour_name`* (string), `colour_hex`* (string), `placement` (string), `print_width_in` (number), `retail_usd` (number), `plate`* (string), `rationale` (string) (* required)
+
+### `ideas_record`
+Record your idea shortlist for the owner in the Studio project (they pick by number). Each idea: title, premise, appeal, differentiation, depth, product_potential.
+
+Arguments: `project`* (string), `ideas`* (array) (* required)
+
+### `ideas_pick`
+A-to-Z runs only (the owner delegated selection for this project): pick the ideas to make into editions, by number.
+
+Arguments: `project`* (string), `numbers`* (array) (* required)
+
+### `designs_pick`
+A-to-Z runs only (the owner delegated selection): pick the designs to take to renders, by product key.
+
+Arguments: `project`* (string), `edition`* (string), `keys`* (array) (* required)
+
+### `render_make`
+Render a defined product (product_define) as a photograph: kind 'product' (the garment alone, true to its blank, colour and decoration) or 'model' (a person wearing it). Conditions on the product's mockup and plate automatically; your prompt describes the photograph (light, setting, person, pose). The asset is render_<key>_<kind>[_variant]. provider: openrouter (an image model) or runpod (Wonder's GPU service, when connected). You SEE it: check it is faithful.
+
+Arguments: `edition`* (string), `key`* (string), `kind`* (string: product|model), `prompt`* (string), `variant` (string), `provider` (string: openrouter|runpod), `model` (string), `refs` (array) (* required)
 
 ### `product_remove`
 Remove a product from the edition (its assets stay in the store).

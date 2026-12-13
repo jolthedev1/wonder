@@ -38,7 +38,7 @@ def flat_lay(garment, color, plate, out, placement=None, size=(1000, 1100), scal
     yy = np.linspace(0, 1, H)[:, None, None]; xx = np.linspace(-1, 1, W)[None, :, None]
     shade = 1 - 0.10 * yy - 0.10 * xx ** 2 + _fabric(size)[..., None] * 0.07
     base = col[None, None, :] * shade
-    cx, cy, mw, mh = PLACEMENTS[garment][placement or next(iter(PLACEMENTS[garment]))]
+    cx, cy, mw, mh = PLACEMENTS[garment].get(placement) or next(iter(PLACEMENTS[garment].values()))     # an unknown placement for this garment: its main one
     p = Image.open(plate).convert("RGBA"); r = min(mw * scale / p.width, mh * scale / p.height); p = p.resize((max(1, int(p.width * r)), max(1, int(p.height * r))), Image.LANCZOS)
     layer = Image.new("RGBA", size, (0, 0, 0, 0)); layer.paste(p, (int(cx - p.width / 2), int(cy - p.height / 2)), p)
     la = np.asarray(layer, np.float32) / 255; a = la[..., 3:4]

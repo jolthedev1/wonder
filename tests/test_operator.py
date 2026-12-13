@@ -183,7 +183,7 @@ def test_notion_snapshot_is_versioned_and_routes_tasks(tmp_path):
 def test_toolkit_registry_is_generated_and_complete():
     r = toolkit.registry(); names = {t["name"] for t in r["tools"]}
     assert names == set(toolkit.REG) and all(t["fixture_tested"] for t in r["tools"]), [t["name"] for t in r["tools"] if not t["fixture_tested"]]
-    assert {t["name"] for t in r["tools"] if t["cost"] != "free"} == {"image_generate", "image_edit", "critique", "film_make"}
+    assert {t["name"] for t in r["tools"] if t["cost"] != "free"} == {"image_generate", "image_edit", "critique", "film_make", "render_make"}
     committed = json.loads(toolkit.REGISTRY_JSON.read_text()); assert {t["name"] for t in committed["tools"]} == names, "run: python -m wonder.toolkit registry"
     assert all(t["live_verified"] == "not applicable (local code)" or isinstance(t["live_verified"], (dict, str)) for t in r["tools"])
 
