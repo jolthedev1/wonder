@@ -1,8 +1,0 @@
-{
- "operation": "collectionCreate",
- "input": {
-  "title": "Fixture Edition",
-  "handle": "edition-000",
-  "descriptionHtml": "<p>Concise context goes here.</p>"
- }
-}

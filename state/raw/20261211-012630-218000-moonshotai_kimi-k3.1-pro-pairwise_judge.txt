@@ -1,3 +1,0 @@
-finish_reason=stop
----
-{"reason":"A turns an ordinary cookery school into an instantly legible, quietly moving ritual about home, departure and care for a stranger; the pie-and-keys exchange has narrative charm and could sustain many varied scenes. B is warm and easy to understand, but cooking a friend’s favourite dish feels closer to a pleasant supper-club premise than an extraordinary editorial world.","verdict":"a"}

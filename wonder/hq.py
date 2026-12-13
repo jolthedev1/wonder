@@ -63,16 +63,6 @@ def next_action(eid):
     dec = lambda t: (st["decisions"].get(t) or {})
     if st["open_refinements"]:
         return f"{st['open_refinements']} refinement request(s) waiting for Wonder's agents"
-    if ed.get("kind") == "ideas":
-        n, m = len(ed.get("ideas", [])), len([k for k in st["decisions"] if k.startswith("idea:")])
-        return f"Mark the anonymous premises ({m} of {n} marked); results are revealed afterwards" if m < n else "All marked: ask Wonder to reveal which models and methods your taste favoured"
-    if ed.get("kind") in ("pitches", "worlds"):
-        n = len(ed.get("selected") or ed.get("pitches") or [])
-        if not st["decisions"]:
-            return "Review the proposals and tell Wonder which excite you (approve / reject / request change)"
-        if not any(v["verdict"] == "approve" and not v["stale"] for v in st["decisions"].values()):
-            return "No proposal approved yet: next step is a revised creative round (needs your spend authorisation)"
-        return "A proposal is approved: authorise the next production stage"
     if ed.get("operator") and ed.get("stage") == "proposal":
         v = ed.get("validation") or {}
         return ("Review the proposal; select it for production when you are ready" if v.get("ok", True) else f"Proposal has {len(v.get('blockers', []))} blocking problem(s): see the Review Pack")
@@ -96,10 +86,8 @@ def overview():
         try:
             ed = json.loads(p.read_text()); eid = p.parent.name
             thumb = None
-            for cand in [(ed.get("hero") or [{}])[0].get("file") if ed.get("hero") else None,
-                         next(iter((next(iter((ed.get("visuals") or {}).values()), {}).get("img") or {}).values()), None) if ed.get("visuals") else None,
-                         ((ed.get("pitches") or [{}])[0].get("img") or {}).get("hero") if ed.get("pitches") else None]:
-                if cand: thumb = f"/editions/{eid}/{cand}"; break
+            cand = (ed.get("hero") or [{}])[0].get("file") if ed.get("hero") else None
+            if cand: thumb = f"/editions/{eid}/{cand}"
             out.append({"id": eid, "title": ed.get("title", eid), "kind": ed.get("kind", "edition"), "status": ed.get("status", ""), "operator": bool(ed.get("operator")), "stage": ed.get("stage"), "updated": p.stat().st_mtime,
                         "spend": (ed.get("costs") or {}).get("total_usd"), "next": next_action(eid) if (p.parent / "edition.json").exists() else "",
                         "pack": (p.parent / "review-pack.html").exists(), "thumb": thumb})
@@ -151,60 +139,3 @@ def target_assets(eid, target):
     if t.startswith("product:"): k = t.split(":", 1)[1]; return [i for i in (f"{k}_plate", f"{k}_mockup", f"{k}_onbody") if i in S.ids()]
     stem = Path(t).stem
     return [stem] if stem in S.ids() else []
-
-
-def propose_change(eid, text, target=None):
-    """Turn a plain-language owner request into a TARGETED change plan (a model call by the art director role; costs a few cents under an authorised stage, nothing otherwise). The plan lists which asset briefs
-    change and how, what must be preserved, and the rebuild set with an estimated cost: the owner confirms before anything is rebuilt. If the request is ambiguous the plan carries a question instead of guesses."""
-    from . import crew
-    S = _store(eid); ids = target_assets(eid, target) if target else [i for i in S.ids() if S.asset(i)["kind"] not in ("identity", "mood")]
-    if not ids: raise ValueError("unknown target")
-    ctx = {i: {k: v for k, v in S.asset(i)["brief"].items() if k not in ("variants",)} for i in ids[:14]}
-    r = crew.call("change_planner", "OWNER CHANGE REQUEST. Decide which of these assets' briefs must change, and how: change only what the request needs and PRESERVE everything else (the owner's wording overrides the keep-best rule). "
-                  "Return JSON {\"targets\": [{\"asset\": id, \"brief_patch\": {field: new value}, \"reason\": \"\"}], \"preserve\": [...], \"question\": null or a clarifying question if the request is ambiguous}.\n\n"
-                  f"REQUEST: {str(text)[:800]}\n\nASSET BRIEFS: {json.dumps(ctx)[:7000]}", edition=eid)
-    tg = [t for t in r.get("targets", []) if t.get("asset") in S.ids() and isinstance(t.get("brief_patch"), dict)]
-    plan = [{"asset": t["asset"], "brief_patch": t["brief_patch"], "reason": t.get("reason", ""), **change_plan(eid, t["asset"], text)} for t in tg]
-    rebuild = sorted({i for p in plan for i in p["rebuild"]})
-    return {"request": text, "question": r.get("question"), "preserve": r.get("preserve", []), "plan": plan, "rebuild": rebuild, "estimated_cost_usd": round(sum(p["estimated_cost_usd"] for p in plan), 2), "applied": False}
-
-
-def apply_proposal(eid, proposal, confirm=False, cap_usd=3.0):
-    """Apply a confirmed proposal: patch briefs (each patch recorded as an owner decision), then rebuild only stale assets within an ADDITIONAL cap. Not confirmed = nothing changes."""
-    if not confirm: return {**proposal, "applied": False}
-    S = _store(eid)
-    for p in proposal["plan"]:
-        a = S.asset(p["asset"])
-        if not a: continue
-        S.put_asset(p["asset"], a["kind"], {**a["brief"], **p["brief_patch"], "owner_request": proposal["request"]}, a["parents"], a.get("soft_parents", ()), department=a.get("department"))
-        S.decide(p["asset"], "owner_change", proposal["request"], by="owner", patch=p["brief_patch"])
-    return apply_change(eid, proposal["plan"][0]["asset"] if proposal["plan"] else "", proposal["request"], confirm=True, cap_usd=cap_usd, _already_patched=True) if proposal["plan"] else {"applied": True, "rebuilt": False}
-
-
-def apply_change(eid, aid, instruction, confirm=False, cap_usd=2.0, _already_patched=False):
-    """With confirm=True: record the owner instruction, update the brief, and rebuild ONLY stale assets under a bounded budget. Owner instruction overrides the keep-best rule: the newest version becomes head.
-    Spending still needs an authorised stage; without one the rebuild is refused by the guard and the asset is left pending (instruction recorded)."""
-    plan = change_plan(eid, aid, instruction)
-    if not confirm: return {**plan, "applied": False}
-    from . import engine
-    S = _store(eid); a = S.asset(aid); instr = " ".join(str(instruction).split())[:1000]
-    if not _already_patched: S.put_asset(aid, a["kind"], {**a["brief"], **({"prompt": a["brief"]["prompt"] + f" OWNER REQUEST: {instr}"} if "prompt" in a["brief"] else {}), "owner_request": instr}, a["parents"], a.get("soft_parents", ()), department=a.get("department"))
-    if not _already_patched: S.decide(aid, "owner_change", instr, by="owner")
-    from . import llm
-    e = engine.Engine(eid, cap_usd=llm.spent_upper(llm.stage_now() if hasattr(llm, 'stage_now') else ('mock' if llm.mock() else os.environ.get('WONDER_STAGE', 'none')), edition=eid) + cap_usd, root=_edir(eid).parent)   # cap_usd is ADDITIONAL to what the edition already spent
-    try: e._build_all()
-    except Exception as ex: return {**plan, "applied": True, "rebuilt": False, "error": f"{type(ex).__name__}: {str(ex)[:200]}"}
-    vs = [v for v in S.versions(aid) if v.get("file")]          # only versions that have media
-    if vs and S.head(aid)["n"] != vs[-1]["n"]:
-        S.set_head(aid, vs[-1]["n"], "owner instruction overrides keep-best", by="owner"); S.set_status(aid, "held", "owner-forced version: not yet judged by a critic")
-        try: e._build_all()                 # descendants rebuild from the overridden head
-        except Exception as ex: return {**plan, "applied": True, "rebuilt": False, "error": f"{type(ex).__name__}: {str(ex)[:200]}"}
-    from . import assemble; assemble.build(e)
-    return {**plan, "applied": True, "rebuilt": True}
-
-
-def proposals_pick(eid, world_id):
-    d = _edir(eid); st = json.loads((d / "engine_state.json").read_text())
-    if not any(p["world"]["id"] == world_id for p in st.get("identities", [])): raise ValueError("unknown proposal")
-    st["pick"] = world_id; st["pick_source"] = "owner via HQ"; tmp = d / f"engine_state.{os.getpid()}.tmp"; tmp.write_text(json.dumps(st, indent=1)); tmp.replace(d / "engine_state.json")
-    return {"picked": world_id, "next": "authorise the production stage and cap, then run the engine"}

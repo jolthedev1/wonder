@@ -1,3 +1,0 @@
-finish_reason=stop
----
-{"reason":"A is tender and immediately legible, with a nice exacting-school premise, but its domestic staircase scene is visually modest and the world feels comparatively narrow for an editorial edition. B is much stronger artistically and commercially: the stork checking into a grand hotel communicates the whole extraordinary situation at once, while migration offers rich variation in guests, rooms, service, rituals and objects, with sophisticated humour and broad charm. Its self-correcting description is unpolished, but the underlying concept has considerably greater spectacle, depth and apparel potential.","verdict":"b"}

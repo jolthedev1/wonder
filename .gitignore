@@ -24,3 +24,5 @@ knowledge/register.json.lock
 knowledge/notion.tmp/
 knowledge/notion.old/
 backups/
+state/raw/
+state/trace_noedition/

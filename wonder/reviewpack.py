@@ -48,7 +48,7 @@ def money(v):
 def blocks(ed):
     """Return [(section_title, [block...])]. Block = ('p',text) ('img',relpath,caption) ('table',[[..]]) ('note',text) ('list',[..]) ('h',text)"""
     S = []
-    status = ed.get("status") or ("PITCH (preliminary concept, not a produced edition)" if ed.get("kind") == "pitches" else "")
+    status = ed.get("status") or ""
     # 1 The edition
     b = [("note", f"{ed.get('label', '')} {status}".strip())] if (ed.get("label") or status) else []
     for k, t in [("premise", "Premise"), ("overview", "Overview"), ("rationale", "Creative rationale"), ("consumer_experience", "Intended consumer experience"),
@@ -175,118 +175,11 @@ def blocks(ed):
     return S
 
 
-def pitch_sections(ed):
-    """Pitch boards (kind='pitches'): same block vocabulary, one section per miniature pitch, plus batch judgments and costs."""
-    S = []
-    c = ed.get("costs", {})
-    S.append(("Overview", [("note", "Preliminary creative pitches, not produced editions. Images are cheap exploration renders; lettering is deliberately absent (applied by code later). "
-                                    f"Spend ${c.get('total_usd', 0):.2f} of ${c.get('cap_usd', 0):.2f} authorised.")]))
-    v2 = {p["seed"]: p for p in ed.get("pitches_v2", [])}
-    verdicts = {}
-    for rnd in ("round1",):
-        for m, r in (ed.get("critics", {}).get(rnd) or {}).items():
-            for lab, v in r.get("pitches", {}).items():
-                verdicts.setdefault(lab, []).append((v.get("verdict", ""), v.get("assessment", "")))
-    for i, p in enumerate(ed["pitches"], 1):
-        a = p["apparel"]; lab = f"P{i}"
-        b = [("note", p.get("tagline", "")), ("h", "Premise"), ("p", p["premise"]), ("h", "Overview"), ("p", p["overview"])]
-        if p["img"].get("hero"):
-            b.append(("img", p["img"]["hero"], "Hero image (round 1)"))
-        if p["img"].get("product"):
-            b.append(("img", p["img"]["product"], f"Apparel concept: {a['name']} ({a['product']}, {a['decoration']}): {a['graphic_description']}"))
-        b += [("h", "Art direction"), ("p", p["art_direction"]), ("palette", [c for c in p.get("palette", []) if isinstance(c, str) and _HEX.match(c)]), ("h", "Potential editorial scenes"), ("list", p["scenes"]),
-              ("h", "Motion / film potential"), ("p", p["motion"]), ("h", "Chapter Barrier idea"), ("p", p["barrier"])]
-        if p["seed"] in v2:
-            q = v2[p["seed"]]
-            b.append(("h", "Refined after criticism"))
-            b.append(("p", q.get("changes", "")))
-            for k, cap in (("hero", "Hero (refined)"), ("product", f"Apparel (refined): {q['apparel']['name']} ({q['apparel']['product']})")):
-                if q["img"].get(k): b.append(("img", q["img"][k], cap))
-        for j, (vd, asx) in enumerate(verdicts.get(lab, []), 1):
-            b.append(("h", f"Independent critic {j}: {vd}")); b.append(("p", asx))
-        S.append((f"{i}. {p['title']}", [("target", f"pitch:{safe_name(p['seed'])}", p["title"], "proposal")] + b))
-    cb = []
-    for rnd, per in ed.get("critics", {}).items():
-        if isinstance(per, dict):
-            for j, (m, r) in enumerate(per.items(), 1):
-                if isinstance(r, dict) and r.get("batch"):
-                    cb.append(("h", f"{rnd}, critic {j}")); cb.append(("p", r["batch"]))
-    if cb: S.append(("Batch judgments", cb))
-    if c:
-        S.append(("Spend", [("table", [["Discipline", "USD (verified from ledger)"]] + [[k, f"{v:.3f}"] for k, v in c["by_discipline"].items()] + [["TOTAL", f"{c['total_usd']:.3f}"]])]))
-    return S
-
-
-def _join(items):
-    items = [str(x).strip() for x in (items if isinstance(items, (list, tuple)) else [items]) if str(x).strip()]
-    return " ".join(x if x.endswith((".", "!", "?")) else x + "." for x in items) if any(x.endswith((".", "!", "?")) for x in items) else ", ".join(items)
-
-
-def world_sections(ed):
-    """Editorial-world proposals (kind='worlds'): per selected world the premise, world-building, hero + range scenes, 12-beat storyboard, apparel directions,
-    Barrier idea, blind comprehension read and critic judgment; then the editor's notes on every world and spend."""
-    c = ed.get("costs", {})
-    S = [("Overview", [("note", "Preliminary editorial-world proposals: storyboards plus a few cheap visual explorations, not produced editions. "
-                                f"Spend ${c.get('total_usd', 0):.2f} of ${c.get('cap_usd', 0):.2f} authorised.")])]
-    worlds = {w["id"]: w for w in ed.get("worlds", [])}
-    for wid in ed.get("selected", []):
-        try:
-            w, v = worlds[wid], ed["visuals"][wid]
-            b = [("h", "The world"), ("p", f"{w['premise']}"), ("p", f"Familiar: {w['familiar']}  |  Extraordinary: {w['extraordinary']}"),
-                 ("p", f"Inhabitants: {w['inhabitants']}"), ("p", "Environments: " + _join(w["environments"])),
-                 ("p", "Rituals: " + _join(w["rituals"])), ("p", "Objects: " + _join(w["objects"]))]
-            for k, cap in (("hero", "Hero"), ("scene1", "Range scene 1"), ("scene2", "Range scene 2"), ("scene3", "Range scene 3"), ("barrier", "Chapter Barrier thumbnail (lettering applied later by code)")):
-                if v["img"].get(k): b.append(("img", v["img"][k], cap))
-            bl = ed.get("blind", {}).get(wid)
-            if bl: b += [("h", "Blind read of the hero (a reader shown only the image)"), ("p", f"{bl.get('description', '')} Unclear: {bl.get('unclear', '')} Legibility: {bl.get('legibility', '?')}/5")]
-            b += [("h", "Editorial storyboard (12 beats)"), ("list", w["beats"]), ("h", "Apparel directions"),
-                  ("table", [["Category", "Idea", "Decoration", "Placement", "Scale", "Colourway"]] + [[a.get("category", ""), a.get("idea", ""), a.get("decoration", ""), a.get("placement", ""), a.get("scale", ""), a.get("colorway", "")] for a in w["apparel"]]),
-                  ("h", "Chapter Barrier direction"), ("p", w["barrier"])]
-            cr = (ed.get("critic", {}).get("worlds") or {}).get(wid)
-            if cr: b += [("h", f"Independent critic: {cr.get('verdict', '')}"), ("p", cr.get("assessment", ""))]
-            S.append((f"{wid}: {w['name']}", [("target", f"world:{safe_name(wid)}", w["name"], "proposal")] + b))
-        except (KeyError, TypeError) as e:
-            S.append((f"{wid}", [("note", f"incomplete world data ({e})")]))
-    eb = [("p", ed.get("editor", {}).get("batch", ""))] + [("p", f"{k}: {v}") for k, v in (ed.get("editor", {}).get("notes") or {}).items()]
-    if ed.get("critic", {}).get("batch"): eb += [("h", "Critic on the batch"), ("p", ed["critic"]["batch"])]
-    S.append(("Editor and critic notes on the whole batch", eb))
-    if c: S.append(("Spend", [("table", [["Discipline", "USD (verified from ledger)"]] + [[k, f"{v:.3f}"] for k, v in c.get("by_discipline", {}).items()] + [["TOTAL", f"{c.get('total_usd', 0):.3f}"]])]))
-    return S
-
-
-def proposal_sections(ed):
-    """Proposals (kind='proposals'): the strongest 1-3 editions as they would sit on the REAL profile (phone size first, then full size), each preview piece with its editorial purpose,
-    the art direction and the curator's and profile critic's reasons; then spend. The owner judges the publication as a whole, not isolated mood sheets."""
-    c = ed.get("costs", {}); S = [("Overview", [("note", ed.get("status", "") + f". Spend ${c.get('spent_usd', 0):.2f} of ${c.get('cap_usd', 0):.2f} for this run.")])]
-    for p in ed.get("proposals", []):
-        pr = p.get("profile") or {}; idn = p.get("identity") or {}
-        b = [("target", f"world:{safe_name(p['id'])}", p.get("name", p["id"]), "proposal"), ("p", str(p.get("premise", "")))]
-        if pr.get("phone"): b.append(("img", pr["phone"], "The profile at phone size, with the other proposals and the owner's reference editions as neighbours"))
-        if pr.get("full"): b.append(("img", pr["full"], "The same profile at full size"))
-        b += [("h", f"Art direction: {idn.get('name', '')}"), ("p", str(idn.get("argument", ""))), ("h", "Why it was chosen"), ("p", str(p.get("why_this_identity", "")))]
-        for x in p.get("preview", []):
-            if x.get("file"): b.append(("img", x["file"], f"{x.get('tile')}: {x.get('purpose', '')}. Without it: {x.get('if_removed', '')}. Presentation: {(x.get('presentation') or {}).get('mode', '')}"))
-        S.append((f"{p['id']}: {p.get('name', '')}", b))
-    if ed.get("audit_sample"): S.append(("Audit sample (premises not selected)", [("list", [f"{a['id']}: {a.get('premise', '')}" for a in ed["audit_sample"]])]))
-    return S
-
-
-def ideas_sections(ed):
-    b = [("note", ed.get("status", ""))]
-    for i in ed.get("ideas", []):
-        b += [("target", f"idea:{safe_name(i['id'])}", i["id"], "idea"), ("p", i.get("premise", "")), ("p", "Image: " + str(i.get("image", "")))]
-    return [("Premises", b)]
-
-
 SLUGS = ["edition", "apparel", "artwork", "barrier", "media", "grid", "schedule", "storefront", "economics", "criticism"]
 
 
 def sections(ed):
     try:
-        if ed.get("kind") == "worlds": return world_sections(ed)
-        if ed.get("kind") == "proposals": return proposal_sections(ed)
-        if ed.get("kind") == "ideas": return ideas_sections(ed)
-        if ed.get("kind") == "pitches": return pitch_sections(ed)
         out = []
         for title, bl in blocks(ed):
             m = re.match(r"(\d+)\.", title)
@@ -315,9 +208,7 @@ document.querySelectorAll(".bar").forEach(function(bar){var t=bar.dataset.t,k=ba
 function paint(){var d=S.decisions[t];st.textContent=d?(d.verdict+(d.stale?" (stale: edition changed since)":"")+(d.note?": "+d.note:"")):"no decision yet";st.className="st "+(d&&!d.stale?d.verdict:"")}
 var st=document.createElement("span");
 function dec(v,ask){return function(){var n="";if(ask){n=prompt(ask)||"";if(!n)return}
-if(v==="refine"&&S.v2){post("/api/propose",{edition:E,text:n,target:t}).then(function(p){if(p.error){alert(p.error);return}if(p.question){alert("Wonder asks: "+p.question);return}
-var msg="Wonder would change: "+p.plan.map(function(x){return x.asset+" ("+x.reason+")"}).join("; ")+"\nRebuild: "+p.rebuild.join(", ")+"\nEstimated cost: $"+p.estimated_cost_usd+" (guard-enforced)\nProceed?";
-if(confirm(msg))post("/api/apply",{edition:E,proposal:p,confirm:true}).then(function(r){alert(r.error||"Rebuilt; reload to see the new version")})});return}
+if(v==="refine"){post("/api/creative-feedback",{edition:E,text:n,target:t}).then(function(r){alert(r.error||"Sent to Wonder's director: it will make a new version beside this one. Follow it in HQ, Studio.")});post("/api/decision",{edition:E,target:t,verdict:v,note:n}).then(function(r){if(r.target){S.decisions[t]=r;paint()}});return}
 if(v==="approve"&&S.v2)post("/api/approve",{edition:E,asset:t});post("/api/decision",{edition:E,target:t,verdict:v,note:n}).then(function(r){if(r.target){S.decisions[t]=r;paint()}})}}
 bar.appendChild(btn("Approve",dec("approve"),"ok"));bar.appendChild(btn("Reject",dec("reject","Why not?")));bar.appendChild(btn("Request change",dec("refine","What should change?")));bar.appendChild(st);
 if(k==="product"){var key=t.split(":")[1],i=document.createElement("input");i.placeholder="Paste Shopify product URL or ID once created in Apliiq";i.value=(S.links[key]||{}).handle||(S.links[key]||{}).id||"";

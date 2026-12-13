@@ -173,26 +173,20 @@ SEED = [  # (id, title, kind, status, lesson from Notion page 11 / 01, where the
     ("ref-001", "The Antarctic Open", "reference", "owner-approved reference", "Familiar golf, charming penguins, premium miniature embroidery", "knowledge/references", ["knowledge/references/editions/ref-001_*", "knowledge/references/brief_p1_1.jpg"]),
     ("ref-002", "Another Saturday", "reference", "owner-approved reference", "Ordinary lunar lawn care, immediately readable", "knowledge/references", ["knowledge/references/editions/ref-002_*", "knowledge/references/brief_p6_6.jpg"]),
     ("ref-003", "Winter Break", "reference", "owner-approved reference", "Polar bear leisure, aspirational setting", "knowledge/references", ["knowledge/references/editions/ref-003_*", "knowledge/references/brief_p6_5.jpg"]),
-    ("tidal-laundry", "Tidal Laundry", "exploration", "rejected", "Too quiet/conceptual", "editions/bakeoff-1", ["knowledge/references/negative/editorial_photo__*", "knowledge/references/negative/raster_illustration__*", "knowledge/references/negative/apparel_graphic__*"]),
-    ("savile-row-octopus", "The Savile Row Octopus", "exploration", "rejected", "Confusing, contrived or thin", "editions/stage2-pitches (S18)", ["editions/stage2-pitches/assets/S18_*"]),
-    ("cloud-herding", "The Cloud Herding Championships", "exploration", "rejected", "Confusing, contrived or thin; hard to read", "editions/stage2-pitches (S24)", ["editions/stage2-pitches/assets/S24_*"]),
-    ("lighthouse-regatta", "The Lighthouse Regatta", "exploration", "rejected", "Confusing, contrived or thin; hard to read", "editions/stage2-pitches (S13)", ["editions/stage2-pitches/assets/S13_*"]),
-    ("autumn-crew", "The Autumn Crew", "exploration", "rejected", "Confusing, contrived or thin", "editions/stage2-pitches (S16)", ["editions/stage2-pitches/assets/S16_*"]),
-    ("last-stop-before-saturn", "Last Stop Before Saturn", "exploration", "held", "Mixed, not approved: recognizable world; execution insufficient", "editions/stage2-pitches (S10)", ["editions/stage2-pitches/assets/S10_*"]),
-    ("volcano-lido", "The Volcano Lido", "exploration", "held", "Mixed, not approved: recognizable world; execution insufficient", "editions/stage2-pitches (S04)", ["editions/stage2-pitches/assets/S04_*"]),
-    ("top-floor", "Top Floor", "exploration", "exploratory", "Not selected: editorial mechanics improved, taste not proven", "editions/stage3-worlds (P14)", ["editions/stage3-worlds/assets/P14_*"]),
-    ("small-captains", "The Small Captains", "exploration", "exploratory", "Not selected: editorial mechanics improved, taste not proven", "editions/stage3-worlds (P15)", ["editions/stage3-worlds/assets/P15_*"]),
-    ("ice-road-caravan", "The Ice Road Caravan", "exploration", "exploratory", "Not selected: editorial mechanics improved, taste not proven", "editions/stage3-worlds (P42)", ["editions/stage3-worlds/assets/P42_*"]),
-    ("daily-loaf", "The Daily Loaf", "exploration", "retired", "Retired: repetitive, insufficiently premium, filler", "editions/edition-002 (P003)", ["editions/edition-002/assets/mood_P003*"]),
-    ("club-sleeper", "The Club Sleeper", "exploration", "retired", "Retired: repetitive, insufficiently premium, filler", "editions/edition-002 (P005)", ["editions/edition-002/assets/mood_P005*"]),
-    ("ocean-limited", "The Ocean Limited", "exploration", "retired", "Retired: repetitive, insufficiently premium, filler", "editions/edition-001, edition-002 (P006)", ["editions/edition-002/assets/mood_P006*"]),
+    ("tidal-laundry", "Tidal Laundry", "exploration", "rejected", "Too quiet/conceptual", "retired archive (tag pre-cleanup-2026-12-12)", ["knowledge/references/negative/editorial_photo__*", "knowledge/references/negative/raster_illustration__*", "knowledge/references/negative/apparel_graphic__*"]),
+    ("savile-row-octopus", "The Savile Row Octopus", "exploration", "rejected", "Confusing, contrived or thin", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("cloud-herding", "The Cloud Herding Championships", "exploration", "rejected", "Confusing, contrived or thin; hard to read", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("lighthouse-regatta", "The Lighthouse Regatta", "exploration", "rejected", "Confusing, contrived or thin; hard to read", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("autumn-crew", "The Autumn Crew", "exploration", "rejected", "Confusing, contrived or thin", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("last-stop-before-saturn", "Last Stop Before Saturn", "exploration", "held", "Mixed, not approved: recognizable world; execution insufficient", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("volcano-lido", "The Volcano Lido", "exploration", "held", "Mixed, not approved: recognizable world; execution insufficient", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("top-floor", "Top Floor", "exploration", "exploratory", "Not selected: editorial mechanics improved, taste not proven", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("small-captains", "The Small Captains", "exploration", "exploratory", "Not selected: editorial mechanics improved, taste not proven", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("ice-road-caravan", "The Ice Road Caravan", "exploration", "exploratory", "Not selected: editorial mechanics improved, taste not proven", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("daily-loaf", "The Daily Loaf", "exploration", "retired", "Retired: repetitive, insufficiently premium, filler", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("club-sleeper", "The Club Sleeper", "exploration", "retired", "Retired: repetitive, insufficiently premium, filler", "retired archive (tag pre-cleanup-2026-12-12)", []),
+    ("ocean-limited", "The Ocean Limited", "exploration", "retired", "Retired: repetitive, insufficiently premium, filler", "retired archive (tag pre-cleanup-2026-12-12)", []),
 ]
-
-
-def _stage3_names():
-    """Check the stage3 world ids against their names in the repository (the seed must point at the right files)."""
-    f = ROOT / "editions" / "stage3-worlds" / "edition.json"
-    return {w["id"]: w.get("name") for w in json.loads(f.read_text()).get("worlds", [])} if f.exists() else {}
 
 
 def seed():

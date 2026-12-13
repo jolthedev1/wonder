@@ -339,7 +339,7 @@ async function more() {
   app.innerHTML = `<section class="page-head"><h1>The house</h1></section><div class="more-grid">
     <a href="#/calendar">Publication calendar <span>schedules</span></a><a href="#/performance">Performance <span>observed results</span></a>
     <a href="#/register">Edition Register <span>history &amp; lessons</span></a><a href="#/settings">Settings &amp; integrations <span>models, budgets, access</span></a>
-    <a href="#/software">Notes for Claude Code <span>software feedback</span></a><a href="/studio-v1.html">Classic Studio <span>previous HQ</span></a></div>`;
+    <a href="#/software">Notes for Claude Code <span>software feedback</span></a></div>`;
 }
 async function calendar() {
   const rows = await api("/api/calendar"); const by = {};

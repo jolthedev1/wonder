@@ -1,0 +1,2 @@
+{"_doc": "Editions retired by the owner (2026-12-12: 'get rid of anything placeholder or legacy'). The repository no longer has them (git tag pre-cleanup-2026-12-12 does). At boot the cloud copy moves any of these from its volume into <volume>/.retired/ (kept, not deleted).",
+ "editions": ["bakeoff-1", "edition-001", "edition-002", "fixture-001", "ideation-bench", "mock-001", "season-001", "stage2-pitches", "stage3-worlds"]}

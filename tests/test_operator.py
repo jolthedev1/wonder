@@ -190,8 +190,10 @@ def test_toolkit_registry_is_generated_and_complete():
 
 def test_register_seed_links_real_files_and_patch_for_notion():
     seeded = {e["id"]: e for e in register.entries()}
-    for k in ("ref-001", "ref-002", "ref-003", "tidal-laundry", "volcano-lido", "top-floor", "ocean-limited"):
+    for k in ("ref-001", "ref-002", "ref-003", "tidal-laundry"):                        # owner references keep their pictures
         assert seeded[k]["images"] and all((ROOT / f).exists() for f in seeded[k]["images"]), k
+    for k in ("volcano-lido", "top-floor", "ocean-limited"):                            # retired explorations keep their lessons, not dead links
+        assert seeded[k]["creative"]["lessons"] and all((ROOT / f).exists() for f in seeded[k]["images"]), k
     assert seeded["ref-001"]["status"] == "owner-approved reference" and seeded["tidal-laundry"]["status"] == "rejected"
     register.update("x-test", title="X", status="exploratory", creative={"lessons": "y"}); register.learn("a lesson", label="verified result")
     f = register.patch(); txt = (ROOT / f).read_text() if (ROOT / f).exists() else (register.PATCHES / Path(f).name).read_text()

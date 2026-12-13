@@ -1,3 +1,0 @@
-[spent $0.776 of $5.00]
-[spent $0.867 of $5.00]
-winner I anthropic/claude-fable-5.2

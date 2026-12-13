@@ -130,3 +130,15 @@ def test_later_images_add_new_editions_and_spend_but_never_overwrite(tmp_path):
     assert (data / "editions" / "a" / "draft.json").read_text() == "volume-a"
     assert (data / "editions" / "b" / "draft.json").read_text() == "image-b"
     assert (data / "ledger.jsonl").read_text().splitlines() == ['{"cost": 1}', '{"cost": 2}', '{"cost": 3}']
+
+
+def test_retired_editions_leave_the_volume_but_are_kept(tmp_path):
+    root, data = tmp_path / "img", tmp_path / "vol"
+    (root / "editions" / "old-1").mkdir(parents=True); (root / "editions" / "old-1" / "draft.json").write_text("{}")
+    (root / "editions" / "new-1").mkdir(parents=True)
+    cloud.prepare(data, root)
+    root2 = tmp_path / "img2"; (root2 / "editions" / "new-1").mkdir(parents=True); (root2 / "knowledge").mkdir()
+    (root2 / "knowledge" / "retired.json").write_text(json.dumps({"editions": ["old-1", "../etc"]}))
+    r = cloud.prepare(data, root2)
+    assert r["retired"] == ["old-1"] and not (data / "editions" / "old-1").exists() and (data / ".retired" / "old-1" / "draft.json").exists()
+    assert (data / "editions" / "new-1").exists()

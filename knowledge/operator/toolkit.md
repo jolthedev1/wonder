@@ -4,39 +4,39 @@ Generated from the code, tests and spend ledger by `python -m wonder.toolkit reg
 
 | Tool | Cost | Model (settings.json) | Fixture-tested | Live-verified | Code |
 | --- | --- | --- | --- | --- | --- |
-| `knowledge_index` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:195` |
-| `knowledge_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:207` |
-| `knowledge_search` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:219` |
-| `references` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:233` |
-| `register_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:253` |
-| `register_update` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:272` |
-| `lesson_record` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:282` |
-| `inspect` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:290` |
-| `edition_create` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:317` |
-| `edition_update` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:337` |
-| `edition_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:349` |
-| `image_generate` | paid | bytedance-seed/seedream-5-5 | yes | not yet: no real call on record | `wonder/toolkit.py:371` |
-| `image_edit` | paid | microsoft/mai-image-2.7 | yes | not yet: no real call on record | `wonder/toolkit.py:379` |
-| `image_finish` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:386` |
-| `choose_version` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:398` |
-| `set_status` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:403` |
-| `place` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:410` |
-| `barrier_make` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:438` |
-| `profile_render` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:460` |
-| `critique` | paid | google/gemini-4-neon | yes | not yet: no real call on record | `wonder/toolkit.py:479` |
-| `garments_search` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:496` |
-| `garment_check` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:505` |
-| `artwork_prepare` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:512` |
-| `type_artwork` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:522` |
-| `product_define` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:531` |
-| `product_remove` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:549` |
-| `film_make` | paid when method='generate' | google/veo-3.1-lite | yes | not yet: no real call on record | `wonder/toolkit.py:555` |
-| `sound_make` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:570` |
-| `film_finish` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:578` |
-| `edition_validate` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:589` |
-| `edition_build` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:595` |
-| `spend_status` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:602` |
-| `analytics_summary` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:609` |
+| `knowledge_index` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:189` |
+| `knowledge_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:201` |
+| `knowledge_search` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:213` |
+| `references` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:227` |
+| `register_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:247` |
+| `register_update` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:266` |
+| `lesson_record` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:276` |
+| `inspect` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:284` |
+| `edition_create` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:311` |
+| `edition_update` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:331` |
+| `edition_read` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:343` |
+| `image_generate` | paid | bytedance-seed/seedream-5-5 | yes | 3 calls, last 2026-12-12 | `wonder/toolkit.py:365` |
+| `image_edit` | paid | microsoft/mai-image-2.7 | yes | not yet: no real call on record | `wonder/toolkit.py:373` |
+| `image_finish` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:380` |
+| `choose_version` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:392` |
+| `set_status` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:397` |
+| `place` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:404` |
+| `barrier_make` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:432` |
+| `profile_render` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:454` |
+| `critique` | paid | google/gemini-4-neon | yes | 1 calls, last 2026-12-12 | `wonder/toolkit.py:473` |
+| `garments_search` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:490` |
+| `garment_check` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:509` |
+| `artwork_prepare` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:516` |
+| `type_artwork` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:526` |
+| `product_define` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:535` |
+| `product_remove` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:553` |
+| `film_make` | paid when method='generate' | google/veo-3.1-lite | yes | not yet: no real call on record | `wonder/toolkit.py:559` |
+| `sound_make` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:574` |
+| `film_finish` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:582` |
+| `edition_validate` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:593` |
+| `edition_build` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:599` |
+| `spend_status` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:606` |
+| `analytics_summary` | free |  | yes | not applicable (local code) | `wonder/toolkit.py:613` |
 
 ## Tools
 

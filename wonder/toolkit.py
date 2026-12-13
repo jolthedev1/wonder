@@ -157,15 +157,9 @@ def media_path(eid, ref):
         return p
     e, a = (ref.split(":", 1) if ":" in ref else (eid, ref))
     a, n = (a.split("@v", 1) if "@v" in a else (a, None))
-    S = Store(_edir(e) if _is_op(e) else _legacy(e)); p = S.path(_aid(a), int(n) if n else None)
+    S = Store(_edir(e)); p = S.path(_aid(a), int(n) if n else None)
     if not p: raise ToolError(f"asset '{ref}' has no media yet")
     return p
-
-
-def _legacy(e):
-    d = EDITIONS / str(e)
-    if not re.fullmatch(r"[\w.-]{1,80}", str(e)) or not (d / "store").exists(): raise ToolError(f"unknown edition {e}")
-    return d
 
 
 def _store(eid): return Store(_edir(eid))
@@ -495,11 +489,21 @@ def critique(ctx, edition, media, question):
 # ------------------------------------------------------------------ apparel
 @tool("garments_search", "Search the Apliiq catalogue (live API rows when imported, else public-page rows flagged unconfirmed). Returns blanks with colours, sizes, decoration services and price where known.",
       {"query": S_, "limit": I_})
-def garments_search(ctx, query="", limit=20):
+def garments_search(ctx, query="", limit=10):
+    """Compact rows (the live catalogue lists up to ~70 colours per blank): every word of the query must appear in the name, style or services."""
     from . import garments
-    q = str(query).lower(); rows = [r for r in garments.catalogue() if not q or q in json.dumps(r).lower()]
-    keep = ("name", "style", "manufacturer", "colors", "sizes", "services", "price_usd", "category", "fabric", "weight", "source", "confirmed")
-    return {"blanks": [{k: r.get(k) for k in keep} for r in rows[:int(limit)]], "note": "fields that are null are 'needs confirmation'; never fill them in"}
+    q = " ".join(re.findall(r"[a-z0-9]+", str(query).lower())); words = q.split()
+    def text(r): return " ".join(re.findall(r"[a-z0-9]+", " ".join([str(r.get("name")), str(r.get("style")), " ".join(r.get("services") or [])]).lower()))
+    rows = [r for r in garments.catalogue() if all(w in text(r).split() for w in words)]
+    rows.sort(key=lambda r: (q not in " ".join(re.findall(r"[a-z0-9]+", str(r.get("name")).lower())), not r.get("confirmed")))     # whole-phrase name matches, then confirmed rows, first
+    out = []
+    for r in rows[:max(1, min(int(limit), 25))]:
+        cols = r.get("colors") or []
+        out.append({"name": r.get("name"), "style": r.get("style"), "services": r.get("services"), "sizes": r.get("sizes"), "price_usd": r.get("price_usd"), "source": r.get("source"),
+                    "confirmed": r.get("confirmed"), "n_colors": len(cols), "colors": cols[:24], "more_colors": max(0, len(cols) - 24),
+                    "print_areas": [l.get("name") for l in (r.get("locations") or []) if isinstance(l, dict)]})
+    return {"blanks": out, "matches": len(rows), "note": "price_usd is the BLANK only (decoration and shipping: needs confirmation). Null = needs confirmation; never fill it in. "
+            "For a colour not listed here, garment_check(blank, technique, colour) confirms it."}
 
 
 @tool("garment_check", "Check a garment decision against supplier rules (blank exists, service offered, colour offered, colour count, text height, resolution). Blockers must be fixed.",

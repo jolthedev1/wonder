@@ -32,7 +32,7 @@ def _say(text, calls):
 
 def _blank(R):
     rows = (R.get("garments_search") or [{}])[-1].get("blanks") or []
-    return next((r["name"] for r in rows if any("dtg" in s.lower() for s in (r.get("services") or []))), rows[0]["name"] if rows else "unknown blank")
+    return next((r["name"] for r in rows if any(k in s.lower() for k in ("dtg", "digital print") for s in (r.get("services") or []))), rows[0]["name"] if rows else "unknown blank")
 
 
 def _edition_pieces(e, k):

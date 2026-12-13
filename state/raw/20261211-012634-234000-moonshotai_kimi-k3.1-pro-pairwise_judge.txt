@@ -1,3 +1,0 @@
-finish_reason=stop
----
-{"reason":"A transforms a universally recognisable institution into an instantly legible, charming spectacle, with striking scale and colour plus enough musicians, rituals, spectators and logistical details to sustain a varied edition. B is elegant and emotionally appealing, but an eclipse-timed wedding feels more familiar and centred on one hero image, with less visual surprise and editorial breadth.","verdict":"a"}

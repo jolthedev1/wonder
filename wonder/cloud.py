@@ -51,6 +51,20 @@ def _merge(rel, src, dst):
     return bool(add)
 
 
+def _retire(data, root):
+    """Editions the owner retired (knowledge/retired.json) leave the volume's editions/ for <volume>/.retired/: kept, never deleted, never shown."""
+    try: ids = json.loads((root / "knowledge" / "retired.json").read_text()).get("editions", [])
+    except (OSError, ValueError): return []
+    out = []
+    for i in ids:
+        src = data / "editions" / str(i)
+        if src.is_dir() and "/" not in str(i) and not str(i).startswith("."):
+            dst = data / ".retired" / str(i); dst.parent.mkdir(exist_ok=True)
+            if dst.exists(): dst = dst.with_name(f"{i}-{int(time.time())}")
+            shutil.move(str(src), str(dst)); out.append(str(i))
+    return out
+
+
 def prepare(data=None, root=ROOT):
     """Link every persistent path of the image into the volume. Idempotent; seeds the volume from the image only for paths the volume lacks."""
     data = Path(data or data_dir()); data.mkdir(parents=True, exist_ok=True); seeded, linked, merged = [], [], []
@@ -68,9 +82,10 @@ def prepare(data=None, root=ROOT):
             if _merge(rel, src, dst): merged.append(rel)
         if src.exists(): shutil.rmtree(src) if is_dir else src.unlink()
         src.parent.mkdir(parents=True, exist_ok=True); src.symlink_to(dst, target_is_directory=is_dir); linked.append(rel)
+    retired = _retire(data, root)
     m = data / MARK
     if not m.exists(): m.write_text(json.dumps({"created": time.strftime("%Y-%m-%dT%H:%M:%S"), "env": os.environ.get("WONDER_ENV", "")}))
-    return {"data": str(data), "seeded": seeded, "linked": linked, "merged": merged}
+    return {"data": str(data), "seeded": seeded, "linked": linked, "merged": merged, "retired": retired}
 
 
 # ------------------------------------------------------------------ sessions across restarts

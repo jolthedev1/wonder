@@ -156,13 +156,6 @@ class H(BaseHTTPRequestHandler):
             return self._send(404, {"error": str(e)})
         if path == "/api/dev/events": return self._events()
         if path == "/api/backup": return self._backup()
-        if path == "/api/ideation/reveal":
-            try:
-                from . import bench
-                return self._send(200, bench.reveal())
-            except (OSError, ValueError, KeyError):
-                return self._send(404, {"error": "no benchmark results yet"})
-        if path == "/api/overview": return self._send(200, hq.overview())
         if path.startswith("/api/state/"):
             try: return self._send(200, hq.state(path.split("/")[-1]))
             except ValueError: return self._send(404, {"error": "unknown edition"})
@@ -172,23 +165,10 @@ class H(BaseHTTPRequestHandler):
                 sid = path[len("/api/session/"):]
                 return self._send(200, {"session": operate.load(sid), "spent_usd": llm.spent_upper(session=sid), "events": operate.events(sid, int(q.get("since", 0)))})
             except ValueError: return self._send(404, {"error": "unknown session"})
-        if path == "/api/studio":
-            st = toolkit.settings(); stage = "mock" if llm.mock() else os.environ.get("WONDER_STAGE", "none"); caps = llm.authorized_caps()
-            from . import notion, register
-            return self._send(200, {"director": st["director"]["model"], "critic": st["critic"]["model"], "image": st["image"]["default"], "default_cap_usd": st["session"]["default_cap_usd"],
-                                    "stage": stage, "stage_cap_usd": caps.get(stage, 0.0), "stage_spent_usd": llm.spent_upper(stage), "mock": llm.mock(),
-                                    "notion": notion.status(), "register_entries": len(register.entries())})
-        if path == "/api/costs": return self._send(200, cost_summary())
-        if path.startswith("/api/edition/"): return self._file(EDITIONS, path[len("/api/edition/"):] + "/edition.json")
         if path.startswith("/brand/"): return self._file(ROOT / "brand", path[len("/brand/"):])
         if path.startswith("/editions/"): return self._file(EDITIONS, path[len("/editions/"):])
         if path.startswith("/knowledge/references/"): return self._file(ROOT / "knowledge" / "references", path[len("/knowledge/references/"):])
         if path == "/shop" or path.startswith("/shop/"): return self._shop(path)
-        if path.startswith("/api/feedback/"):
-            eid = path.split("/")[-1]
-            rows = [json.loads(l) for l in TASTE.read_text().splitlines()] if TASTE.exists() else []
-            return self._send(200, [r for r in rows if r["edition"] == eid])
-        if path in ("/legacy", "/ideas"): return self._file(VIEWER, path.lstrip("/") + ".html")
         self._file(VIEWER, "index.html" if path == "/" or not Path(path).suffix else path.lstrip("/"))
 
     def _shop(self, path):
@@ -240,7 +220,7 @@ class H(BaseHTTPRequestHandler):
             from . import notion
             try: return self._send(200, notion.sync())
             except Exception as e: return self._send(400, {"error": f"Notion sync failed: {type(e).__name__}: {str(e)[:300]}"})
-        if self.path in ("/api/decision", "/api/link", "/api/approve", "/api/revoke", "/api/change", "/api/pick", "/api/propose", "/api/apply"):
+        if self.path in ("/api/decision", "/api/link", "/api/approve"):
             return self._owner_action()
         if self.path != "/api/feedback":
             return self._send(404, {"error": "not found"})
@@ -283,11 +263,6 @@ class H(BaseHTTPRequestHandler):
                     try: out.append(hq.approve_asset(e, i, data.get("axis", "creative"), data.get("note", "")))
                     except ValueError as ex: errs.append(f"{i}: {ex}")
                 return self._send(200, {"approved": len(out), "skipped": errs})
-            if self.path == "/api/revoke": return self._send(200, hq.revoke_asset(e, a, data.get("axis", "creative"), data.get("note", "")))
-            if self.path == "/api/change": return self._send(200, hq.apply_change(e, a, data.get("instruction", ""), confirm=bool(data.get("confirm"))))
-            if self.path == "/api/propose": return self._send(200, hq.propose_change(e, str(data.get("text", ""))[:800], data.get("target")))
-            if self.path == "/api/apply": return self._send(200, hq.apply_proposal(e, data.get("proposal") or {}, confirm=bool(data.get("confirm"))))
-            if self.path == "/api/pick": return self._send(200, hq.proposals_pick(e, str(data.get("world", ""))[:60]))
             ed = hq._edir(data.get("edition"))
             return self._send(200, commerce.link(ed, str(data.get("product", ""))[:60], str(data.get("ref", ""))[:300]))
         except ValueError as e:
