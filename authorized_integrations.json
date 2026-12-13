@@ -1,0 +1,4 @@
+{
+ "_note": "Integrations the owner has authorised. notion_read: owner supplied the read-only Notion integration token, 2026-12-12.",
+ "notion_read": true
+}

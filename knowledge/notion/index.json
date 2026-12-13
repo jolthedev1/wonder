@@ -1,7 +1,7 @@
 {
- "revision": "ab50d2a5afc8",
- "captured": "2026-12-12T18:33:00.828Z",
- "source": "Notion web app (owner signed in), read-only page capture by Claude Code",
+ "revision": "56972496d17f",
+ "captured": "2026-12-12T16:31:57",
+ "source": "Notion API (read-only integration)",
  "root": "434066a544b4817ca161dfe58a1f3ecb",
  "pages": [
   {
@@ -9,130 +9,130 @@
    "title": "Wonder. | Creative & Operating Intelligence",
    "file": "knowledge/notion/00-home.md",
    "number": "00",
-   "last_edited": "2026-12-12T16:18:10.235Z",
-   "url": "https://app.notion.com/p/434066a544b4817ca161dfe58a1f3ecb",
-   "parent": "7a1066a544b481858a3500031948733e",
-   "sha256": "17678e1819486f7628f5bf35321e650a9c1361a87bd83874bf238a9c7f81d8f4"
+   "last_edited": "2026-12-12T16:18:00.000Z",
+   "url": "https://app.notion.com/p/Wonder-Creative-Operating-Intelligence-434066a544b4817ca161dfe58a1f3ecb",
+   "parent": "",
+   "sha256": "3185ef83155f6ddedf2175d40158eee9dca1767bdf66d6bdeb994a9c66f82f4d"
   },
   {
    "id": "434066a544b48156bc50f7fafa510eac",
    "title": "01. Brand, Taste & Creative Constitution",
    "file": "knowledge/notion/01-brand-taste-creative-constitution.md",
    "number": "01",
-   "last_edited": "2026-12-12T16:17:39.262Z",
-   "url": "https://app.notion.com/p/434066a544b48156bc50f7fafa510eac",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "e7360fe01d33317b3b31df2431adce633e472ee8589cffdea20710731c00dcf2"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/01-Brand-Taste-Creative-Constitution-434066a544b48156bc50f7fafa510eac",
+   "parent": "",
+   "sha256": "196ab357cd5ea50adcfd275245f1a754283f0e33cf32a1c9c2f58b37961d44ab"
   },
   {
    "id": "434066a544b481189d6ded9778e2c044",
    "title": "02. Creative Taxonomy | Ideas & Worlds",
    "file": "knowledge/notion/02-creative-taxonomy-ideas-worlds.md",
    "number": "02",
-   "last_edited": "2026-12-12T16:17:40.410Z",
-   "url": "https://app.notion.com/p/434066a544b481189d6ded9778e2c044",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "955cdb486f500c631d068e78ec826a61d66eeb4141ecab38206cdf1b10681267"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/02-Creative-Taxonomy-Ideas-Worlds-434066a544b481189d6ded9778e2c044",
+   "parent": "",
+   "sha256": "b44264b9e5620956060283c8c56132e37f91d12d683d895602457b3dd814fe47"
   },
   {
    "id": "434066a544b481718e11f5d99abe9bd2",
    "title": "03. Artistic Vocabulary & Visual Reference Library",
    "file": "knowledge/notion/03-artistic-vocabulary-visual-reference-library.md",
    "number": "03",
-   "last_edited": "2026-12-12T16:17:41.694Z",
-   "url": "https://app.notion.com/p/434066a544b481718e11f5d99abe9bd2",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "8939dd1c354f609684eb2734c71e49119c91bfbecbb970cc6c32647a00fd9b4d"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/03-Artistic-Vocabulary-Visual-Reference-Library-434066a544b481718e11f5d99abe9bd2",
+   "parent": "",
+   "sha256": "8ad3709b7dd7da48086b7f52a918ab2f6795dbf9f888ef070c98fdd174c640e5"
   },
   {
    "id": "434066a544b48192add9e09cc3812e9e",
    "title": "04. Editorial Formats & Mosaic Curation",
    "file": "knowledge/notion/04-editorial-formats-mosaic-curation.md",
    "number": "04",
-   "last_edited": "2026-12-12T16:17:43.082Z",
-   "url": "https://app.notion.com/p/434066a544b48192add9e09cc3812e9e",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "7cc5bc3d7bad942081d8ee97f9df31aba5cd1a583caf1d4a8250fc436fde89fe"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/04-Editorial-Formats-Mosaic-Curation-434066a544b48192add9e09cc3812e9e",
+   "parent": "",
+   "sha256": "183d108fd2c76eaadd8417d951f57c0269e6368b3801c881506efd9f958db43b"
   },
   {
    "id": "434066a544b48125a4a0fac32bb334d3",
    "title": "05. Task Playbooks | Agent Contracts",
    "file": "knowledge/notion/05-task-playbooks-agent-contracts.md",
    "number": "05",
-   "last_edited": "2026-12-12T16:16:14.839Z",
-   "url": "https://app.notion.com/p/434066a544b48125a4a0fac32bb334d3",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "faac7a4f4d4ef1e1d3127d1b3ccfa8d7b8fad8c0462b89541388f9e99158a98d"
+   "last_edited": "2026-12-12T16:16:00.000Z",
+   "url": "https://app.notion.com/p/05-Task-Playbooks-Agent-Contracts-434066a544b48125a4a0fac32bb334d3",
+   "parent": "",
+   "sha256": "72039285cefbf52d85da985678f73b217e9224ff05d4c62779bfda1e22d34d05"
   },
   {
    "id": "434066a544b481188dbdcfdd3afcdd90",
    "title": "06. Production Toolkit & Technical Architecture",
    "file": "knowledge/notion/06-production-toolkit-technical-architecture.md",
    "number": "06",
-   "last_edited": "2026-12-12T16:16:16.865Z",
-   "url": "https://app.notion.com/p/434066a544b481188dbdcfdd3afcdd90",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "46f60dd49611be46fca1c56ca75d79f4e653bf41db1845563449afe776981338"
+   "last_edited": "2026-12-12T16:16:00.000Z",
+   "url": "https://app.notion.com/p/06-Production-Toolkit-Technical-Architecture-434066a544b481188dbdcfdd3afcdd90",
+   "parent": "",
+   "sha256": "109ee6a083a2de36237ac1cb7c3f1b4a2ae729661ebf2d6243e200f93a6588d3"
   },
   {
    "id": "434066a544b481ac9dfae880259bafa1",
    "title": "07. Quality, Iteration & Autonomous Judgment",
    "file": "knowledge/notion/07-quality-iteration-autonomous-judgment.md",
    "number": "07",
-   "last_edited": "2026-12-12T16:17:44.371Z",
-   "url": "https://app.notion.com/p/434066a544b481ac9dfae880259bafa1",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "debbce1d12199511015c0ab2d5e90e958baf80d58d4dd39b04246cf0a85ecbc2"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/07-Quality-Iteration-Autonomous-Judgment-434066a544b481ac9dfae880259bafa1",
+   "parent": "",
+   "sha256": "d90b34c0032110664685fc98431780d0188e93570e143b742545e2b3acdc82bc"
   },
   {
    "id": "434066a544b4819f8848fc9a2be21aa4",
    "title": "08. Apparel, Apliiq & Manufacturing",
    "file": "knowledge/notion/08-apparel-apliiq-manufacturing.md",
    "number": "08",
-   "last_edited": "2026-12-12T16:17:45.602Z",
-   "url": "https://app.notion.com/p/434066a544b4819f8848fc9a2be21aa4",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "470d27f8eecd12ac027c1ac76d750057f38fd05790a0594ccc76676eaa232f28"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/08-Apparel-Apliiq-Manufacturing-434066a544b4819f8848fc9a2be21aa4",
+   "parent": "",
+   "sha256": "2a98fa4494173242d4eca30b828ae61dfadcecd5123c126ef03e4330ded9cf98"
   },
   {
    "id": "434066a544b48137a9fef3d11dda0ad5",
    "title": "09. Review Pack & Owner Experience",
    "file": "knowledge/notion/09-review-pack-owner-experience.md",
    "number": "09",
-   "last_edited": "2026-12-12T16:17:47.203Z",
-   "url": "https://app.notion.com/p/434066a544b48137a9fef3d11dda0ad5",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "9dcdf46d4472c09c2ab7b2b6cf2a17eda6642bea335199c7b13dc3581abe4c92"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/09-Review-Pack-Owner-Experience-434066a544b48137a9fef3d11dda0ad5",
+   "parent": "",
+   "sha256": "5a6699e901a27b559372ee88419b277c33d7d9a1da310b327c3f6df5ad18941e"
   },
   {
    "id": "434066a544b481728c4ec2adb4e091cd",
    "title": "10. Commerce, Publication & Performance",
    "file": "knowledge/notion/10-commerce-publication-performance.md",
    "number": "10",
-   "last_edited": "2026-12-12T16:17:48.414Z",
-   "url": "https://app.notion.com/p/434066a544b481728c4ec2adb4e091cd",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "a108e700577da453fb3f549095591c2f5b5a3f57ff042d762ab4c5e6ccc416e9"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/10-Commerce-Publication-Performance-434066a544b481728c4ec2adb4e091cd",
+   "parent": "",
+   "sha256": "7f56f852785ede28c4e0afbf63475a59b6ed59b6562de15b2b2ca26e7afdcc21"
   },
   {
    "id": "434066a544b481ee9407cd6ae7b90474",
    "title": "11. Edition Register | Finished Work & Anti-Repetition",
    "file": "knowledge/notion/11-edition-register-finished-work-anti-repetition.md",
    "number": "11",
-   "last_edited": "2026-12-12T16:17:49.996Z",
-   "url": "https://app.notion.com/p/434066a544b481ee9407cd6ae7b90474",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "6542295805ace4edc0c25e174b0d977a6a53456b68d81077ad101fd39daa6b2c"
+   "last_edited": "2026-12-12T16:17:00.000Z",
+   "url": "https://app.notion.com/p/11-Edition-Register-Finished-Work-Anti-Repetition-434066a544b481ee9407cd6ae7b90474",
+   "parent": "",
+   "sha256": "7a0f1075ee80684aabbc2f9f57b0f10751e1099295323b513e820012b6317687"
   },
   {
    "id": "434066a544b481469423c45ee8294987",
    "title": "12. Governance, Decisions & Knowledge Maintenance",
    "file": "knowledge/notion/12-governance-decisions-knowledge-maintenance.md",
    "number": "12",
-   "last_edited": "2026-12-12T16:16:18.605Z",
-   "url": "https://app.notion.com/p/434066a544b481469423c45ee8294987",
-   "parent": "434066a544b4817ca161dfe58a1f3ecb",
-   "sha256": "492efa305d1a791435e079b4a442f76a3dd36d3770cf6ee91e583e81ad4786db"
+   "last_edited": "2026-12-12T16:16:00.000Z",
+   "url": "https://app.notion.com/p/12-Governance-Decisions-Knowledge-Maintenance-434066a544b481469423c45ee8294987",
+   "parent": "",
+   "sha256": "b135c0f72281c046cbe295fb8b1abedb4da528f9636b4641d520761bad4a8149"
   }
  ],
  "routing": [
