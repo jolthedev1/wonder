@@ -1,0 +1,20 @@
+{
+ "id": "hero",
+ "kind": "still",
+ "head": 1,
+ "status": "pending",
+ "created": 1797123607.5155818,
+ "rights": {
+  "model_terms": "likely-ok, API terms unread",
+  "status": "experimental (not commercially cleared)"
+ },
+ "brief": {
+  "prompt": "Colour documentary photograph in the tradition of British flash reportage, medium format, direct on-camera fill flash in bright overcast summer daylight. An English village horticultural show on a mown green field: white canvas marquee and plain coloured bunting behind. In the centre of the frame sits a prize pumpkin the size of a small cottage, glossy deep orange, ribbed, its stalk as thick as a tree trunk, with a large red first-prize rosette (blank, no lettering) pinned to its side. A serious judge in a white coat and flat cap stands on a tall wooden stepladder leaning against the pumpkin, stretching a yellow tape measure across it and holding a clipboard. Beside the pumpkin stands the proud grower, a woman in her seventies in a hand-knitted cardigan and wellington boots, arms folded, quietly triumphant, looking at the camera. A few onlookers with teacups and a small terrier look on as if this is perfectly normal. Saturated colour: pumpkin orange, grass green, rosette red, white canvas, navy. Sharp, witty, affectionate, premium magazine feature. No text, no lettering, no signs.",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "refs": []
+ },
+ "brief_hash": "cb9618d6ace0d15c",
+ "parents": [],
+ "soft_parents": [],
+ "department": "operator"
+}

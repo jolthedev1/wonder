@@ -34,9 +34,26 @@ def data_dir():
 def cloud(): return bool(os.environ.get("WONDER_DATA"))
 
 
+MERGE = ("editions", "ledger.jsonl")   # after the first boot, the image may still ADD to these (never overwrite): editions made on the Mac, and their spend records
+
+
+def _merge(rel, src, dst):
+    """Add what the image has and the volume lacks. editions: whole edition folders the volume has no folder for. ledger: lines the volume lacks
+    (spend records only ever make the guard more cautious). Nothing on the volume is changed or removed."""
+    if rel == "editions":
+        new = [c for c in src.iterdir() if c.is_dir() and not (dst / c.name).exists()]
+        for c in new: shutil.copytree(c, dst / c.name)
+        return bool(new)
+    have = set(dst.read_text().splitlines()) if dst.exists() else set()
+    add = [l for l in src.read_text().splitlines() if l.strip() and l not in have]
+    if add:
+        with open(dst, "a") as f: f.write("".join(l + "\n" for l in add))
+    return bool(add)
+
+
 def prepare(data=None, root=ROOT):
     """Link every persistent path of the image into the volume. Idempotent; seeds the volume from the image only for paths the volume lacks."""
-    data = Path(data or data_dir()); data.mkdir(parents=True, exist_ok=True); seeded, linked = [], []
+    data = Path(data or data_dir()); data.mkdir(parents=True, exist_ok=True); seeded, linked, merged = [], [], []
     for rel in DATA_DIRS + DATA_FILES:
         src, dst = root / rel, data / rel; is_dir = rel in DATA_DIRS
         if src.is_symlink():
@@ -47,11 +64,13 @@ def prepare(data=None, root=ROOT):
             if src.exists():
                 (shutil.copytree if is_dir else shutil.copy2)(src, dst); seeded.append(rel)
             elif is_dir: dst.mkdir(parents=True)
+        elif src.exists() and rel in MERGE:
+            if _merge(rel, src, dst): merged.append(rel)
         if src.exists(): shutil.rmtree(src) if is_dir else src.unlink()
         src.parent.mkdir(parents=True, exist_ok=True); src.symlink_to(dst, target_is_directory=is_dir); linked.append(rel)
     m = data / MARK
     if not m.exists(): m.write_text(json.dumps({"created": time.strftime("%Y-%m-%dT%H:%M:%S"), "env": os.environ.get("WONDER_ENV", "")}))
-    return {"data": str(data), "seeded": seeded, "linked": linked}
+    return {"data": str(data), "seeded": seeded, "linked": linked, "merged": merged}
 
 
 # ------------------------------------------------------------------ sessions across restarts

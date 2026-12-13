@@ -112,3 +112,21 @@ def test_cloud_refuses_a_short_code(monkeypatch):
 def test_image_excludes_secrets():
     ignore = (Path(__file__).resolve().parent.parent / ".dockerignore").read_text().split()
     assert ".env" in ignore and ".env.*" in ignore and "secrets/" in ignore and ".git/" in ignore
+
+
+def test_later_images_add_new_editions_and_spend_but_never_overwrite(tmp_path):
+    root, data = tmp_path / "img", tmp_path / "vol"
+    (root / "editions" / "a").mkdir(parents=True); (root / "editions" / "a" / "draft.json").write_text("image-a")
+    (root / "ledger.jsonl").write_text('{"cost": 1}\n')
+    cloud.prepare(data, root)
+    (data / "editions" / "a" / "draft.json").write_text("volume-a")          # the cloud copy changed edition a
+    with open(data / "ledger.jsonl", "a") as f: f.write('{"cost": 2}\n')       # and spent in the cloud
+    root2 = tmp_path / "img2"                                                    # a new image: edition a (old), edition b (new), one more Mac spend
+    (root2 / "editions" / "a").mkdir(parents=True); (root2 / "editions" / "a" / "draft.json").write_text("image-a")
+    (root2 / "editions" / "b").mkdir(parents=True); (root2 / "editions" / "b" / "draft.json").write_text("image-b")
+    (root2 / "ledger.jsonl").write_text('{"cost": 1}\n{"cost": 3}\n')
+    r = cloud.prepare(data, root2)
+    assert set(r["merged"]) == {"editions", "ledger.jsonl"}
+    assert (data / "editions" / "a" / "draft.json").read_text() == "volume-a"
+    assert (data / "editions" / "b" / "draft.json").read_text() == "image-b"
+    assert (data / "ledger.jsonl").read_text().splitlines() == ['{"cost": 1}', '{"cost": 2}', '{"cost": 3}']

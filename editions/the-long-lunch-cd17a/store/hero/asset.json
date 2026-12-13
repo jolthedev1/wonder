@@ -1,0 +1,20 @@
+{
+ "id": "hero",
+ "kind": "still",
+ "head": 1,
+ "status": "pending",
+ "created": 1797123480.723719,
+ "rights": {
+  "model_terms": "likely-ok, API terms unread",
+  "status": "experimental (not commercially cleared)"
+ },
+ "brief": {
+  "prompt": "Editorial travel photograph, high oblique aerial view in warm late-afternoon Mediterranean light. One single, impossibly long dining table dressed in white linen runs continuously for miles through the landscape like a winding country road: it starts at a small honey-coloured hilltop village in the far distance, curves down through olive groves and vineyards, crosses a little stone bridge, and sweeps into the foreground where we can clearly see it is a lunch table: hundreds of guests of all ages seated on mismatched wooden chairs along both sides, plates of pasta, bowls of tomatoes, bread, carafes of wine, lemons, a child reaching across, someone standing to pour. The table is one unbroken white ribbon, the clear graphic subject of the frame. Deep cobalt sea visible on the horizon. Shot on medium-format colour film, rich saturated but natural colour (white linen, terracotta, olive green, cobalt, tomato red), long soft shadows, fine grain, real documentary believability, premium magazine feature. No text, no lettering, no logos.",
+  "model": "openai/gpt-image-2.6-sunburst",
+  "refs": []
+ },
+ "brief_hash": "dcedbc72ada0af3c",
+ "parents": [],
+ "soft_parents": [],
+ "department": "operator"
+}

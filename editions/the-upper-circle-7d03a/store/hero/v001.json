@@ -1,0 +1,23 @@
+{
+ "asset": "hero",
+ "n": 1,
+ "file": "v001.png",
+ "sha": "43312e394230fa168a6d01df8eacf4a09de04b7602a9c274afc1b0d17ce9660e",
+ "ts": 1797123570.269241,
+ "brief_hash": "cc685f44976f7023",
+ "parent_stamp": {},
+ "soft_stamp": {},
+ "model": "openai/gpt-image-2.6-sunburst",
+ "tool": "image",
+ "cost": 0.196475,
+ "estimated": false,
+ "verdict": null,
+ "notes": "",
+ "provenance": {
+  "prompt": "Cinematic editorial photograph inside a grand nineteenth-century opera house during a performance, photographed from across the auditorium. Curved tiers of gilded boxes with crimson velvet drapes and small brass lamps, filled with an elegant human audience in evening dress, all watching the stage attentively. In the centre box of the dress circle sit three real giraffes, entirely at home: their bodies seated behind the velvet balustrade, their long necks rising gracefully so that their heads are level with the tier above, where the human patrons calmly share the view with them. One giraffe wears a black bow tie, one a string of pearls, the third leans in slightly as if whispering. Nobody finds it unusual. Warm golden stage glow lighting the faces from the left, deep shadows, rich crimson and gold palette with black, shallow haze, real fur and velvet texture, shot on 35mm cinema film, composed like a still from a beautifully art-directed film. Deadpan, charming, sophisticated. No text, no lettering.",
+  "refs": [],
+  "params": {
+   "aspect_ratio": "3:4"
+  }
+ }
+}
