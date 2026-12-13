@@ -1,17 +1,16 @@
 # Wonder in the cloud
 
-**Status: prepared, NOT deployed.** No accounts exist yet, no hosting cost has been incurred, nothing has been sent anywhere.
-Deploying needs the owner's approval and the account steps in section 5.
+**Status: approved, not yet deployed.** The owner approved Railway Hobby (2026-12-12): ONE production environment, ONE volume, ONE OpenRouter key.
+Development stays on the Mac (fixtures + hot reload). Railway deploys from the GitHub repository's `main` branch. No other paid service.
 
 ## 1. Recommendation: Railway (Hobby plan)
 
 | | Railway, Hobby | Render |
 |---|---|---|
-| Fixed fee | $5/month, which includes $5 of usage | Starter instance $7/month **per service**: dev + prod = $14 |
+| Fixed fee | $5/month, which includes $5 of usage | Starter instance $7/month per service |
 | Usage | RAM $10/GB-month, CPU $20/vCPU-month, billed per minute; you pay for what idles, not for an instance size | fixed instance (512 MB, 0.5 CPU) |
 | Persistent disk | volume $0.15/GB-month; 5 GB maximum on Hobby (Pro: up to 1 TB) | $0.25/GB-month |
 | Backups | volume backups: daily (kept 6 days), weekly (27 days), monthly (89 days); restore is one click | automatic daily disk snapshots (kept at least 7 days) |
-| Dev + prod | environments in one project, each with its own volume, variables and GitHub branch | two separate services |
 | Deploy with a disk | a few seconds of downtime (no overlap with a volume) | the same (zero-downtime deploys are disabled when a disk is attached) |
 | HTTPS | automatic, on `*.up.railway.app` or your own domain | automatic |
 
@@ -33,7 +32,6 @@ iPhone (home-screen app) ──HTTPS──▶  Railway: service "wonder-hq", env
                                       variables      = OpenRouter key, access code, stage and cap; later Notion, Shopify, Apliiq, Meta
                                       ──▶ OpenRouter (all inference) · Notion (read-only) · later Shopify / Apliiq / Meta
 
-                                     the same again as environment "development" (branch dev), with its own volume, code and key
 ```
 
 - **No database, queue, worker service or GPU.** Sessions already persist after every step and every tool call (`sessions/<id>/messages.json`),
@@ -48,7 +46,7 @@ iPhone (home-screen app) ──HTTPS──▶  Railway: service "wonder-hq", env
 | Event | What Wonder does |
 |---|---|
 | Phone and Mac switched off | Nothing changes. Sessions run in the container and HQ shows their progress when you return. |
-| A new version is deployed | Railway sends SIGTERM. HQ asks every running session to pause at its next safe point (between steps or tool calls) and waits up to `RAILWAY_DEPLOYMENT_DRAINING_SECONDS`. The new container then resumes every session the update paused. The cost is a few seconds of downtime; a session that was mid-call repeats that one call. |
+| A new version is deployed | Railway sends SIGTERM. HQ asks every running session to pause at its next safe point (between steps or tool calls) and waits up to `RAILWAY_DEPLOYMENT_DRAINING_SECONDS`. The new container then resumes every session the update paused. The cost is a few seconds of downtime. A paid call that the update cut off is recorded in the ledger at its full reserved cost, so caps stay honest; after two such interruptions a session pauses for you instead of retrying. |
 | The container crashes or the host restarts | The restart policy starts it again. Sessions that were running resume from their last saved step, and the dead container's spend reservations are released. Sessions waiting for you, stopped by a cap, or finished stay as they were. |
 | You cancel a session | Same as today: it stops at its next step boundary. |
 | OpenRouter credit runs out | The session pauses ("OutOfCredits") and resumes when you press Resume. |
@@ -61,80 +59,72 @@ iPhone (home-screen app) ──HTTPS──▶  Railway: service "wonder-hq", env
   - After 8 wrong attempts from one address within 15 minutes, that address is blocked for 15 minutes. Every wrong attempt is also slowed.
 - **Nothing is public except the sign-in page and `/healthz`.** That includes media, the storefront preview, backups and every API. In the cloud
   there is no loopback exception. Writes must come from HQ's own origin. HSTS is on.
-- **Secrets are only in Railway's service variables**, per environment. They are never in git, the image (`.dockerignore` excludes `.env*`), HQ
+- **Secrets are only in Railway's service variables.** They are never in git, the image (`.dockerignore` excludes `.env*`), HQ
   pages or model prompts. The image runs as root because Railway volumes need it; there is nothing else in the container.
 - **Spend is controlled server-side, deterministically:**
   - `authorized.json` sets the authorised stage caps. It is in the image, so it changes only with a reviewed commit.
   - `WONDER_STAGE` and `WONDER_SPEND_CAP_USD` are service variables (the cap can only lower a stage cap).
   - Each session has its own cap.
   - The ledger and reservations are on the volume.
-  - Hard stop: give each environment its **own OpenRouter key with a credit limit** set on OpenRouter.
+  - Interrupted paid calls are never silently repeated: the reservation is settled at worst case on the next boot and shown in HQ.
+  - Optional hard stop: a credit limit on the OpenRouter key itself (set on OpenRouter).
 - **Commercial authorisation is unchanged.** Shopify, Apliiq and Meta writes still need `authorized_integrations.json` (a reviewed commit) and their
   tokens. None are set.
 - **Optional later:** a custom domain such as `hq.<your-domain>` (free on Railway), and Cloudflare Access in front if you ever want a second factor.
 
-## 5. Account setup the owner does (about 20 minutes)
+## 5. What the owner does (about 10 minutes, once)
 
-1. **GitHub**: create a free **private** repository (for example `wonder`). I will push the code to it. The `.env` file is never pushed.
-2. **Railway**: sign up, choose **Hobby ($5/month)**, and connect your GitHub account to Railway when asked (repository access: the Wonder repository only).
-3. **OpenRouter**: create two keys.
-   - "Wonder production": with the credit limit you want as the hard ceiling.
-   - "Wonder development": with a limit of $1–2, or none at all, since development runs in fixture mode.
-4. **Choose two access codes**: long passphrases, one for production and one for development.
-5. **Tell me when that's done.** I then create the project and environments, set the variables and volumes, deploy development first, and send you
-   both URLs.
-   - I can do this through the Railway dashboard in the browser pane while you're signed in, or with the Railway CLI on this Mac.
-   - You type the secret values into Railway yourself (OpenRouter keys, access codes, later tokens). I never handle them.
+Done already: the GitHub repository `jolthedev1/wonder` (private), the Railway Hobby account, connected to it.
 
-## 6. Railway settings (per environment)
+1. In Railway: **New project › Deploy from GitHub repo › `wonder`**. Railway finds the `Dockerfile` by itself.
+2. **Variables** (you type the secret ones; Claude Code never handles them):
+   - `OPENROUTER_API_KEY`: the existing Wonder key (secret).
+   - `WONDER_ACCESS_CODE`: a passphrase of 16+ characters (secret). This is your sign-in on the phone.
+   - the plain settings in section 6.
+3. **Volume**: right-click the service › Attach volume › mount path `/data`.
+4. **Settings**: healthcheck path `/healthz`; Networking › Generate domain. Turn on volume backups (daily + weekly).
+5. Open the domain on your iPhone, sign in, Share › Add to Home Screen.
 
-**Service**: deploy from the GitHub repository; builder: Dockerfile (detected automatically).
+Claude Code can do steps 1, 3 and 4 with you in the browser pane while you're signed in to Railway; step 2's secrets are always yours.
 
-| Setting | production | development |
-|---|---|---|
-| Branch | `main` | `dev` |
-| Volume | mount path `/data`, 5 GB | mount path `/data`, 1 GB |
-| Healthcheck path | `/healthz` | `/healthz` |
-| Restart policy | on failure | on failure |
-| Backups (volume) | daily + weekly | none needed |
-| Networking | generate a domain (or add `hq.<your-domain>`) | generate a domain |
+## 6. Railway settings
 
-**Variables** (the owner types the secret ones):
+| Setting | Value |
+|---|---|
+| Source | GitHub `jolthedev1/wonder`, branch `main`, builder Dockerfile |
+| Volume | mount path `/data` (Hobby maximum 5 GB) |
+| Healthcheck path | `/healthz` |
+| Restart policy | on failure |
+| Volume backups | daily + weekly |
+| Networking | generated `*.up.railway.app` domain (a custom domain later, free) |
 
-| Variable | production | development |
-|---|---|---|
-| `WONDER_ENV` | `production` | `development` |
-| `WONDER_ACCESS_CODE` | owner's passphrase (secret) | a different passphrase (secret) |
-| `OPENROUTER_API_KEY` | production key (secret) | development key (secret), or unset |
-| `WONDER_STAGE` | the authorised stage, e.g. `validation` | unset |
-| `WONDER_SPEND_CAP_USD` | optional extra ceiling | unset |
-| `WONDER_MOCK` | unset | `1` (fixture director, placeholder media, no spend) |
-| `WONDER_MOCK_CAP_USD` | unset | `1000` |
-| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `90` | `20` |
-| `NOTION_TOKEN` | read-only integration token (secret), when you create it | optional |
-| later: `SHOPIFY_*`, `APLIIQ_*`, `META_*` | only when each integration is authorised | never |
+| Variable | Value |
+|---|---|
+| `OPENROUTER_API_KEY` | the Wonder key (secret) |
+| `WONDER_ACCESS_CODE` | owner's passphrase, 16+ characters (secret) |
+| `WONDER_ENV` | `production` |
+| `WONDER_STAGE` | the authorised stage, e.g. `validation` |
+| `WONDER_SPEND_CAP_USD` | optional extra ceiling (can only lower the stage cap) |
+| `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `120` (time for sessions to pause cleanly; Railway's default is 0) |
+| `NOTION_TOKEN` | read-only integration token (secret), when you create it |
+| later: `SHOPIFY_*`, `APLIIQ_*`, `META_*` | only when each integration is authorised |
 
 `WONDER_DATA=/data` and `WONDER_HOST=0.0.0.0` are set in the Dockerfile. Railway sets `PORT`.
 
-## 7. Development and deployment workflow
+## 7. Change workflow
 
 ```
-you (iPhone, production HQ) ── More › Notes for Claude Code ──▶ note saved on the production volume
-Claude Code (Mac):  python -m wonder.cloud pull notes        ← reads your notes
-                    change code + tests  →  git push origin dev   → Railway deploys DEVELOPMENT (fixture mode)
-you: try it on the development URL on your phone, then say "ship it"
-Claude Code:        merge dev → main, git push                   → Railway deploys PRODUCTION
+you (iPhone) ── More › Notes for Claude Code ──▶ note saved on the volume
+Claude Code (Mac):  python -m wonder.cloud pull notes          ← reads your notes
+                    change code, try it locally: python -m wonder.dev (fixtures, live reload, no spend)
+                    tests pass  →  you say "ship it"  →  git push origin main  → Railway deploys
                     (running sessions pause at a safe point and resume by themselves)
                     python -m wonder.cloud done "<note time>" <release>   ← the note shows as done in HQ
 ```
 
-- **Two separate worlds.** Development has its own URL, access code, volume, OpenRouter key and data. It runs in fixture mode by default, and
-  HQ shows a green "Development" banner. Nothing you do there touches production.
-- **Production deploys only when you say so.** Settings › Access shows the running release (commit).
-- **Local HQ on the Mac stays.** `python -m wonder.dev` gives the instant-reload loop while I work. `python -m wonder.cloud pull backup` brings
-  production data to the Mac when a fix needs real data.
-- **Cost ledgers.** Once production is live, paid sessions run there only, so the stage caps keep one ledger. The Mac stays in fixture mode or
-  without a key.
+- **Production changes only when you say so.** Settings › Access shows the running release (commit).
+- **The Mac is the development environment.** It runs in fixture mode, or without a key, so all paid sessions and the one cost ledger live in
+  the cloud. `python -m wonder.cloud pull backup` brings production data to the Mac when a fix needs real data.
 
 ## 8. Backups and recovery
 
@@ -145,7 +135,7 @@ Claude Code:        merge dev → main, git push                   → Railway d
 | Mac copy | `python -m wonder.cloud pull backup` into `backups/` (gitignored) | the same |
 | Code | git (GitHub) + Railway keeps recent images; rollback = redeploy an earlier deployment | Railway › Deployments › Redeploy |
 
-**Full rebuild from nothing:** create a new environment, then upload a backup and unpack it into `/data` once. That takes one command over
+**Full rebuild from nothing:** create a new service with a new volume, then upload a backup and unpack it into `/data` once. That takes one command over
 `railway ssh`, or a new volume seeded from the image plus the restore command. Wiping a volume deletes its Railway backups, so keep a downloaded copy too.
 
 **Proposed later (needs approval):** an automatic nightly copy to off-site storage, such as Cloudflare R2 (10 GB free) or a Railway storage bucket.
@@ -166,16 +156,16 @@ Claude Code:        merge dev → main, git push                   → Railway d
 
 ## 10. Monthly cost estimate (Railway)
 
-| Item | Production | Development |
-|---|---|---|
-| Memory: HQ ~120 MB idle; a running session adds ~250 MB | ~$2–4 | ~$1.5 |
-| CPU: mostly waiting on OpenRouter | ~$0.5–2 | ~$0.3 |
-| Volume: 1–5 GB at $0.15 | ~$0.15–0.75 | ~$0.15 |
-| Volume backups (incremental) | ~$0.2–0.8 | — |
-| Egress: viewing media on the phone, ~10–30 GB at $0.05 | ~$0.5–1.5 | ~$0.1 |
-| **Usage** | **~$3.5–9** | **~$2** |
+| Item | Estimate |
+|---|---|
+| Memory: HQ ~120 MB idle; a running session adds ~250 MB | ~$2–4 |
+| CPU: mostly waiting on OpenRouter | ~$0.5–2 |
+| Volume: 1–5 GB at $0.15 | ~$0.15–0.75 |
+| Volume backups (incremental) | ~$0.2–0.8 |
+| Egress: viewing media on the phone, ~10–30 GB at $0.05 | ~$0.5–1.5 |
+| **Usage** | **~$3.5–9** |
 
-**Total: about $5–12 a month.** That is the $5 Hobby fee, which already includes $5 of usage, plus any usage above it. OpenRouter inference is
+**Total: about $5–9 a month.** That is the $5 Hobby fee, which already includes $5 of usage, plus any usage above it. OpenRouter inference is
 separate and stays under your caps.
 
 The 5 GB Hobby volume holds a lot of images, but film-heavy editions could fill it within months. HQ will show usage. The options then are Pro
@@ -184,8 +174,8 @@ The 5 GB Hobby volume holds a lot of images, but film-heavy editions could fill 
 ## 11. Caveats
 
 - A deploy means a few seconds when HQ doesn't answer (a volume prevents overlap). The iPhone app simply retries.
-- A session interrupted mid-call repeats that call after the update (at most one director step or one image or film).
+- A paid call cut off by an update is charged to the ledger at its reserved maximum (it may or may not have completed at OpenRouter); it is not retried more than once without you.
 - Railway is replacing its `railway.json` config-as-code with a newer "infrastructure as code" format, and the old files work only until
   2027-01-01. Wonder therefore uses no Railway config file: the four settings in section 6 live in the dashboard.
 - This setup has been simulated on the Mac but not run on Railway itself (no Docker here, no account). The Linux packages are confirmed
-  available. The first development deploy is the real test, and it costs nothing beyond the Hobby fee.
+  available. The first deploy is the real test; check `/healthz`, sign-in and one fixture-free page before running a paid session.

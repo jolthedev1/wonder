@@ -1,7 +1,7 @@
 {%- assign editions = shop.metaobjects.wonder_edition.values -%}
 {%- if editions.size > 1 -%}
 <section class="strip-s">
-  <div class="s-head"><h2 class="h2">{% if section.settings.heading != blank %}{{ section.settings.heading }}{% else %}{{ 'general.all_editions' | t }}{% endif %}</h2><a class="more" href="{{ routes.root_url }}pages/archive">{{ 'general.archive' | t }} →</a></div>
+  <div class="s-head"><h2 class="h2">{% if section.settings.heading != blank %}{{ section.settings.heading }}{% else %}{{ 'general.all_editions' | t }}{% endif %}</h2><a class="more" href="{{ routes.root_url }}pages/archive">{{ 'general.archive' | t }}</a></div>
   <div class="strip">{%- for edition in editions offset: 1 limit: 12 -%}{% render 'edition-card', edition: edition %}{%- endfor -%}</div>
 </section>
 {%- endif -%}

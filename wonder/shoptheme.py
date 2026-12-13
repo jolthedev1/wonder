@@ -82,7 +82,7 @@ def _edition_objects(eid, n):
     coll = {"title": ed.get("title", ""), "handle": handle, "url": f"{BASE}collections/{handle}", "description": f"<p>{_esc(ed.get('tagline') or '')}</p>" if ed.get("tagline") else "",
             "products": products, "metafields": {"wonder": {}}}
     entry = {"title": _f(ed.get("title", eid)), "number": _f(f"{num:03d}" if isinstance(num, int) else num), "subtitle": _f(ed.get("tagline")), "intro": _f(ed.get("premise")),
-             "story": _f(ed.get("overview")), "hero": _f(_img(u(hero), ed.get("title", ""))), "mosaic": _f([m for m in mosaic if m]), "credits": _f(None),
+             "story": _f(ed.get("overview")), "hero": _f(_img(u(hero), ed.get("title", ""))), "mosaic": _f([m for m in mosaic if m]), "credits": _f(""),
              "paper": _f(ident["paper"]), "ink": _f(ident["ink"]), "accent": _f(ident["accent"]), "collection": _f(coll), "release_date": _f(None), "sample": _f(False),
              "system": {"handle": handle, "type": "wonder_edition", "url": f"{BASE}editions/{handle}"},
              "_id": eid, "_approved": approved, "_fixture": fixture, "_stage": ed.get("stage"), "_updated": (EDITIONS / eid / "edition.json").stat().st_mtime}
@@ -98,7 +98,7 @@ def _samples():
     for i, r in enumerate(json.loads(f.read_text()) if f.exists() else []):
         tiles = [_img("/" + t, r["title"]) for t in r.get("tiles", [])]; h = _slug(r["title"])
         out.append({"title": _f(r["title"]), "number": _f("ref"), "subtitle": _f("Sample: an owner-approved reference edition, shown to judge the design"), "intro": _f(None), "story": _f(None),
-                    "hero": _f(tiles[0] if tiles else None), "mosaic": _f(tiles), "credits": _f(None), "paper": _f(None), "ink": _f(None), "accent": _f(None), "collection": _f(None),
+                    "hero": _f(tiles[0] if tiles else None), "mosaic": _f(tiles), "credits": _f(""), "paper": _f(None), "ink": _f(None), "accent": _f(None), "collection": _f(None),
                     "release_date": _f(None), "sample": _f(True), "system": {"handle": h, "type": "wonder_edition", "url": f"{BASE}editions/{h}"}, "_id": r["id"], "_approved": False, "_fixture": False, "_updated": 0})
     return out
 

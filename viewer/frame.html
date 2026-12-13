@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>frame</title>
+<style>html,body{margin:0;background:#111}iframe{border:0;display:block}</style>
+<!-- Design QA only (wonder/shots.py): shows an HQ or storefront page at an exact phone width, same origin. -->
+<iframe id="f"></iframe>
+<script>const q=new URLSearchParams(location.search),f=document.getElementById("f");f.width=q.get("w")||393;f.height=q.get("h")||852;f.src=q.get("src")||"/";</script>

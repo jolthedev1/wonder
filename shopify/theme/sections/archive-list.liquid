@@ -1,5 +1,5 @@
 <section class="archive">
-  <div class="page-head"><span class="kicker">{{ shop.name }}</span><h1 class="display">{{ 'archive.title' | t }}</h1><p class="lede">{% if page.content != blank %}{{ page.content | strip_html }}{% else %}{{ 'archive.intro' | t }}{% endif %}</p></div>
+  <div class="page-head"><h1 class="display">{{ 'archive.title' | t }}</h1><p class="lede">{% if page.content != blank %}{{ page.content | strip_html }}{% else %}{{ 'archive.intro' | t }}{% endif %}</p></div>
   <div class="egrid">{%- for edition in shop.metaobjects.wonder_edition.values -%}{% render 'edition-card', edition: edition %}{%- endfor -%}</div>
 </section>
 {% schema %}{"name": "Archive", "settings": []}{% endschema %}

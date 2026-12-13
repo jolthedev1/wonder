@@ -1,10 +1,10 @@
 [
   {"name": "theme_info", "theme_name": "Wonder", "theme_version": "0.1.0", "theme_author": "Wonder", "theme_documentation_url": "https://shopify.dev/docs/storefronts/themes", "theme_support_url": "https://help.shopify.com"},
   {"name": "Colours", "settings": [
-    {"type": "color", "id": "color_paper", "label": "Paper", "default": "#f7f2e9"},
-    {"type": "color", "id": "color_ink", "label": "Ink", "default": "#1b211d"},
-    {"type": "color", "id": "color_accent", "label": "Accent", "default": "#a4472b"},
-    {"type": "color", "id": "color_mute", "label": "Quiet text", "default": "#7d7668"}
+    {"type": "color", "id": "color_paper", "label": "Paper", "default": "#f4efe4"},
+    {"type": "color", "id": "color_ink", "label": "Ink", "default": "#16243d"},
+    {"type": "color", "id": "color_accent", "label": "Accent (edition numerals, links)", "default": "#2a6592"},
+    {"type": "color", "id": "color_mute", "label": "Quiet text", "default": "#5b6780"}
   ]},
   {"name": "Brand", "settings": [
     {"type": "text", "id": "tagline", "label": "Tagline", "default": "Conventional products. Unconventional imagination."},

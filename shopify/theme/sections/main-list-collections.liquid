@@ -1,5 +1,5 @@
 <section class="page">
-  <div class="page-head"><span class="kicker">{{ shop.name }}</span><h1 class="display">{{ 'general.shop' | t }}</h1></div>
+  <div class="page-head"><h1 class="display">{{ 'general.shop' | t }}</h1></div>
   <div class="egrid">
     {%- for c in collections -%}{%- if c.products_count > 0 -%}
     <a class="ecard reveal" href="{{ c.url }}"><div class="ecard-im">{%- if c.featured_image -%}{{ c.featured_image | image_url: width: 1000 | image_tag: loading: 'lazy', alt: c.title }}{%- endif -%}</div>

@@ -13,7 +13,7 @@
     {%- endform -%}
   </div>
   {%- endif -%}
-  <img class="ftr-mark" src="{{ 'wonder-wordmark.svg' | asset_url }}" alt="{{ shop.name }}" width="180" height="49" loading="lazy">
+  <img class="ftr-mark" src="{{ 'wonder-wordmark-reversed.svg' | asset_url }}" alt="{{ shop.name }}" width="180" height="49" loading="lazy">
   <p class="ftr-tag">{{ settings.tagline }}</p>
   <nav class="ftr-nav"><a href="{{ routes.root_url }}pages/archive">{{ 'general.archive' | t }}</a><a href="{{ routes.root_url }}blogs/journal">{{ 'general.journal' | t }}</a><a href="{{ routes.all_products_collection_url }}">{{ 'general.shop' | t }}</a><a href="{{ routes.root_url }}pages/about">{{ 'general.about' | t }}</a><a href="{{ routes.search_url }}">{{ 'general.search' | t }}</a><a href="{{ routes.account_url }}">{{ 'general.account' | t }}</a></nav>
   {%- if shop.policies.size > 0 -%}<nav class="ftr-pol" aria-label="{{ 'general.policies' | t }}">{%- for policy in shop.policies -%}<a href="{{ policy.url }}">{{ policy.title }}</a>{%- endfor -%}</nav>{%- endif -%}

@@ -1,6 +1,6 @@
 {%- assign here = metaobject.system.handle -%}
 <section class="strip-s">
-  <div class="s-head"><h2 class="h2">{{ 'general.all_editions' | t }}</h2><a class="more" href="{{ routes.root_url }}pages/archive">{{ 'general.archive' | t }} →</a></div>
+  <div class="s-head"><h2 class="h2">{{ 'general.all_editions' | t }}</h2><a class="more" href="{{ routes.root_url }}pages/archive">{{ 'general.archive' | t }}</a></div>
   <div class="strip">{%- for edition in shop.metaobjects.wonder_edition.values -%}{%- if edition.system.handle != here -%}{% render 'edition-card', edition: edition %}{%- endif -%}{%- endfor -%}</div>
 </section>
 {% schema %}{"name": "Other editions", "settings": []}{% endschema %}

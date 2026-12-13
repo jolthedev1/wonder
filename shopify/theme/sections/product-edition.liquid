@@ -1,7 +1,7 @@
 {%- assign e = product.metafields.wonder.edition.value -%}
 {%- if e -%}{%- assign c = e.collection.value -%}{%- if c -%}{%- if c.products.size > 1 -%}
 <section class="more" {% render 'edition-style', edition: e %}>
-  <div class="s-head"><h2 class="h2">{{ 'products.more_from' | t }} <em>{{ e.title.value }}</em></h2><a class="quiet" href="{{ e.system.url }}">{{ 'general.read_edition' | t }} →</a></div>
+  <div class="s-head"><h2 class="h2">{{ 'products.more_from' | t }} <em>{{ e.title.value }}</em></h2><a class="quiet" href="{{ e.system.url }}">{{ 'general.read_edition' | t }}</a></div>
   <div class="strip">{%- for p in c.products -%}{%- unless p.id == product.id -%}{% render 'product-card', product: p %}{%- endunless -%}{%- endfor -%}</div>
 </section>
 {%- endif -%}{%- endif -%}{%- endif -%}

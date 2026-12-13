@@ -1,7 +1,7 @@
 {%- assign e = collection.metafields.wonder.edition.value -%}
 <section class="coll" {% render 'edition-style', edition: e %}>
   <div class="page-head">
-    {%- if e -%}<a class="kicker" href="{{ e.system.url }}">{{ 'general.edition' | t }} {{ e.number.value }} · {{ e.title.value }}</a>{%- else -%}<span class="kicker">{{ shop.name }}</span>{%- endif -%}
+    {%- if e -%}<a class="kicker" href="{{ e.system.url }}">{{ 'general.edition' | t }} {{ e.number.value }}, {{ e.title.value }}</a>{%- endif -%}
     <h1 class="display">{{ collection.title }}</h1>
     {%- if collection.description != blank -%}<div class="lede">{{ collection.description }}</div>{%- endif -%}
   </div>

@@ -8,7 +8,7 @@
     {%- if product.images.size > 1 -%}<div class="dots" data-dots>{%- for img in product.images -%}<i{% if forloop.first %} class="on"{% endif %}></i>{%- endfor -%}</div>{%- endif -%}
   </div>
   <div class="prod-info">
-    {%- if e -%}<a class="kicker" href="{{ e.system.url }}">{{ 'products.from_edition' | t }} · {{ e.title.value }}</a>{%- endif -%}
+    {%- if e -%}<a class="kicker" href="{{ e.system.url }}">{{ 'products.from_edition' | t }} {{ e.title.value }}</a>{%- endif -%}
     <h1 class="prod-title">{{ product.title }}</h1>
     <div class="prod-price">{% render 'price', product: product %}</div>
     {%- form 'product', product, class: 'prod-form', data-product-form: '' -%}
@@ -21,7 +21,7 @@
       {%- endunless -%}
       <input type="hidden" name="id" value="{{ v.id }}" data-variant-id>
       <script type="application/json" data-variants>{{ product.variants | json }}</script>
-      <button class="btn block" type="submit" name="add"{% unless v.available %} disabled{% endunless %} data-add>{% if v.available %}{{ 'products.add' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif %}</button>
+      <button class="btn block buy" type="submit" name="add"{% unless v.available %} disabled{% endunless %} data-add>{% if v.available %}{{ 'products.add' | t }}{% else %}{{ 'products.sold_out' | t }}{% endif %}</button>
     {%- endform -%}
     <div class="rte prod-desc">{{ product.description }}</div>
     <details class="acc" open><summary>{{ 'products.details' | t }}</summary>
@@ -33,7 +33,7 @@
       </dl>
     </details>
   </div>
-  <div class="sticky-buy" data-sticky><span class="name">{{ product.title }}</span>{% render 'price', product: product %}<button class="btn" type="button" data-sticky-add{% unless v.available %} disabled{% endunless %}>{{ 'products.add' | t }}</button></div>
+  <div class="sticky-buy" data-sticky><span class="name">{{ product.title }}</span>{% render 'price', product: product %}<button class="btn buy" type="button" data-sticky-add{% unless v.available %} disabled{% endunless %}>{{ 'products.add' | t }}</button></div>
 </section>
 {%- if product.metafields.wonder.story.value != blank -%}<section class="story"><p class="story-intro">{{ product.metafields.wonder.story.value }}</p></section>{%- endif -%}
 {% schema %}{"name": "Product", "settings": []}{% endschema %}

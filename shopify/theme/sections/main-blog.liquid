@@ -1,5 +1,5 @@
 <section class="page journal">
-  <div class="page-head"><span class="kicker">{{ shop.name }}</span><h1 class="display">{{ blog.title }}</h1>{%- if section.settings.intro != blank -%}<p class="lede">{{ section.settings.intro }}</p>{%- endif -%}</div>
+  <div class="page-head"><h1 class="display">{{ blog.title }}</h1>{%- if section.settings.intro != blank -%}<p class="lede">{{ section.settings.intro }}</p>{%- endif -%}</div>
   {%- paginate blog.articles by 12 -%}
   <div class="jlist">
     {%- for article in blog.articles -%}

@@ -2,8 +2,8 @@
 {%- assign e = metaobject -%}
 <section class="ehero" {% render 'edition-style', edition: e %}>
   <div class="ehero-t">
-    <span class="kicker">{{ 'general.edition' | t }} {{ e.number.value }}{% if e.release_date.value %} · {{ e.release_date.value | date: '%B %Y' }}{% endif %}{% if e.sample.value %} · sample{% endif %}</span>
-    <h1 class="display">{{ e.title.value }}</h1>
+    <div class="ident"><span class="num" aria-hidden="true">{{ e.number.value | prepend: '00' | slice: -3, 3 }}</span><div><span class="kicker">{% if e.release_date.value %}{{ e.release_date.value | date: '%B %Y' }}{% endif %}{% if e.sample.value %} (sample){% endif %}</span>
+    <h1 class="display"><span class="sr">{{ 'general.edition' | t }} {{ e.number.value }}: </span>{{ e.title.value }}</h1></div></div>
     {%- if e.subtitle.value -%}<p class="lede">{{ e.subtitle.value }}</p>{%- endif -%}
   </div>
   {%- if e.hero.value -%}<div class="ehero-im">{{ e.hero.value | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', alt: e.title.value, sizes: '100vw' }}</div>{%- endif -%}
