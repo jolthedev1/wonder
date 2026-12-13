@@ -107,7 +107,8 @@ Claude Code can do steps 1, 3 and 4 with you in the browser pane while you're si
 | `WONDER_SPEND_CAP_USD` | optional extra ceiling (can only lower the stage cap) |
 | `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` | `120` (time for sessions to pause cleanly; Railway's default is 0) |
 | `NOTION_TOKEN` | read-only integration token (secret), when you create it |
-| later: `SHOPIFY_*`, `APLIIQ_*`, `META_*` | only when each integration is authorised |
+| later: `SHOPIFY_SHOP`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` (secret) | when Shopify writes are authorised: the Dev Dashboard app's ID and secret; Wonder exchanges them for 24-hour tokens |
+| later: `APLIIQ_*`, `META_*` | only when each integration is authorised |
 
 `WONDER_DATA=/data` and `WONDER_HOST=0.0.0.0` are set in the Dockerfile. Railway sets `PORT`.
 
@@ -148,7 +149,8 @@ Claude Code (Mac):  python -m wonder.cloud pull notes          ← reads your no
   - Wonder never writes to Notion.
 - **Shopify:**
   - The storefront is a Shopify theme (`shopify/theme/`), hosted by Shopify and independent of HQ. If HQ is down, the store is unaffected.
-  - HQ's release plan becomes real writes only with the owner's authorisation, a custom app's Admin API token in the production variables, and
+  - HQ's release plan becomes real writes only with the owner's authorisation, a Dev Dashboard app's client ID and secret in the production variables
+    (Shopify no longer issues permanent admin tokens for new apps; Wonder mints 24-hour tokens itself and renews them), and
     `shopify_write` in `authorized_integrations.json`.
   - Order and inventory webhooks would arrive at a dedicated `/hooks/shopify` endpoint that verifies Shopify's HMAC signature. Not built yet.
 - **Apliiq and Instagram (Meta):** the same pattern: token in production variables, authorisation flag in a reviewed commit, every call logged

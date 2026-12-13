@@ -3,10 +3,12 @@
  - write scope (shopify_write): ONLY targeted updates on products the owner has LINKED: productUpdate (copy, tags, SEO, status, metafields), productVariantsBulkUpdate (price on EXISTING variants by id), media append,
    collection create/add, metaobject upsert, and file hosting (stagedUploadsCreate + fileCreate) which also yields the public https URLs Apliiq and Instagram need.
  - never: productSet, product/variant delete, variant create/replace, SKU edits, orders. Every mutation passes forbidden() before it is sent; dry-run is the default; apply() needs confirm=True AND the shopify_write authorisation.
-Credentials (.env): SHOPIFY_SHOP (my-store.myshopify.com), SHOPIFY_ADMIN_TOKEN (private-app/custom-app token), optional SHOPIFY_API_VERSION. Request shapes follow the public Admin API docs and are verified on the first authorised read."""
-import json, os, re, time, uuid
+Credentials (.env): SHOPIFY_SHOP (my-store.myshopify.com) and EITHER SHOPIFY_CLIENT_ID + SHOPIFY_CLIENT_SECRET (an app made in Shopify's Dev Dashboard,
+the only kind Shopify allows since 2026: exchanged for a 24-hour access token with the client-credentials grant, cached in memory, renewed before it
+expires and once on a 401) OR a legacy SHOPIFY_ADMIN_TOKEN (admin-created custom app from before 2026); optional SHOPIFY_API_VERSION. Request shapes follow the public Admin API docs and are verified on the first authorised read."""
+import json, os, re, time, urllib.parse, uuid
 from pathlib import Path
-from . import commerce, integrations, pricing
+from . import commerce, integrations, llm, pricing
 
 ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN = ("productSet", "productVariantsBulkDelete", "productDelete", "productVariantDelete", "productVariantsBulkCreate", "orderCreate", "draftOrder", "inventoryAdjust")
@@ -30,16 +32,46 @@ def forbidden(query):
     if bad: raise integrations.NotAuthorised(f"forbidden Shopify operation: {bad}")
 
 
-def _endpoint():
-    shop = os.environ.get("SHOPIFY_SHOP"); tok = os.environ.get("SHOPIFY_ADMIN_TOKEN")
-    if not shop or not tok: raise integrations.NotAuthorised("SHOPIFY_SHOP / SHOPIFY_ADMIN_TOKEN not set in .env")
+_TOKEN = {"value": None, "expires": 0.0, "shop": None}
+RENEW_EARLY = 300         # seconds: renew a minted token five minutes before Shopify says it expires
+
+
+def configured():
+    """True when .env has a shop and a usable credential (either kind). Says nothing about authorisation."""
+    return bool(os.environ.get("SHOPIFY_SHOP") and (os.environ.get("SHOPIFY_ADMIN_TOKEN") or (os.environ.get("SHOPIFY_CLIENT_ID") and os.environ.get("SHOPIFY_CLIENT_SECRET"))))
+
+
+def _token(scope="shopify_read", fresh=False):
+    """The Admin API access token: the legacy static token if set, else a client-credentials token minted from the Dev Dashboard app's ID and secret."""
+    if os.environ.get("SHOPIFY_ADMIN_TOKEN"): return os.environ["SHOPIFY_ADMIN_TOKEN"]
+    shop, cid, sec = os.environ.get("SHOPIFY_SHOP"), os.environ.get("SHOPIFY_CLIENT_ID"), os.environ.get("SHOPIFY_CLIENT_SECRET")
+    if not (shop and cid and sec): raise integrations.NotAuthorised("SHOPIFY_SHOP and SHOPIFY_CLIENT_ID + SHOPIFY_CLIENT_SECRET (or a legacy SHOPIFY_ADMIN_TOKEN) are not set in .env")
+    if not fresh and _TOKEN["value"] and _TOKEN["shop"] == shop and time.time() < _TOKEN["expires"] - RENEW_EARLY: return _TOKEN["value"]
+    form = urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": cid, "client_secret": sec}).encode()
+    st, js = integrations.call(scope, "POST", f"https://{shop}/admin/oauth/access_token", headers={"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}, body=form)
+    if st != 200 or not isinstance(js, dict) or not js.get("access_token"):
+        raise RuntimeError(f"Shopify refused the app credentials ({st}): {integrations.scrub(str(js)[:200])}. Check the app is released and installed on {shop}.")
+    integrations.remember_secret(js["access_token"])
+    _TOKEN.update(value=js["access_token"], shop=shop, expires=time.time() + float(js.get("expires_in") or 86399), scope=js.get("scope", ""))
+    return _TOKEN["value"]
+
+
+def _endpoint(scope="shopify_read", fresh=False):
+    shop = os.environ.get("SHOPIFY_SHOP")
+    if not shop: raise integrations.NotAuthorised("SHOPIFY_SHOP is not set in .env")
+    tok = "fixture-token" if llm.mock() else _token(scope, fresh)
     return f"https://{shop}/admin/api/{os.environ.get('SHOPIFY_API_VERSION', API_VERSION)}/graphql.json", {"X-Shopify-Access-Token": tok}
 
 
 def gql(query, variables=None, write=False):
     forbidden(query)
-    url, hdr = _endpoint()
-    st, js = integrations.call("shopify_write" if write else "shopify_read", "POST", url, headers=hdr, body={"query": query, "variables": variables or {}}, write=write)
+    scope = "shopify_write" if write else "shopify_read"
+    if not llm.mock() and not integrations.authorised(scope): raise integrations.NotAuthorised(f"integration '{scope}' is not authorised (authorized_integrations.json)")
+    url, hdr = _endpoint(scope)
+    st, js = integrations.call(scope, "POST", url, headers=hdr, body={"query": query, "variables": variables or {}}, write=write)
+    if st == 401 and not os.environ.get("SHOPIFY_ADMIN_TOKEN") and not llm.mock():          # token revoked or expired early: mint once more, retry once
+        url, hdr = _endpoint(scope, fresh=True)
+        st, js = integrations.call(scope, "POST", url, headers=hdr, body={"query": query, "variables": variables or {}}, write=write)
     if st != 200 or not isinstance(js, dict): raise RuntimeError(f"Shopify {st}: {integrations.scrub(str(js)[:200])}")
     if js.get("errors"): raise RuntimeError("Shopify GraphQL errors: " + integrations.scrub(json.dumps(js["errors"])[:300]))
     return js["data"]

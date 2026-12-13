@@ -25,8 +25,15 @@ def authorised(scope):
     except (OSError, ValueError): return False
 
 
+_MINTED = set()           # short-lived secrets obtained at run time (e.g. Shopify's 24-hour access tokens); scrubbed like .env secrets
+
+
+def remember_secret(value):
+    if value: _MINTED.add(str(value))
+
+
 def secret_values():
-    return [v for k, v in os.environ.items() if v and len(v) > 6 and any(t in k for t in ("KEY", "SECRET", "TOKEN"))]
+    return [v for k, v in os.environ.items() if v and len(v) > 6 and any(t in k for t in ("KEY", "SECRET", "TOKEN"))] + sorted(_MINTED, key=len, reverse=True)
 
 
 def scrub(text):
