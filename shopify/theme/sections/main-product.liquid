@@ -8,7 +8,7 @@
     {%- if product.images.size > 1 -%}<div class="dots" data-dots>{%- for img in product.images -%}<i{% if forloop.first %} class="on"{% endif %}></i>{%- endfor -%}</div>{%- endif -%}
   </div>
   <div class="prod-info">
-    {%- if e -%}<a class="kicker" href="{{ e.system.url }}">{{ 'products.from_edition' | t }} {{ e.title.value }}</a>{%- endif -%}
+    {%- if e -%}<a class="kicker" href="{{ e.system.url }}">{{ 'products.from_edition' | t }} <em>{{ e.title.value }}</em></a>{%- endif -%}
     <h1 class="prod-title">{{ product.title }}</h1>
     <div class="prod-price">{% render 'price', product: product %}</div>
     {%- form 'product', product, class: 'prod-form', data-product-form: '' -%}

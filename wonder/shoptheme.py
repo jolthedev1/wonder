@@ -97,7 +97,7 @@ def _samples():
     out = []
     for i, r in enumerate(json.loads(f.read_text()) if f.exists() else []):
         tiles = [_img("/" + t, r["title"]) for t in r.get("tiles", [])]; h = _slug(r["title"])
-        out.append({"title": _f(r["title"]), "number": _f("ref"), "subtitle": _f("Sample: an owner-approved reference edition, shown to judge the design"), "intro": _f(None), "story": _f(None),
+        out.append({"title": _f(r["title"]), "number": _f(""), "subtitle": _f("An owner-approved reference edition, shown here to judge the design."), "intro": _f(""), "story": _f(""),
                     "hero": _f(tiles[0] if tiles else None), "mosaic": _f(tiles), "credits": _f(""), "paper": _f(None), "ink": _f(None), "accent": _f(None), "collection": _f(None),
                     "release_date": _f(None), "sample": _f(True), "system": {"handle": h, "type": "wonder_edition", "url": f"{BASE}editions/{h}"}, "_id": r["id"], "_approved": False, "_fixture": False, "_updated": 0})
     return out
@@ -226,8 +226,8 @@ def _banner(eds, current):
     if not real: return "Local theme preview. No editions by Wonder's director yet: the archive shows labelled samples."
     e = next((x for x in real if x["_id"] == current), real[0])
     state = "approved by the owner" if e["_approved"] else "not approved for release"
-    fx = " · FIXTURE content (scripted, placeholder pictures)" if e["_fixture"] else ""
-    return f"Local theme preview · not the live store · front page shows “{_esc(e['title']['value'])}” ({state}){fx} · prices and sizes need supplier confirmation"
+    fx = ". Demo content: scripted text, placeholder pictures" if e["_fixture"] else ""
+    return f"Local preview, not the live store. The front page shows “{_esc(e['title']['value'])}” ({state}){fx}. Prices and sizes need supplier confirmation."
 
 
 def preview(path, query=""):

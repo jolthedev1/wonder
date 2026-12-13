@@ -136,7 +136,7 @@ def settings():
         {"name": "Notion", "role": "institutional guidance (read-only snapshot)", "connected": notion.status().get("present"), "authorised": bool(granted.get("notion_read")),
          "note": "snapshot " + str(notion.status().get("revision")) + ("; automatic sync needs a read-only integration token" if not present("NOTION_TOKEN") else "")},
         {"name": "Shopify", "role": "storefront and checkout", "connected": present("SHOPIFY_ADMIN_TOKEN") or (present("SHOPIFY_CLIENT_ID") and present("SHOPIFY_CLIENT_SECRET")), "authorised": bool(granted.get("shopify_write")), "note": "local theme preview only; no live writes"},
-        {"name": "Apliiq", "role": "garments, decoration and fulfilment", "connected": present("APLIIQ_API_KEY") or present("APLIIQ_APP_KEY"), "authorised": bool(granted.get("apliiq_write")), "note": "catalogue from public pages; supplier facts need confirmation"},
+        {"name": "Apliiq", "role": "garments, decoration and fulfilment", "connected": present("APLIIQ_APP_ID") and present("APLIIQ_SHARED_SECRET"), "authorised": bool(granted.get("apliiq_read")), "note": ("live catalogue read; designs need separate write authorisation" if granted.get("apliiq_read") else "catalogue from public pages; supplier facts need confirmation")},
         {"name": "Instagram (Meta)", "role": "publication", "connected": present("META_ACCESS_TOKEN"), "authorised": bool(granted.get("meta_publish")), "note": "schedules are dry runs"},
     ]
     stage = "mock" if llm.mock() else os.environ.get("WONDER_STAGE", "none")

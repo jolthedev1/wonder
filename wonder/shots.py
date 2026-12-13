@@ -15,7 +15,8 @@ SIZES = {"se": (375, 667), "iphone15": (393, 852), "promax": (430, 932), "deskto
 BASE = "http://127.0.0.1:8777"
 HQ = {"today": "/", "studio": "/#/studio", "editions": "/#/editions", "shop-tab": "/#/shop", "more": "/#/more", "edition": "/#/e/edition-002", "edition-pieces": "/#/e/edition-002/pieces"}
 SHOP = {"store-home": "/shop/", "store-archive": "/shop/pages/archive", "store-collection": "/shop/collections/all", "store-journal": "/shop/blogs/journal",
-        "store-password": "/shop/password", "store-search": "/shop/search?q=cap"}
+        "store-password": "/shop/password", "store-search": "/shop/search?q=cap",
+        "store-product": "/shop/products/the-club-sleeper-tee", "store-edition": "/shop/editions/the-club-sleeper", "store-article": "/shop/blogs/journal/the-club-sleeper", "store-about": "/shop/pages/about", "store-cart": "/shop/cart"}
 
 
 def shoot(url, out, size, tall=False, wait_ms=6000):

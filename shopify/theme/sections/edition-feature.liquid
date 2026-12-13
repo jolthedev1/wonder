@@ -4,10 +4,10 @@
 <section class="feature" {% render 'edition-style', edition: e %}>
   <a class="feature-im" href="{{ e.system.url }}">{%- if e.hero.value -%}{{ e.hero.value | image_url: width: 2000 | image_tag: loading: 'eager', fetchpriority: 'high', alt: e.title.value, sizes: '100vw' }}{%- endif -%}</a>
   <div class="feature-t">
-    <div class="ident"><span class="num" aria-hidden="true">{{ e.number.value | prepend: '00' | slice: -3, 3 }}</span><div><span class="kicker">{{ 'general.current' | t }}</span>
-    <h1 class="display"><span class="sr">{{ 'general.edition' | t }} {{ e.number.value }}: </span>{{ e.title.value }}</h1></div></div>
+    <div class="ident">{%- render 'edition-num', edition: e -%}<div><span class="kicker">{{ 'general.current' | t }}</span>
+    <h1 class="display">{%- render 'edition-sr', edition: e -%}{{ e.title.value }}</h1></div></div>
     {%- if e.subtitle.value -%}<p class="lede">{{ e.subtitle.value }}</p>{%- endif -%}
-    <div class="ctas"><a class="btn" href="{{ e.system.url }}">{{ 'general.read_edition' | t }}</a>{%- if e.collection.value -%}<a class="btn ghost" href="{{ e.collection.value.url }}">{{ 'general.shop_edition' | t }}</a>{%- endif -%}</div>
+    <div class="ctas"><a class="btn" href="{{ e.system.url }}">{{ 'general.read_edition' | t }}</a>{%- if e.collection.value -%}<a class="more" href="{{ e.collection.value.url }}">{{ 'general.shop_edition' | t }}</a>{%- endif -%}</div>
   </div>
 </section>
 {%- endif -%}

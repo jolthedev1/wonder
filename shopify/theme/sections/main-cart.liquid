@@ -11,7 +11,7 @@
     <button class="btn block" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
   </form>
   {%- else -%}
-  <p class="lede">{{ 'cart.empty' | t }}</p><a class="btn" href="{{ routes.root_url }}">{{ 'cart.continue' | t }}</a>
+  <p class="lede">{{ 'cart.empty' | t }}</p><div class="ctas"><a class="btn" href="{{ routes.root_url }}">{{ 'cart.continue' | t }}</a></div>
   {%- endif -%}
 </section>
 {% schema %}{"name": "Cart", "settings": []}{% endschema %}

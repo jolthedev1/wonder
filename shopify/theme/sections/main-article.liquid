@@ -7,6 +7,6 @@
   {%- if article.image -%}{%- assign alt = article.image.alt | default: article.title -%}<figure class="art-hero">{{ article.image | image_url: width: 2400 | image_tag: loading: 'eager', alt: alt, sizes: '100vw' }}</figure>{%- endif -%}
   <div class="rte art-body">{{ article.content }}</div>
   {%- if article.tags.size > 0 -%}<p class="quiet art-tags">{{ article.tags | join: ', ' }}</p>{%- endif -%}
-  <nav class="art-next">{%- if blog.previous_article -%}<a href="{{ blog.previous_article.url }}">← {{ blog.previous_article.title }}</a>{%- endif -%}{%- if blog.next_article -%}<a href="{{ blog.next_article.url }}">{{ blog.next_article.title }} →</a>{%- endif -%}</nav>
+  <nav class="art-next">{%- if blog.previous_article -%}<a class="prev" href="{{ blog.previous_article.url }}"><span>{{ 'blogs.previous' | t }}</span>{{ blog.previous_article.title }}</a>{%- endif -%}{%- if blog.next_article -%}<a class="next" href="{{ blog.next_article.url }}"><span>{{ 'blogs.next' | t }}</span>{{ blog.next_article.title }}</a>{%- endif -%}</nav>
 </article>
 {% schema %}{"name": "Article", "settings": [{"type": "checkbox", "id": "show_author", "label": "Show author", "default": false}]}{% endschema %}

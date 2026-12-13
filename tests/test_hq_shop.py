@@ -104,7 +104,7 @@ def test_edition_becomes_storefront_objects_and_renders(one_edition):
                          ("/products/test-edition-tee", 'data-variants'), ("/pages/archive", "The archive"), ("/pages/about", "About"), ("/cart", "Your bag is empty"), ("/account", "Account")):
         code, ctype, body = shoptheme.preview(path); html = body.decode()
         assert code == 200 and needle in html, path
-        assert "Local theme preview" in html and "not the live store" in html                # never mistaken for the live store
+        assert "Local preview" in html and "not the live store" in html                # never mistaken for the live store
     code, _, body = shoptheme.preview("/products/test-edition-tee")
     assert "$48" in body.decode() and "--paper:#f6efe2" in body.decode()                   # the edition's own identity carries to its products
     assert shoptheme.preview("/products/nope")[0] == 404 and shoptheme.preview("/assets/../../wonder/llm.py")[0] == 404
